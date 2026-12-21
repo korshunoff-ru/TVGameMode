@@ -3,7 +3,14 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\TvGameMode.Core\TvGameMode.Core.csproj" />
     <ProjectReference Include="..\TvGameMode.Platform.Display\TvGameMode.Platform.Display.csproj" />
@@ -15,5 +22,9 @@
     <ProjectReference Include="..\TvGameMode.Tv.WebOs\TvGameMode.Tv.WebOs.csproj" />
     <ProjectReference Include="..\TvGameMode.Tv.Tizen\TvGameMode.Tv.Tizen.csproj" />
     <ProjectReference Include="..\TvGameMode.Tv.AndroidAdb\TvGameMode.Tv.AndroidAdb.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <InternalsVisibleTo Include="TvGameMode.App.Tests" />
   </ItemGroup>
 </Project>
