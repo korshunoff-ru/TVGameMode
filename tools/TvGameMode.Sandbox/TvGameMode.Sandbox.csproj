@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TvGameMode.Core\TvGameMode.Core.csproj" />
+    <ProjectReference Include="..\..\src\TvGameMode.Platform.Display\TvGameMode.Platform.Display.csproj" />
+    <ProjectReference Include="..\..\src\TvGameMode.Platform.Audio\TvGameMode.Platform.Audio.csproj" />
+    <ProjectReference Include="..\..\src\TvGameMode.Platform.Gamepad\TvGameMode.Platform.Gamepad.csproj" />
+    <ProjectReference Include="..\..\src\TvGameMode.Platform.Steam\TvGameMode.Platform.Steam.csproj" />
+    <ProjectReference Include="..\..\src\TvGameMode.Platform.Shell\TvGameMode.Platform.Shell.csproj" />
+    <ProjectReference Include="..\..\src\TvGameMode.Tv.Network\TvGameMode.Tv.Network.csproj" />
+    <ProjectReference Include="..\..\src\TvGameMode.Tv.WebOs\TvGameMode.Tv.WebOs.csproj" />
+    <ProjectReference Include="..\..\src\TvGameMode.Tv.Tizen\TvGameMode.Tv.Tizen.csproj" />
+    <ProjectReference Include="..\..\src\TvGameMode.Tv.AndroidAdb\TvGameMode.Tv.AndroidAdb.csproj" />
+  </ItemGroup>
+</Project>

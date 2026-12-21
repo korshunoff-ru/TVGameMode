@@ -20,7 +20,7 @@
 
 ## Этап 0 — Фундамент
 
-- [ ] **T-01 Каркас решения**
+- [x] **T-01 Каркас решения**
   - **Зачем:** у всех агентов одинаковые правила сборки и структура, и нарушения стиля ловит компилятор, а не ревью.
   - **Что:** `TvGameMode.sln` и все проекты из раздела «Структура решения» в `CLAUDE.md` (пустые). `Directory.Build.props`: `net10.0` / `net10.0-windows10.0.19041.0`, `Nullable`, `TreatWarningsAsErrors`, `AnalysisLevel latest-recommended`, `ImplicitUsings`. `Directory.Packages.props` с центральным управлением версиями. `.editorconfig` с правилами стиля C#, включая severity для IDE-правил. Ссылки между проектами только по направлению `App → Core ← Platform.*/Tv.*`. Тестовые проекты с xUnit, Shouldly и NSubstitute.
   - **ТЗ:** §1.

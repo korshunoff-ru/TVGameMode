@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TvGameMode.Core\TvGameMode.Core.csproj" />
+    <ProjectReference Include="..\TvGameMode.Platform.Display\TvGameMode.Platform.Display.csproj" />
+    <ProjectReference Include="..\TvGameMode.Platform.Audio\TvGameMode.Platform.Audio.csproj" />
+    <ProjectReference Include="..\TvGameMode.Platform.Gamepad\TvGameMode.Platform.Gamepad.csproj" />
+    <ProjectReference Include="..\TvGameMode.Platform.Steam\TvGameMode.Platform.Steam.csproj" />
+    <ProjectReference Include="..\TvGameMode.Platform.Shell\TvGameMode.Platform.Shell.csproj" />
+    <ProjectReference Include="..\TvGameMode.Tv.Network\TvGameMode.Tv.Network.csproj" />
+    <ProjectReference Include="..\TvGameMode.Tv.WebOs\TvGameMode.Tv.WebOs.csproj" />
+    <ProjectReference Include="..\TvGameMode.Tv.Tizen\TvGameMode.Tv.Tizen.csproj" />
+    <ProjectReference Include="..\TvGameMode.Tv.AndroidAdb\TvGameMode.Tv.AndroidAdb.csproj" />
+  </ItemGroup>
+</Project>
