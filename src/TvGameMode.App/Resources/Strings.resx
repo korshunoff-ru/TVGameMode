@@ -321,6 +321,12 @@
   <data name="StepEnsureTvAwake" xml:space="preserve">
     <value>Проверка ТВ, при необходимости Wake-on-LAN…</value>
   </data>
+  <data name="ToastTvPairingLost" xml:space="preserve">
+    <value>ТВ больше не принимает ключ</value>
+  </data>
+  <data name="ToastPairAgain" xml:space="preserve">
+    <value>Сопряжение сброшено. Повторите его на вкладке «Умный ТВ».</value>
+  </data>
   <data name="StepRelocateTv" xml:space="preserve">
     <value>Поиск ТВ в сети…</value>
   </data>

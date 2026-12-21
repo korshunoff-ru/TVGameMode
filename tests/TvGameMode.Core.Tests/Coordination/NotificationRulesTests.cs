@@ -73,6 +73,16 @@ public sealed class NotificationRulesTests
     }
 
     [Fact]
+    public async Task Rejected_tv_key_raises_a_warning_asking_to_pair_again()
+    {
+        _fixture.Switch.Tv.InputSwitcher.Result = StepResult.Failed(new StepFailure(FailureKind.PairingKeyInvalid));
+
+        await _fixture.Coordinator.SwitchAsync(Mode.Tv, CancellationToken.None);
+
+        _fixture.Toasts.ShouldContain(toast => toast.Topic == NotificationTopic.TvPairingLost && toast.Kind == NotificationKind.Warning);
+    }
+
+    [Fact]
     public async Task Missing_steam_raises_an_error_toast()
     {
         _fixture.Switch.Steam.LaunchResult = StepResult.Failed(new StepFailure(FailureKind.SteamNotFound));

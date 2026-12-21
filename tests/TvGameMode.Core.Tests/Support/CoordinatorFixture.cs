@@ -9,7 +9,7 @@ public sealed class CoordinatorFixture
     public CoordinatorFixture()
     {
         Switch = new SwitchFixture();
-        Store = new FakeSettingsStore(Switch.Settings);
+        Store = Switch.Store;
         Publisher = new NotificationPublisher(SystemNotifications, Store, Window);
         Coordinator = new ModeCoordinator(Switch.Pipeline, Store, Publisher);
         Publisher.ToastRaised += (_, notification) => Toasts.Add(notification);

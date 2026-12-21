@@ -3,7 +3,7 @@ using TvGameMode.Core.Ports;
 
 namespace TvGameMode.Core.Tests.Support.Fakes;
 
-public sealed class FakeTvAddressRelocator(FakeSettingsAccessor settings, CallLog? log = null) : ITvAddressRelocator
+public sealed class FakeTvAddressRelocator(FakeSettingsStore settings, CallLog? log = null) : ITvAddressRelocator
 {
     public IpAddressV4? NewAddress { get; set; }
 

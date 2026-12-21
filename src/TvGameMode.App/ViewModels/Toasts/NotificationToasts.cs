@@ -17,6 +17,7 @@ public static class NotificationToasts
             NotificationTopic.SwitchFailed => new(Kind(notification), Strings.ToastSwitchFailed, Strings.ToastModeUnchanged),
             NotificationTopic.SetupRequired => new(Kind(notification), Strings.ToastSetupRequired, MissingText(settings)),
             NotificationTopic.TvDidNotRespond => new(Kind(notification), Strings.ToastTvDidNotRespond, Strings.ToastHdmiSkipped),
+            NotificationTopic.TvPairingLost => new(Kind(notification), Strings.ToastTvPairingLost, Strings.ToastPairAgain),
             _ => new(Kind(notification), Strings.ToastSteamNotFound, Strings.ToastCheckSteamPath),
         };
 

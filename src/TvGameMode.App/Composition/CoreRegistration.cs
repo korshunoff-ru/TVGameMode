@@ -52,6 +52,7 @@ public static class CoreRegistration
         services
             .AddSingleton<ISwitchStep, EnsureTvAwakeStep>()
             .AddSingleton<TvRelocation>()
+            .AddSingleton<TvPairingRevoker>()
             .AddSingleton<ISwitchStep, RelocateTvStep>()
             .AddSingleton<ISwitchStep, WakeTvStep>()
             .AddSingleton<ISwitchStep, SwitchTvInputStep>()

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using TvGameMode.Core.Display;
 using TvGameMode.Core.Domain;
@@ -12,6 +13,7 @@ public sealed class ModeWatcherTests
     private readonly FakeTimeProvider _time = new();
     private readonly FakeDisplayService _displays = new();
     private readonly List<Mode?> _detected = [];
+    private readonly CapturingLogger _logger = new();
 
     [Fact]
     public void Display_changes_are_reported_once_after_one_quiet_second()
@@ -31,6 +33,19 @@ public sealed class ModeWatcherTests
     }
 
     [Fact]
+    public void Display_change_is_logged_with_the_detected_mode()
+    {
+        using var watcher = CreateWatcher();
+        var tv = SettingsFactory.Monitor("tv-monitor").Id;
+        _displays.State = new DisplayState([tv], tv, false);
+
+        _displays.RaiseDisplaysChanged();
+        _time.Advance(TimeSpan.FromSeconds(1));
+
+        _logger.Entries.ShouldBe([(LogLevel.Information, "Display layout changed, detected mode Tv")]);
+    }
+
+    [Fact]
     public void Disposed_watcher_stops_reporting()
     {
         var watcher = CreateWatcher();
@@ -44,8 +59,21 @@ public sealed class ModeWatcherTests
 
     private ModeWatcher CreateWatcher()
     {
-        var watcher = new ModeWatcher(_displays, new FakeSettingsAccessor(SettingsFactory.Configured()), _time);
+        var watcher = new ModeWatcher(_displays, new FakeSettingsAccessor(SettingsFactory.Configured()), _time, _logger);
         watcher.ModeDetected += (_, mode) => _detected.Add(mode);
         return watcher;
+    }
+
+    private sealed class CapturingLogger : ILogger<ModeWatcher>
+    {
+        public List<(LogLevel Level, string Message)> Entries { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Entries.Add((logLevel, formatter(state, exception)));
     }
 }

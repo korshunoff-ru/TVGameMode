@@ -2,7 +2,7 @@ using TvGameMode.Core.Results;
 
 namespace TvGameMode.Core.Switching.Steps;
 
-public sealed class SwitchTvInputStep(TvControllerResolver resolver, TvCommandRunner runner) : ISwitchStep
+public sealed class SwitchTvInputStep(TvControllerResolver resolver, TvCommandRunner runner, TvPairingRevoker revoker) : ISwitchStep
 {
     public SwitchStepId Id => SwitchStepId.SwitchTvInput;
 
@@ -17,8 +17,10 @@ public sealed class SwitchTvInputStep(TvControllerResolver resolver, TvCommandRu
 
         var controller = resolver.Resolve(context.Settings);
         var hdmiInput = context.Settings.SmartTv.HdmiInput;
-        return await runner
+        var result = await runner
             .RunAsync(token => controller.Input.SwitchToHdmiAsync(hdmiInput, token), TimeoutPolicy.TvInputAttempts, cancellationToken)
             .ConfigureAwait(false);
+        await revoker.RevokeIfRejectedAsync(result, context.Settings.SmartTv, cancellationToken).ConfigureAwait(false);
+        return result;
     }
 }

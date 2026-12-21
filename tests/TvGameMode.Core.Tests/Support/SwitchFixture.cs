@@ -20,8 +20,8 @@ public sealed class SwitchFixture
         Reachability = new FakeTvReachability(Log);
         WakeOnLan = new FakeWakeOnLan(Log);
         Settings = CreateSettings();
-        Accessor = new FakeSettingsAccessor(Settings);
-        Relocator = new FakeTvAddressRelocator(Accessor, Log);
+        Store = new FakeSettingsStore(Settings);
+        Relocator = new FakeTvAddressRelocator(Store, Log);
         Pipeline = new SwitchPipeline(
             new SwitchPlanFactory(CreateSteps()),
             new StepGuard(NullLogger<StepGuard>.Instance),
@@ -45,7 +45,7 @@ public sealed class SwitchFixture
 
     public FakeWakeOnLan WakeOnLan { get; }
 
-    public FakeSettingsAccessor Accessor { get; }
+    public FakeSettingsStore Store { get; }
 
     public FakeTvAddressRelocator Relocator { get; }
 
@@ -55,7 +55,7 @@ public sealed class SwitchFixture
 
     public Task<SwitchResult> RunAsync(Mode target, IProgress<SwitchProgress>? progress = null)
     {
-        Accessor.Current = Settings;
+        Store.Current = Settings;
         return Pipeline.RunAsync(new SwitchRequest(Settings, target), progress, CancellationToken.None);
     }
 
@@ -96,19 +96,20 @@ public sealed class SwitchFixture
     {
         var resolver = new TvControllerResolver(new FakeTvControllerFactory(Tv));
         var runner = new TvCommandRunner(Time);
+        var revoker = new TvPairingRevoker(Store, NullLogger<TvPairingRevoker>.Instance);
         return
         [
             new EnsureTvAwakeStep(Reachability, WakeOnLan, resolver),
-            new RelocateTvStep(new TvRelocation(Relocator, Accessor), Reachability, resolver),
+            new RelocateTvStep(new TvRelocation(Relocator, Store), Reachability, resolver),
             new WakeTvStep(resolver, runner),
-            new SwitchTvInputStep(resolver, runner),
+            new SwitchTvInputStep(resolver, runner, revoker),
             new CloseBigPictureStep(Steam),
             new ApplyDisplaysStep(Display),
             new DisplayDelayStep(Time),
             new SwitchAudioStep(Audio, Time),
             new SetVolumeStep(Audio),
             new StartSteamStep(Steam),
-            new TurnOffTvStep(resolver, runner),
+            new TurnOffTvStep(resolver, runner, revoker),
         ];
     }
 }
