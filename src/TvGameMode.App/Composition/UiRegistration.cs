@@ -7,6 +7,7 @@ using TvGameMode.App.ViewModels.Gallery;
 using TvGameMode.App.ViewModels.Logs;
 using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.Shell;
+using TvGameMode.App.ViewModels.SmartTv;
 using TvGameMode.App.ViewModels.Toasts;
 using TvGameMode.App.ViewModels.Tray;
 using TvGameMode.App.Views;
@@ -48,6 +49,7 @@ public static class UiRegistration
             .AddSingleton<IFilePicker, WpfFilePicker>()
             .AddSingleton<ScreensAndAudioViewModel>()
             .AddSingleton<GeneralSettingsViewModel>()
+            .AddSmartTv()
             .AddSingleton<IClipboardService, WpfClipboardService>()
             .AddSingleton<IFolderOpener, ExplorerFolderOpener>()
             .AddSingleton<LogFileService>()
@@ -55,6 +57,20 @@ public static class UiRegistration
             .AddSingleton<LogsViewModel>()
             .AddSingleton<SettingsTabs>()
             .AddSingleton<SettingsViewModel>();
+
+    private static IServiceCollection AddSmartTv(this IServiceCollection services) =>
+        services
+            .AddSingleton<TvDraft>()
+            .AddSingleton<TvReporter>()
+            .AddSingleton<TvPairingService>()
+            .AddSingleton<TvWakeTest>()
+            .AddSingleton<TvHdmiTest>()
+            .AddSingleton<TvTests>()
+            .AddSingleton<TvDiscoveryViewModel>()
+            .AddSingleton<TvPairingViewModel>()
+            .AddSingleton<TvTestsViewModel>()
+            .AddSingleton<SmartTvParts>()
+            .AddSingleton<SmartTvViewModel>();
 
     private static IServiceCollection AddTray(this IServiceCollection services) =>
         services

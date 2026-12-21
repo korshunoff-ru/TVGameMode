@@ -7,10 +7,12 @@ using TvGameMode.App.ViewModels.Dashboard;
 using TvGameMode.App.ViewModels.Logs;
 using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.Shell;
+using TvGameMode.App.ViewModels.SmartTv;
 using TvGameMode.App.ViewModels.Toasts;
 using TvGameMode.App.ViewModels.Tray;
 using TvGameMode.Core.Gamepad;
 using TvGameMode.Core.Input;
+using TvGameMode.Core.Switching;
 using TvGameMode.Core.Tests.Support;
 using TvGameMode.Core.Tests.Support.Fakes;
 using TvGameMode.Core.Validation;
@@ -41,12 +43,26 @@ public sealed class ShellFixture : IDisposable
         Dashboard = new DashboardViewModel(Banner, cards, new SwitchProgressViewModel(Coordinator.Coordinator, Ui), Combo);
         Catalog = new DeviceCatalog(Coordinator.Switch.Display, Coordinator.Switch.Audio, Ui);
         Session = new SettingsDraftSession();
-        Saver = new SettingsSaveService(CreateValidator(), Coordinator.Store, Coordinator.Coordinator, Autostart);
+        Validator = CreateValidator();
+        Saver = new SettingsSaveService(Validator, Coordinator.Store, Coordinator.Coordinator, Autostart);
         ScreensAndAudio = new ScreensAndAudioViewModel(Session, Catalog, new ProfileEditorFactory(Session, Catalog), Toasts);
         General = new GeneralSettingsViewModel(Session, Gamepad, Picker, Ui);
+        Draft = new TvDraft(Session, Validator, Coordinator.Store);
+        TvFactory = new FakeTvControllerFactory(Coordinator.Switch.Tv);
+        var resolver = new TvControllerResolver(TvFactory);
+        var reporter = new TvReporter(Toasts, NullLogger<TvReporter>.Instance);
+        var tests = new TvTests(
+            new TvWakeTest(resolver, Coordinator.Switch.WakeOnLan, Coordinator.Switch.Reachability),
+            new TvHdmiTest(resolver, new TvCommandRunner(Time)));
+        SmartTv = new SmartTvViewModel(
+            Draft,
+            new SmartTvParts(
+                new TvDiscoveryViewModel(Discovery, Draft, reporter),
+                new TvPairingViewModel(Draft, new TvPairingService(Draft, resolver, reporter)),
+                new TvTestsViewModel(tests, Draft, reporter)));
         LogFiles = new LogFileService(new AppDirectories(LogDirectory, LogDirectory), Folders, NullLogger<LogFileService>.Instance);
         Logs = new LogsViewModel(new LogFeed(LogBuffer, Ui), LogFiles, Clipboard, Toasts);
-        Settings = new SettingsViewModel(Session, Saver, new SettingsTabs(ScreensAndAudio, General, Logs), Toasts);
+        Settings = new SettingsViewModel(Session, Saver, new SettingsTabs(ScreensAndAudio, SmartTv, General, Logs), Toasts);
         Pages = new ShellPagesViewModel(Dashboard, Settings);
         Window = new MainWindowViewModel(Header, StatusBar, Pages, Toasts);
         Tray = new TrayViewModel(new TrayMenuActions(Window, Coordinator.Coordinator, Lifecycle), Coordinator.Coordinator, Coordinator.Store, Ui);
@@ -93,6 +109,16 @@ public sealed class ShellFixture : IDisposable
     public ScreensAndAudioViewModel ScreensAndAudio { get; }
 
     public GeneralSettingsViewModel General { get; }
+
+    public SettingsValidator Validator { get; }
+
+    public TvDraft Draft { get; }
+
+    public FakeTvControllerFactory TvFactory { get; }
+
+    public SmartTvViewModel SmartTv { get; }
+
+    public FakeTvDiscovery Discovery { get; } = new();
 
     public FakeFilePicker Picker { get; } = new();
 

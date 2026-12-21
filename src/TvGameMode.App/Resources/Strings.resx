@@ -441,9 +441,6 @@
   <data name="SettingsSave" xml:space="preserve">
     <value>Сохранить</value>
   </data>
-  <data name="SmartTvPlaceholder" xml:space="preserve">
-    <value>Вкладка «Умный ТВ» появится в следующей версии программы.</value>
-  </data>
   <data name="DisplaysTitle" xml:space="preserve">
     <value>ДИСПЛЕИ</value>
   </data>
@@ -698,5 +695,254 @@
   </data>
   <data name="TrayMenuExit" xml:space="preserve">
     <value>Выход</value>
+  </data>
+  <data name="SmartTvTitle" xml:space="preserve">
+    <value>Управление ТВ по сети</value>
+  </data>
+  <data name="SmartTvDescription" xml:space="preserve">
+    <value>Включение по Wake-on-LAN и переключение HDMI-входа. Без него переключение выполняется только средствами Windows.</value>
+  </data>
+  <data name="SmartTvDiscoveryLabel" xml:space="preserve">
+    <value>Телевизоры в локальной сети (SSDP / mDNS)</value>
+  </data>
+  <data name="SmartTvScan" xml:space="preserve">
+    <value>Найти ТВ</value>
+  </data>
+  <data name="SmartTvScanning" xml:space="preserve">
+    <value>Поиск…</value>
+  </data>
+  <data name="SmartTvScanHint" xml:space="preserve">
+    <value>Нажмите «Найти ТВ», чтобы найти телевизоры в сети, или введите IP и MAC вручную.</value>
+  </data>
+  <data name="SmartTvScanEmpty" xml:space="preserve">
+    <value>Телевизоры не найдены. Проверьте, что ПК и ТВ в одной сети.</value>
+  </data>
+  <data name="SmartTvIpLabel" xml:space="preserve">
+    <value>IP-адрес</value>
+  </data>
+  <data name="SmartTvMacLabel" xml:space="preserve">
+    <value>MAC-адрес (для Wake-on-LAN)</value>
+  </data>
+  <data name="SmartTvAddressTip" xml:space="preserve">
+    <value>Совет: закрепите IP за телевизором в настройках роутера. Если IP сменится, программа попробует найти ТВ по UUID / MAC.</value>
+  </data>
+  <data name="SmartTvWakeOnLan" xml:space="preserve">
+    <value>Включать ТВ (Wake-on-LAN)</value>
+  </data>
+  <data name="SmartTvWakeOnLanHint" xml:space="preserve">
+    <value>Magic Packet, если ТВ не ответил за 1 с</value>
+  </data>
+  <data name="SmartTvBootWait" xml:space="preserve">
+    <value>Ждать загрузки ТВ (макс.)</value>
+  </data>
+  <data name="SmartTvBootWaitHint" xml:space="preserve">
+    <value>Максимальное ожидание: программа продолжит, как только ТВ ответит</value>
+  </data>
+  <data name="SmartTvHdmiLabel" xml:space="preserve">
+    <value>Вход HDMI</value>
+  </data>
+  <data name="SmartTvTurnOffOnPc" xml:space="preserve">
+    <value>Выключать ТВ при возврате на ПК</value>
+  </data>
+  <data name="SmartTvPlatformLabel" xml:space="preserve">
+    <value>Платформа</value>
+  </data>
+  <data name="SmartTvTestWake" xml:space="preserve">
+    <value>Тест: включить ТВ</value>
+  </data>
+  <data name="SmartTvTestHdmi" xml:space="preserve">
+    <value>Тест: сменить HDMI</value>
+  </data>
+  <data name="SmartTvTestsHint" xml:space="preserve">
+    <value>Тесты используют текущие (несохранённые) значения</value>
+  </data>
+  <data name="SmartTvAdbConnectPort" xml:space="preserve">
+    <value>Порт подключения</value>
+  </data>
+  <data name="SmartTvAdbPairPort" xml:space="preserve">
+    <value>Порт сопряжения</value>
+  </data>
+  <data name="SmartTvAdbCode" xml:space="preserve">
+    <value>Код (6 цифр)</value>
+  </data>
+  <data name="PlatformWebOs" xml:space="preserve">
+    <value>LG webOS</value>
+  </data>
+  <data name="PlatformAndroid" xml:space="preserve">
+    <value>Android TV (ADB)</value>
+  </data>
+  <data name="PlatformTizen" xml:space="preserve">
+    <value>Samsung Tizen</value>
+  </data>
+  <data name="HdmiInputName" xml:space="preserve">
+    <value>HDMI {0}</value>
+  </data>
+  <data name="TvDefaultName" xml:space="preserve">
+    <value>ТВ {0}</value>
+  </data>
+  <data name="TvCardAddress" xml:space="preserve">
+    <value>{0} • {1}</value>
+  </data>
+  <data name="TvStatusOnline" xml:space="preserve">
+    <value>онлайн</value>
+  </data>
+  <data name="TvStatusOffline" xml:space="preserve">
+    <value>офлайн</value>
+  </data>
+  <data name="PairingWebOsTitle" xml:space="preserve">
+    <value>Сопряжение LG webOS (client-key)</value>
+  </data>
+  <data name="PairingWebOsHint" xml:space="preserve">
+    <value>Нажмите кнопку и подтвердите запрос пультом на экране ТВ. Для включения по сети включите на ТВ «Быстрый запуск+» и «Включение через Wi‑Fi / LAN».</value>
+  </data>
+  <data name="PairingWebOsAction" xml:space="preserve">
+    <value>Запросить разрешение на ТВ</value>
+  </data>
+  <data name="PairingWebOsPaired" xml:space="preserve">
+    <value>Ключ сохранён</value>
+  </data>
+  <data name="PairingWebOsUnpaired" xml:space="preserve">
+    <value>Не сопряжён</value>
+  </data>
+  <data name="PairingTizenTitle" xml:space="preserve">
+    <value>Сопряжение Samsung Tizen</value>
+  </data>
+  <data name="PairingTizenHint" xml:space="preserve">
+    <value>Одноразовый запрос токена: подтвердите его на экране ТВ. На части моделей прямой выбор HDMI недоступен.</value>
+  </data>
+  <data name="PairingTizenAction" xml:space="preserve">
+    <value>Запросить токен</value>
+  </data>
+  <data name="PairingTizenPaired" xml:space="preserve">
+    <value>Токен получен</value>
+  </data>
+  <data name="PairingTizenUnpaired" xml:space="preserve">
+    <value>Нет токена</value>
+  </data>
+  <data name="PairingAndroidTitle" xml:space="preserve">
+    <value>Сопряжение Android TV / ADB</value>
+  </data>
+  <data name="PairingAndroidHint" xml:space="preserve">
+    <value>Android 11+: включите «Отладку по Wi‑Fi» → «Подключить устройство с помощью кода». Порт сопряжения и код показаны в этом окне, порт подключения указан на экране «Отладка по Wi‑Fi». Для старых ТВ с «Сетевой отладкой» оставьте код пустым и подтвердите запрос на экране ТВ.</value>
+  </data>
+  <data name="PairingAndroidAction" xml:space="preserve">
+    <value>Подключить по ADB</value>
+  </data>
+  <data name="PairingAndroidPaired" xml:space="preserve">
+    <value>Авторизован</value>
+  </data>
+  <data name="PairingAndroidUnpaired" xml:space="preserve">
+    <value>Не авторизован</value>
+  </data>
+  <data name="ToastScanDoneTitle" xml:space="preserve">
+    <value>Поиск завершён</value>
+  </data>
+  <data name="ToastScanDoneBody" xml:space="preserve">
+    <value>Найдено телевизоров: {0}.</value>
+  </data>
+  <data name="ToastMacNotFoundTitle" xml:space="preserve">
+    <value>MAC не найден</value>
+  </data>
+  <data name="ToastMacNotFoundBody" xml:space="preserve">
+    <value>ТВ выключен, поэтому MAC нет в ARP-таблице. Введите его вручную: он есть в настройках сети ТВ.</value>
+  </data>
+  <data name="ToastIpMissingTitle" xml:space="preserve">
+    <value>Не указан IP</value>
+  </data>
+  <data name="ToastIpMissingBody" xml:space="preserve">
+    <value>Сначала выберите ТВ из списка или введите IP-адрес.</value>
+  </data>
+  <data name="ToastMacInvalidTitle" xml:space="preserve">
+    <value>Неверный MAC</value>
+  </data>
+  <data name="ToastMacInvalidBody" xml:space="preserve">
+    <value>Введите MAC-адрес телевизора в формате AA:BB:CC:DD:EE:FF.</value>
+  </data>
+  <data name="ToastAdbFieldsTitle" xml:space="preserve">
+    <value>Проверьте поля ADB</value>
+  </data>
+  <data name="ToastAdbFieldsBody" xml:space="preserve">
+    <value>Код: 6 цифр, порты: 1–65535. Порт сопряжения обязателен вместе с кодом.</value>
+  </data>
+  <data name="ToastPairingWaitTitle" xml:space="preserve">
+    <value>Ожидание ТВ</value>
+  </data>
+  <data name="ToastPairingWaitBody" xml:space="preserve">
+    <value>Подтвердите запрос на экране телевизора (до 30 с).</value>
+  </data>
+  <data name="ToastPairedTitle" xml:space="preserve">
+    <value>Сопряжение выполнено</value>
+  </data>
+  <data name="ToastPairedBody" xml:space="preserve">
+    <value>Статус: {0}.</value>
+  </data>
+  <data name="ToastPairingRejectedTitle" xml:space="preserve">
+    <value>Запрос отклонён</value>
+  </data>
+  <data name="ToastPairingRejectedBody" xml:space="preserve">
+    <value>ТВ отклонил запрос на сопряжение.</value>
+  </data>
+  <data name="ToastPairingTimedOutTitle" xml:space="preserve">
+    <value>ТВ не ответил вовремя</value>
+  </data>
+  <data name="ToastPairingTimedOutBody" xml:space="preserve">
+    <value>Подтвердите запрос на экране ТВ и повторите.</value>
+  </data>
+  <data name="ToastPairingKeyInvalidTitle" xml:space="preserve">
+    <value>Ключ недействителен</value>
+  </data>
+  <data name="ToastPairingKeyInvalidBody" xml:space="preserve">
+    <value>Выполните сопряжение с ТВ заново.</value>
+  </data>
+  <data name="ToastTvUnreachableTitle" xml:space="preserve">
+    <value>ТВ не отвечает</value>
+  </data>
+  <data name="ToastTvUnreachableBody" xml:space="preserve">
+    <value>Включите телевизор, проверьте адрес и повторите.</value>
+  </data>
+  <data name="ToastDirectInputUnsupportedTitle" xml:space="preserve">
+    <value>Прямой выбор входа недоступен</value>
+  </data>
+  <data name="ToastDirectInputUnsupportedBody" xml:space="preserve">
+    <value>Эта модель не поддерживает прямой выбор HDMI-входа.</value>
+  </data>
+  <data name="ToastAdbNotInstalledTitle" xml:space="preserve">
+    <value>ADB не установлен</value>
+  </data>
+  <data name="ToastAdbNotInstalledBody" xml:space="preserve">
+    <value>Скачайте Platform-Tools или укажите путь к adb.exe.</value>
+  </data>
+  <data name="ToastAdbFailedTitle" xml:space="preserve">
+    <value>Ошибка ADB</value>
+  </data>
+  <data name="ToastAdbFailedBody" xml:space="preserve">
+    <value>Проверьте порты и код сопряжения на экране ТВ.</value>
+  </data>
+  <data name="ToastTvFailedTitle" xml:space="preserve">
+    <value>Не удалось выполнить команду ТВ</value>
+  </data>
+  <data name="ToastWakeOkTitle" xml:space="preserve">
+    <value>ТВ включён</value>
+  </data>
+  <data name="ToastWakeOkBody" xml:space="preserve">
+    <value>{0} ответил.</value>
+  </data>
+  <data name="ToastWakeFailedTitle" xml:space="preserve">
+    <value>ТВ не включился</value>
+  </data>
+  <data name="ToastWakeFailedBody" xml:space="preserve">
+    <value>Проверьте «Включение по сети» в настройках ТВ и подключение кабелем.</value>
+  </data>
+  <data name="ToastHdmiNeedsPairingTitle" xml:space="preserve">
+    <value>Нет сопряжения</value>
+  </data>
+  <data name="ToastHdmiNeedsPairingBody" xml:space="preserve">
+    <value>Сначала выполните сопряжение с телевизором.</value>
+  </data>
+  <data name="ToastHdmiOkTitle" xml:space="preserve">
+    <value>Тест HDMI</value>
+  </data>
+  <data name="ToastHdmiOkBody" xml:space="preserve">
+    <value>Вход переключён на HDMI {0}.</value>
   </data>
 </root>

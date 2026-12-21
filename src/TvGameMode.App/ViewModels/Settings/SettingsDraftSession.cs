@@ -27,13 +27,19 @@ public sealed class SettingsDraftSession
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    public void Update(Func<AppSettings, AppSettings> change)
+    public void Update(Func<AppSettings, AppSettings> change) => Update(change, input => input);
+
+    public void UpdateInput(Func<SmartTvInput, SmartTvInput> changeInput) => Update(settings => settings, changeInput);
+
+    public void Update(Func<AppSettings, AppSettings> change, Func<SmartTvInput, SmartTvInput> changeInput)
     {
         var next = ConsistentShell(change(Current));
-        if (next == Current)
+        var nextInput = changeInput(Input);
+        if (next == Current && nextInput == Input)
             return;
 
         Current = next;
+        Input = nextInput;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -42,6 +48,9 @@ public sealed class SettingsDraftSession
         Issues = issues;
         Changed?.Invoke(this, EventArgs.Empty);
     }
+
+    public void ReplaceIssues(IReadOnlySet<SettingsField> scope, IReadOnlyList<SettingsIssue> found) =>
+        SetIssues([.. Issues.Where(issue => !scope.Contains(issue.Field)), .. found]);
 
     public void ClearIssue(SettingsField field)
     {

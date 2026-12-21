@@ -13,6 +13,7 @@ public static class PlaceholderRegistration
             .AddSingleton<IGamepadService, PlaceholderGamepadService>()
             .AddSingleton<ISteamService, PlaceholderSteamService>()
             .AddSingleton<ITvReachability, PlaceholderTvReachability>()
+            .AddSingleton<ITvDiscovery, PlaceholderTvDiscovery>()
             .AddSingleton<IWakeOnLan, PlaceholderWakeOnLan>()
             .AddSingleton<ITvControllerFactory, PlaceholderTvControllerFactory>()
             .AddSingleton<INotificationService, PlaceholderNotificationService>()
