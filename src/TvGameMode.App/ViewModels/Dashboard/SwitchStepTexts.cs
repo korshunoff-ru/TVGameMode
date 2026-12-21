@@ -1,0 +1,21 @@
+using TvGameMode.App.Resources;
+using TvGameMode.Core.Switching;
+
+namespace TvGameMode.App.ViewModels.Dashboard;
+
+public static class SwitchStepTexts
+{
+    public static string Of(SwitchStepId step) =>
+        step switch
+        {
+            SwitchStepId.EnsureTvAwake => Strings.StepEnsureTvAwake,
+            SwitchStepId.SwitchTvInput => Strings.StepSwitchTvInput,
+            SwitchStepId.CloseBigPicture => Strings.StepCloseBigPicture,
+            SwitchStepId.ApplyDisplays => Strings.StepApplyDisplays,
+            SwitchStepId.DisplayDelay => Strings.StepDisplayDelay,
+            SwitchStepId.SwitchAudio => Strings.StepSwitchAudio,
+            SwitchStepId.SetVolume => Strings.StepSetVolume,
+            SwitchStepId.StartSteam => Strings.StepStartSteam,
+            _ => Strings.StepTurnOffTv,
+        };
+}

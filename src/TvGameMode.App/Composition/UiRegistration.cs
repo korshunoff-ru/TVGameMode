@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using TvGameMode.App.Infrastructure;
 using TvGameMode.App.Services;
+using TvGameMode.App.ViewModels.Dashboard;
 using TvGameMode.App.ViewModels.Gallery;
 using TvGameMode.App.ViewModels.Shell;
 using TvGameMode.App.ViewModels.Toasts;
@@ -19,14 +20,25 @@ public static class UiRegistration
             .AddHostedService(provider => provider.GetRequiredService<SteamStatusPoller>())
             .AddSingleton<ToastCenter>()
             .AddSingleton<IToastService>(provider => provider.GetRequiredService<ToastCenter>())
+            .AddDashboard()
             .AddShell()
             .AddSingleton<GalleryViewModel>()
             .AddSingleton<ControlGalleryWindow>();
+
+    private static IServiceCollection AddDashboard(this IServiceCollection services) =>
+        services
+            .AddSingleton<SetupBannerViewModel>()
+            .AddSingleton<ProfileCardFactory>()
+            .AddSingleton<SwitchProgressViewModel>()
+            .AddSingleton<ComboPanelViewModel>()
+            .AddSingleton<DashboardViewModel>();
 
     private static IServiceCollection AddShell(this IServiceCollection services) =>
         services
             .AddSingleton<GamepadIndicatorViewModel>()
             .AddSingleton<StatusBarViewModel>()
+            .AddSingleton<HeaderViewModel>()
+            .AddSingleton<ShellPagesViewModel>()
             .AddSingleton<MainWindowViewModel>()
             .AddSingleton<MainWindow>();
 }

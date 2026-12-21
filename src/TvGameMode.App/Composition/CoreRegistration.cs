@@ -29,6 +29,7 @@ public static class CoreRegistration
             .AddSingleton<ConfigCodec>()
             .AddSingleton<ConfigStore>()
             .AddSingleton<PersistentSettingsStore>()
+            .AddSingleton<IObservableSettingsStore>(provider => provider.GetRequiredService<PersistentSettingsStore>())
             .AddSingleton<ISettingsStore>(provider => provider.GetRequiredService<PersistentSettingsStore>())
             .AddSingleton<ISettingsAccessor>(provider => provider.GetRequiredService<PersistentSettingsStore>())
             .AddSingleton<ISettingsChangeSource>(provider => provider.GetRequiredService<PersistentSettingsStore>());
@@ -61,6 +62,7 @@ public static class CoreRegistration
         services
             .AddSingleton<ComboDetector>()
             .AddSingleton<ComboRecorder>()
+            .AddSingleton<ComboRecordingController>()
             .AddSingleton<SetupWarningThrottle>()
             .AddSingleton<ComboSwitchTrigger>();
 

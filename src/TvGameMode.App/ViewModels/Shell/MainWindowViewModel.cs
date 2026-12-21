@@ -1,49 +1,36 @@
 using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using TvGameMode.App.Infrastructure;
-using TvGameMode.App.Services;
 using TvGameMode.App.ViewModels.Toasts;
-using TvGameMode.Core.Ports;
+using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.ViewModels.Shell;
 
-public sealed partial class MainWindowViewModel(
-    GamepadIndicatorViewModel gamepad,
-    StatusBarViewModel statusBar,
-    ToastCenter toastCenter,
-    ISettingsAccessor settings,
-    IAppLifecycle lifecycle,
-    AppInfo appInfo) : ObservableObject
+public sealed class MainWindowViewModel
 {
-    [ObservableProperty]
-    private bool _isSettingsOpen;
+    private readonly ToastCenter _toastCenter;
+
+    public MainWindowViewModel(HeaderViewModel header, StatusBarViewModel statusBar, ShellPagesViewModel pages, ToastCenter toastCenter)
+    {
+        Header = header;
+        StatusBar = statusBar;
+        Pages = pages;
+        _toastCenter = toastCenter;
+        header.WindowActionRequested += (_, action) => WindowActionRequested?.Invoke(this, action);
+        header.SettingsToggleRequested += (_, _) => pages.ToggleSettings();
+        pages.PropertyChanged += (_, _) => header.IsSettingsOpen = pages.IsSettingsOpen;
+        pages.Dashboard.OpenSettingsRequested += (_, tab) => pages.OpenSettings(tab);
+    }
 
     public event EventHandler<WindowAction>? WindowActionRequested;
 
-    public GamepadIndicatorViewModel Gamepad { get; } = gamepad;
+    public HeaderViewModel Header { get; }
 
-    public StatusBarViewModel StatusBar { get; } = statusBar;
+    public StatusBarViewModel StatusBar { get; }
 
-    public ObservableCollection<ToastItem> Toasts => toastCenter.Toasts;
+    public ShellPagesViewModel Pages { get; }
 
-    public string VersionText => appInfo.VersionText;
+    public ObservableCollection<ToastItem> Toasts => _toastCenter.Toasts;
 
     public void ShowWindow() => WindowActionRequested?.Invoke(this, WindowAction.Restore);
 
-    [RelayCommand]
-    private void ToggleSettings() => IsSettingsOpen = !IsSettingsOpen;
-
-    [RelayCommand]
-    private void Minimize() => WindowActionRequested?.Invoke(this, WindowAction.Minimize);
-
-    [RelayCommand]
-    private Task CloseAsync(CancellationToken cancellationToken)
-    {
-        if (ClosePolicy.Decide(settings.Current.App) == CloseAction.Exit)
-            return lifecycle.ExitAsync(cancellationToken);
-
-        WindowActionRequested?.Invoke(this, WindowAction.HideToTray);
-        return Task.CompletedTask;
-    }
+    public void OpenSettings(SettingsTab? tab) => Pages.OpenSettings(tab);
 }

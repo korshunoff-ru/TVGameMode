@@ -1,6 +1,7 @@
 using NSubstitute;
 using TvGameMode.App.Tests.Support;
 using TvGameMode.App.ViewModels.Shell;
+using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.Tests.Shell;
 
@@ -16,7 +17,7 @@ public sealed class MainWindowViewModelTests : IDisposable
     [Fact]
     public async Task Close_with_tray_icon_and_close_to_tray_hides_the_window_and_keeps_the_process()
     {
-        await _fixture.Window.CloseCommand.ExecuteAsync(null);
+        await _fixture.Header.CloseCommand.ExecuteAsync(null);
 
         _actions.ShouldBe([WindowAction.HideToTray]);
         await _fixture.Lifecycle.DidNotReceive().ExitAsync(Arg.Any<CancellationToken>());
@@ -30,7 +31,7 @@ public sealed class MainWindowViewModelTests : IDisposable
             App = _fixture.Coordinator.Store.Current.App with { CloseToTray = false },
         };
 
-        await _fixture.Window.CloseCommand.ExecuteAsync(null);
+        await _fixture.Header.CloseCommand.ExecuteAsync(null);
 
         _actions.ShouldBeEmpty();
         await _fixture.Lifecycle.Received(1).ExitAsync(Arg.Any<CancellationToken>());
@@ -44,7 +45,7 @@ public sealed class MainWindowViewModelTests : IDisposable
             App = _fixture.Coordinator.Store.Current.App with { TrayIcon = false, CloseToTray = true },
         };
 
-        await _fixture.Window.CloseCommand.ExecuteAsync(null);
+        await _fixture.Header.CloseCommand.ExecuteAsync(null);
 
         await _fixture.Lifecycle.Received(1).ExitAsync(Arg.Any<CancellationToken>());
     }
@@ -52,7 +53,7 @@ public sealed class MainWindowViewModelTests : IDisposable
     [Fact]
     public void Minimize_asks_the_window_to_minimize()
     {
-        _fixture.Window.MinimizeCommand.Execute(null);
+        _fixture.Header.MinimizeCommand.Execute(null);
 
         _actions.ShouldBe([WindowAction.Minimize]);
     }
@@ -66,12 +67,23 @@ public sealed class MainWindowViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Gear_toggles_the_settings_view()
+    public void Gear_toggles_the_settings_view_and_its_highlight()
     {
-        _fixture.Window.ToggleSettingsCommand.Execute(null);
-        _fixture.Window.IsSettingsOpen.ShouldBeTrue();
+        _fixture.Header.ToggleSettingsCommand.Execute(null);
+        _fixture.Pages.IsSettingsOpen.ShouldBeTrue();
+        _fixture.Header.IsSettingsOpen.ShouldBeTrue();
 
-        _fixture.Window.ToggleSettingsCommand.Execute(null);
-        _fixture.Window.IsSettingsOpen.ShouldBeFalse();
+        _fixture.Header.ToggleSettingsCommand.Execute(null);
+        _fixture.Pages.IsSettingsOpen.ShouldBeFalse();
+        _fixture.Header.IsSettingsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Banner_button_opens_settings_on_the_requested_tab()
+    {
+        _fixture.Window.OpenSettings(SettingsTab.General);
+
+        _fixture.Pages.IsSettingsOpen.ShouldBeTrue();
+        _fixture.Pages.RequestedTab.ShouldBe(SettingsTab.General);
     }
 }

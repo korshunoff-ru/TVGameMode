@@ -24,7 +24,10 @@ public static class AppHostFactory
             .AddSingleton<IWindowVisibility>(provider => provider.GetRequiredService<WindowVisibilityState>())
             .AddSingleton<GlobalExceptionHandler>()
             .AddUi()
-            .AddHostedService<ConfigLoadingService>();
+            .AddHostedService<ConfigLoadingService>()
+            .AddHostedService<ModeSynchronizationService>()
+            .AddHostedService<ComboTriggerService>()
+            .AddHostedService<NotificationToastBridge>();
         return builder.Build();
     }
 }

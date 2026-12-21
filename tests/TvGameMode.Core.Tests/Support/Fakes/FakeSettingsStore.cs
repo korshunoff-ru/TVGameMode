@@ -3,7 +3,7 @@ using TvGameMode.Core.Settings;
 
 namespace TvGameMode.Core.Tests.Support.Fakes;
 
-public sealed class FakeSettingsStore(AppSettings initial) : ISettingsStore, ISettingsChangeSource
+public sealed class FakeSettingsStore(AppSettings initial) : IObservableSettingsStore
 {
     public event EventHandler<AppSettings>? SettingsChanged;
 

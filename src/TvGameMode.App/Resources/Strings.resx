@@ -186,4 +186,238 @@
   <data name="HdrOff" xml:space="preserve">
     <value>Выкл</value>
   </data>
+  <data name="DashboardBannerTitle" xml:space="preserve">
+    <value>Программа ещё не настроена</value>
+  </data>
+  <data name="DashboardBannerMissing" xml:space="preserve">
+    <value>Не хватает: {0}.</value>
+  </data>
+  <data name="DashboardBannerOpenSettings" xml:space="preserve">
+    <value>Открыть настройки</value>
+  </data>
+  <data name="MissingPcMonitor" xml:space="preserve">
+    <value>монитор ПК</value>
+  </data>
+  <data name="MissingTvMonitor" xml:space="preserve">
+    <value>дисплей ТВ</value>
+  </data>
+  <data name="MissingPcAudio" xml:space="preserve">
+    <value>звук ПК</value>
+  </data>
+  <data name="MissingTvAudio" xml:space="preserve">
+    <value>звук ТВ</value>
+  </data>
+  <data name="MissingCombo" xml:space="preserve">
+    <value>комбинация кнопок (на главном экране)</value>
+  </data>
+  <data name="DashboardProfilesHeading" xml:space="preserve">
+    <value>ПРОФИЛИ ПЕРЕКЛЮЧЕНИЯ</value>
+  </data>
+  <data name="DashboardPcMode" xml:space="preserve">
+    <value>Режим ПК</value>
+  </data>
+  <data name="DashboardTvMode" xml:space="preserve">
+    <value>Режим ТВ</value>
+  </data>
+  <data name="RowScreen" xml:space="preserve">
+    <value>Экран</value>
+  </data>
+  <data name="RowVideo" xml:space="preserve">
+    <value>Видео</value>
+  </data>
+  <data name="RowAudio" xml:space="preserve">
+    <value>Звук</value>
+  </data>
+  <data name="RowVolume" xml:space="preserve">
+    <value>Громкость</value>
+  </data>
+  <data name="RowPower" xml:space="preserve">
+    <value>Питание / Вход ТВ</value>
+  </data>
+  <data name="RowSteam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="ValueNotSet" xml:space="preserve">
+    <value>Не задан</value>
+  </data>
+  <data name="ValueUnchanged" xml:space="preserve">
+    <value>Без изменений</value>
+  </data>
+  <data name="ValueDash" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="ProfileActiveBadge" xml:space="preserve">
+    <value>АКТИВЕН</value>
+  </data>
+  <data name="ProfilePcSubtitleNone" xml:space="preserve">
+    <value>Монитор не выбран</value>
+  </data>
+  <data name="ProfileTvSubtitleNone" xml:space="preserve">
+    <value>Дисплей ТВ не выбран</value>
+  </data>
+  <data name="ProfileTvSubtitleNoNetwork" xml:space="preserve">
+    <value>{0} • без управления по сети</value>
+  </data>
+  <data name="ProfileTvSubtitleNetwork" xml:space="preserve">
+    <value>{0} • HDMI {1}</value>
+  </data>
+  <data name="PowerWolOn" xml:space="preserve">
+    <value>WoL вкл</value>
+  </data>
+  <data name="PowerWolOff" xml:space="preserve">
+    <value>WoL выкл</value>
+  </data>
+  <data name="PowerHdmi" xml:space="preserve">
+    <value>HDMI {0}</value>
+  </data>
+  <data name="PowerOffOnPc" xml:space="preserve">
+    <value>выкл. на ПК</value>
+  </data>
+  <data name="PowerDisabled" xml:space="preserve">
+    <value>Управление по сети выкл.</value>
+  </data>
+  <data name="SteamBigPictureValue" xml:space="preserve">
+    <value>Big Picture</value>
+  </data>
+  <data name="SteamStartWithoutBigPicture" xml:space="preserve">
+    <value>Запуск без BP</value>
+  </data>
+  <data name="SteamLeaveAlone" xml:space="preserve">
+    <value>Не трогать</value>
+  </data>
+  <data name="SteamCloseBigPicture" xml:space="preserve">
+    <value>Закрыть Big Picture</value>
+  </data>
+  <data name="VideoHdr" xml:space="preserve">
+    <value>HDR</value>
+  </data>
+  <data name="VideoSdr" xml:space="preserve">
+    <value>SDR</value>
+  </data>
+  <data name="VideoModeFormat" xml:space="preserve">
+    <value>{0}×{1} @ {2} Hz</value>
+  </data>
+  <data name="VideoResolutionFormat" xml:space="preserve">
+    <value>{0}×{1}</value>
+  </data>
+  <data name="SwitchToPc" xml:space="preserve">
+    <value>Переключить на ПК</value>
+  </data>
+  <data name="SwitchToTv" xml:space="preserve">
+    <value>Переключить на ТВ</value>
+  </data>
+  <data name="SwitchNeedsSetup" xml:space="preserve">
+    <value>Сначала завершите настройку</value>
+  </data>
+  <data name="SwitchReapply" xml:space="preserve">
+    <value>Профиль уже активен — применить повторно</value>
+  </data>
+  <data name="ProgressStarting" xml:space="preserve">
+    <value>Переключение…</value>
+  </data>
+  <data name="ProgressCounter" xml:space="preserve">
+    <value>шаг {0} из {1}</value>
+  </data>
+  <data name="StepEnsureTvAwake" xml:space="preserve">
+    <value>Проверка ТВ, при необходимости Wake-on-LAN…</value>
+  </data>
+  <data name="StepSwitchTvInput" xml:space="preserve">
+    <value>Переключение входа ТВ…</value>
+  </data>
+  <data name="StepCloseBigPicture" xml:space="preserve">
+    <value>Закрытие Big Picture…</value>
+  </data>
+  <data name="StepApplyDisplays" xml:space="preserve">
+    <value>Применение конфигурации экранов…</value>
+  </data>
+  <data name="StepDisplayDelay" xml:space="preserve">
+    <value>Пауза после смены режима экранов…</value>
+  </data>
+  <data name="StepSwitchAudio" xml:space="preserve">
+    <value>Переключение звука…</value>
+  </data>
+  <data name="StepSetVolume" xml:space="preserve">
+    <value>Установка громкости…</value>
+  </data>
+  <data name="StepStartSteam" xml:space="preserve">
+    <value>Запуск Steam…</value>
+  </data>
+  <data name="StepTurnOffTv" xml:space="preserve">
+    <value>Выключение ТВ…</value>
+  </data>
+  <data name="ComboHeading" xml:space="preserve">
+    <value>КОМБИНАЦИЯ КНОПОК ДЛЯ ПЕРЕКЛЮЧЕНИЯ ПК ⇄ ТВ</value>
+  </data>
+  <data name="ComboNotAssigned" xml:space="preserve">
+    <value>Комбинация ещё не назначена</value>
+  </data>
+  <data name="ComboWaiting" xml:space="preserve">
+    <value>Ожидание нажатия кнопок…</value>
+  </data>
+  <data name="ComboRecord" xml:space="preserve">
+    <value>Записать новую</value>
+  </data>
+  <data name="ComboRecordingHint" xml:space="preserve">
+    <value>● Запись: зажмите 2–4 кнопки на геймпаде. Глобальная комбинация приостановлена.</value>
+  </data>
+  <data name="ComboClear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="ComboCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="ComboDone" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="ToastNoGamepadTitle" xml:space="preserve">
+    <value>Геймпад не подключён</value>
+  </data>
+  <data name="ToastNoGamepadBody" xml:space="preserve">
+    <value>Подключите геймпад, чтобы записать комбинацию.</value>
+  </data>
+  <data name="ToastComboSavedTitle" xml:space="preserve">
+    <value>Комбинация сохранена</value>
+  </data>
+  <data name="ToastRecordingCancelledTitle" xml:space="preserve">
+    <value>Запись отменена</value>
+  </data>
+  <data name="ToastRecordingTimeout" xml:space="preserve">
+    <value>15 с без нажатий.</value>
+  </data>
+  <data name="ToastRecordingGamepadLost" xml:space="preserve">
+    <value>Геймпад отключён — запись отменена.</value>
+  </data>
+  <data name="ToastSwitchedToPc" xml:space="preserve">
+    <value>Режим ПК активирован</value>
+  </data>
+  <data name="ToastSwitchedToTv" xml:space="preserve">
+    <value>Режим ТВ активирован</value>
+  </data>
+  <data name="ToastSwitchedWithWarnings" xml:space="preserve">
+    <value>Режим активирован с предупреждениями</value>
+  </data>
+  <data name="ToastSeeLogs" xml:space="preserve">
+    <value>Подробности в логах.</value>
+  </data>
+  <data name="ToastSwitchFailed" xml:space="preserve">
+    <value>Переключение не выполнено</value>
+  </data>
+  <data name="ToastModeUnchanged" xml:space="preserve">
+    <value>Режим остался прежним. Подробности в логах.</value>
+  </data>
+  <data name="ToastSetupRequired" xml:space="preserve">
+    <value>Сначала завершите настройку</value>
+  </data>
+  <data name="ToastTvDidNotRespond" xml:space="preserve">
+    <value>ТВ не ответил</value>
+  </data>
+  <data name="ToastHdmiSkipped" xml:space="preserve">
+    <value>Вход HDMI не переключён. Windows и Steam переключаются дальше.</value>
+  </data>
+  <data name="ToastSteamNotFound" xml:space="preserve">
+    <value>Не найден steam.exe</value>
+  </data>
+  <data name="ToastCheckSteamPath" xml:space="preserve">
+    <value>Проверьте путь на вкладке «Общие».</value>
+  </data>
 </root>

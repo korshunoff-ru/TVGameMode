@@ -19,7 +19,7 @@ public sealed partial class GamepadIndicatorViewModel : ObservableObject
     [ObservableProperty]
     private string _name = Strings.GamepadNotConnected;
 
-    public GamepadIndicatorViewModel(IGamepadService gamepad, ISettingsAccessor settings, ISettingsChangeSource changes, IUiContext ui)
+    public GamepadIndicatorViewModel(IGamepadService gamepad, IObservableSettingsStore settings, IUiContext ui)
     {
         _gamepad = gamepad;
         _settings = settings;
@@ -27,7 +27,7 @@ public sealed partial class GamepadIndicatorViewModel : ObservableObject
         _gamepad.DeviceConnected += OnDevicesChanged;
         _gamepad.DeviceDisconnected += OnDevicesChanged;
         _gamepad.StateChanged += OnStateChanged;
-        changes.SettingsChanged += OnDevicesChanged;
+        settings.SettingsChanged += OnDevicesChanged;
         Refresh();
     }
 

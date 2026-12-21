@@ -1,0 +1,136 @@
+<UserControl x:Class="TvGameMode.App.Views.ProfileCardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TvGameMode.App.Controls"
+             xmlns:conv="clr-namespace:TvGameMode.App.Converters"
+             xmlns:res="clr-namespace:TvGameMode.App.Resources">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <conv:ValueToneToBrushConverter x:Key="ToneBrush" />
+    <conv:DeviceIconToGeometryConverter x:Key="IconGeometry" />
+    <Style x:Key="RowLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}" />
+    <Style x:Key="RowValueStyle" TargetType="TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="MaxWidth" Value="200" />
+    </Style>
+  </UserControl.Resources>
+  <Border Padding="20">
+    <Border.Style>
+      <Style TargetType="Border" BasedOn="{StaticResource CardStyle}">
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding IsActive}" Value="True">
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="Effect">
+              <Setter.Value>
+                <DropShadowEffect BlurRadius="30" ShadowDepth="10" Direction="270" Color="#1A9FFF" Opacity="0.14" />
+              </Setter.Value>
+            </Setter>
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </Border.Style>
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <Grid Grid.Row="0" Margin="0,0,0,16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Width="36" Height="36" CornerRadius="8" Background="{StaticResource SegmentActiveBrush}">
+          <c:Icon Width="20" Height="20"
+                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Foreground="{StaticResource AccentBrush}"
+                  Data="{Binding Icon, Converter={StaticResource IconGeometry}}" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitleStyle}" />
+          <TextBlock Text="{Binding Content.Subtitle}" Style="{StaticResource CaptionTextStyle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+        </StackPanel>
+        <Border Grid.Column="2"
+                Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}"
+                VerticalAlignment="Center"
+                Background="{StaticResource AccentSoftBrush}"
+                BorderBrush="{StaticResource AccentMutedBorderBrush}"
+                BorderThickness="1" CornerRadius="999" Padding="8,2">
+          <TextBlock FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Text="{x:Static res:Strings.ProfileActiveBadge}" />
+        </Border>
+      </Grid>
+
+      <StackPanel Grid.Row="1">
+        <Grid Margin="0,0,0,10">
+          <TextBlock Text="{x:Static res:Strings.RowScreen}" Style="{StaticResource RowLabelStyle}" />
+          <TextBlock Text="{Binding Content.Screen.Text}" Foreground="{Binding Content.Screen.Tone, Converter={StaticResource ToneBrush}}" Style="{StaticResource RowValueStyle}" />
+        </Grid>
+        <Grid Margin="0,0,0,10">
+          <TextBlock Text="{x:Static res:Strings.RowVideo}" Style="{StaticResource RowLabelStyle}" />
+          <TextBlock Text="{Binding Content.Video.Text}" Foreground="{Binding Content.Video.Tone, Converter={StaticResource ToneBrush}}" Style="{StaticResource RowValueStyle}" FontSize="12" />
+        </Grid>
+        <Grid Margin="0,0,0,10">
+          <TextBlock Text="{x:Static res:Strings.RowAudio}" Style="{StaticResource RowLabelStyle}" />
+          <TextBlock Text="{Binding Content.Audio.Text}" Foreground="{Binding Content.Audio.Tone, Converter={StaticResource ToneBrush}}" Style="{StaticResource RowValueStyle}" />
+        </Grid>
+        <Grid Margin="0,0,0,10">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Grid.Column="0" Text="{x:Static res:Strings.RowVolume}" Style="{StaticResource RowLabelStyle}" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+            <ProgressBar Width="120" VerticalAlignment="Center" Style="{StaticResource VolumeBarStyle}" Value="{Binding Content.VolumeFraction, Mode=OneWay}" />
+            <TextBlock Margin="10,0,0,0" MinWidth="32" TextAlignment="Right" FontSize="12" FontWeight="SemiBold"
+                       Text="{Binding Content.Volume.Text}"
+                       Foreground="{Binding Content.Volume.Tone, Converter={StaticResource ToneBrush}}" />
+          </StackPanel>
+        </Grid>
+        <Grid Margin="0,0,0,10">
+          <Grid.Style>
+            <Style TargetType="Grid">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Content.Power}" Value="{x:Null}">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Grid.Style>
+          <TextBlock Text="{x:Static res:Strings.RowPower}" Style="{StaticResource RowLabelStyle}" />
+          <TextBlock Text="{Binding Content.Power.Text}" Foreground="{Binding Content.Power.Tone, Converter={StaticResource ToneBrush}}" Style="{StaticResource RowValueStyle}" FontSize="12" />
+        </Grid>
+        <Grid>
+          <TextBlock Text="{x:Static res:Strings.RowSteam}" Style="{StaticResource RowLabelStyle}" />
+          <TextBlock Text="{Binding Content.Steam.Text}" Foreground="{Binding Content.Steam.Tone, Converter={StaticResource ToneBrush}}" Style="{StaticResource RowValueStyle}" />
+        </Grid>
+      </StackPanel>
+
+      <Grid Grid.Row="2" Margin="0,16,0,0">
+        <Button Content="{Binding SwitchText}"
+                Command="{Binding SwitchCommand}"
+                ToolTip="{Binding SwitchToolTip}"
+                ToolTipService.ShowOnDisabled="True">
+          <Button.Style>
+            <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsPrimaryButton}" Value="True">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Button.Style>
+        </Button>
+        <Button Content="{Binding SwitchText}"
+                Command="{Binding SwitchCommand}"
+                ToolTip="{Binding SwitchToolTip}"
+                ToolTipService.ShowOnDisabled="True"
+                Visibility="{Binding IsPrimaryButton, Converter={StaticResource BoolToVisibility}}"
+                Style="{StaticResource PrimaryButtonStyle}" />
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

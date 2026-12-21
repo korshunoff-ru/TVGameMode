@@ -3,7 +3,7 @@ using TvGameMode.Core.Settings;
 
 namespace TvGameMode.Core.Config;
 
-public sealed class PersistentSettingsStore(ConfigStore config) : ISettingsStore, ISettingsChangeSource, IDisposable
+public sealed class PersistentSettingsStore(ConfigStore config) : IObservableSettingsStore, IDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
 
