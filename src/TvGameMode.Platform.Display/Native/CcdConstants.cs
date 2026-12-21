@@ -1,0 +1,27 @@
+using Windows.Win32.Devices.Display;
+
+namespace TvGameMode.Platform.Display.Native;
+
+internal static class CcdConstants
+{
+    public const uint PathActive = 0x00000001;
+    public const uint ModeIndexInvalid = 0xFFFFFFFF;
+    public const int RefreshMillisecondsScale = 1000;
+
+    public const SET_DISPLAY_CONFIG_FLAGS ExactFlags =
+        SET_DISPLAY_CONFIG_FLAGS.SDC_APPLY
+        | SET_DISPLAY_CONFIG_FLAGS.SDC_USE_SUPPLIED_DISPLAY_CONFIG
+        | SET_DISPLAY_CONFIG_FLAGS.SDC_SAVE_TO_DATABASE
+        | SET_DISPLAY_CONFIG_FLAGS.SDC_NO_OPTIMIZATION;
+
+    public const SET_DISPLAY_CONFIG_FLAGS FlexibleFlags =
+        SET_DISPLAY_CONFIG_FLAGS.SDC_APPLY
+        | SET_DISPLAY_CONFIG_FLAGS.SDC_USE_SUPPLIED_DISPLAY_CONFIG
+        | SET_DISPLAY_CONFIG_FLAGS.SDC_SAVE_TO_DATABASE
+        | SET_DISPLAY_CONFIG_FLAGS.SDC_ALLOW_CHANGES;
+
+    public const SET_DISPLAY_CONFIG_FLAGS TopologyFlags =
+        SET_DISPLAY_CONFIG_FLAGS.SDC_APPLY
+        | SET_DISPLAY_CONFIG_FLAGS.SDC_TOPOLOGY_SUPPLIED
+        | SET_DISPLAY_CONFIG_FLAGS.SDC_ALLOW_PATH_ORDER_CHANGES;
+}
