@@ -1,0 +1,26 @@
+using TvGameMode.Core.Domain;
+
+namespace TvGameMode.Core.Settings;
+
+public sealed record AppSettings
+{
+    public int SchemaVersion { get; init; } = Defaults.SchemaVersion;
+
+    public Mode? LastMode { get; init; }
+
+    public DisplayAssignment Displays { get; init; } = new();
+
+    public ProfileSettings PcProfile { get; init; } = new();
+
+    public ProfileSettings TvProfile { get; init; } = new() { Topology = Defaults.TvTopology };
+
+    public AudioSettings Audio { get; init; } = new();
+
+    public SmartTvSettings SmartTv { get; init; } = new();
+
+    public SteamSettings Steam { get; init; } = new();
+
+    public ShellSettings App { get; init; } = new();
+
+    public Combo Combo { get; init; }
+}

@@ -45,7 +45,7 @@
 
 ## Этап 1 — Ядро (`Core`, только на фейках)
 
-- [ ] **T-10 Доменная модель и значения по умолчанию**
+- [x] **T-10 Доменная модель и значения по умолчанию**
   - **Зачем:** у всех слоёв один словарь понятий из ТЗ, а значения по умолчанию заданы в одном месте (DRY).
   - **Что:** неизменяемые `record`: `AppSettings`, `DisplayAssignment` (pc/tv), `ProfileSettings` (topology, resolution/refresh, hdr, tvIsPrimary, audio, volume, displayDelay), `SmartTvSettings`, `SteamSettings`, `ShellSettings`, `Combo`, `Mode` (`Pc`, `Tv`, неизвестный режим как `Mode?`). Value-объекты: `IpAddressV4`, `MacAddress`, `Port`, `PairingCode`, `AudioEndpointId`, `MonitorId`, `VolumeSetting` (`Unchanged` | `Level`), `HdrSetting`, `Topology`. Класс `Defaults` со всеми значениями по умолчанию из §4.3.
   - **ТЗ:** §3.7 (схема), §4.3 (значения по умолчанию и диапазоны).
