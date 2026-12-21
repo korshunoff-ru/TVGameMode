@@ -7,6 +7,7 @@
         xmlns:views="clr-namespace:TvGameMode.App.Views"
         xmlns:res="clr-namespace:TvGameMode.App.Resources"
         Title="{x:Static res:Strings.AppName}"
+        Icon="Resources/App.ico"
         Width="880" Height="610"
         MinWidth="760" MinHeight="540"
         WindowStyle="None"

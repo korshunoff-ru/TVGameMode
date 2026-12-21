@@ -41,6 +41,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TvGameMode.Sandbox", "tools
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TvGameMode.Platform.Display.Tests", "tests\TvGameMode.Platform.Display.Tests\TvGameMode.Platform.Display.Tests.csproj", "{FE73C6BD-E905-4320-BEF5-7215604FE436}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TvGameMode.IconGen", "tools\TvGameMode.IconGen\TvGameMode.IconGen.csproj", "{75356C17-D35C-4AB0-B231-065647935220}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -243,6 +245,18 @@ Global
 		{FE73C6BD-E905-4320-BEF5-7215604FE436}.Release|x64.Build.0 = Release|Any CPU
 		{FE73C6BD-E905-4320-BEF5-7215604FE436}.Release|x86.ActiveCfg = Release|Any CPU
 		{FE73C6BD-E905-4320-BEF5-7215604FE436}.Release|x86.Build.0 = Release|Any CPU
+		{75356C17-D35C-4AB0-B231-065647935220}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{75356C17-D35C-4AB0-B231-065647935220}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{75356C17-D35C-4AB0-B231-065647935220}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{75356C17-D35C-4AB0-B231-065647935220}.Debug|x64.Build.0 = Debug|Any CPU
+		{75356C17-D35C-4AB0-B231-065647935220}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{75356C17-D35C-4AB0-B231-065647935220}.Debug|x86.Build.0 = Debug|Any CPU
+		{75356C17-D35C-4AB0-B231-065647935220}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{75356C17-D35C-4AB0-B231-065647935220}.Release|Any CPU.Build.0 = Release|Any CPU
+		{75356C17-D35C-4AB0-B231-065647935220}.Release|x64.ActiveCfg = Release|Any CPU
+		{75356C17-D35C-4AB0-B231-065647935220}.Release|x64.Build.0 = Release|Any CPU
+		{75356C17-D35C-4AB0-B231-065647935220}.Release|x86.ActiveCfg = Release|Any CPU
+		{75356C17-D35C-4AB0-B231-065647935220}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -264,5 +278,6 @@ Global
 		{A1FF2AB3-BFC4-4C67-8600-7AAC442E3032} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{EB4B2098-4EC7-43FC-B471-E127E8F607A2} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 		{FE73C6BD-E905-4320-BEF5-7215604FE436} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{75356C17-D35C-4AB0-B231-065647935220} = {07C2787E-EAC7-C090-1BA3-A61EC2A24D84}
 	EndGlobalSection
 EndGlobal
