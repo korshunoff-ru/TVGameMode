@@ -321,6 +321,9 @@
   <data name="StepEnsureTvAwake" xml:space="preserve">
     <value>Проверка ТВ, при необходимости Wake-on-LAN…</value>
   </data>
+  <data name="ToastOpenSettings" xml:space="preserve">
+    <value>Открыть настройки</value>
+  </data>
   <data name="ToastTvPairingLost" xml:space="preserve">
     <value>ТВ больше не принимает ключ</value>
   </data>

@@ -6,7 +6,11 @@ using TvGameMode.Core.Ports;
 
 namespace TvGameMode.App.Hosting;
 
-public sealed class NotificationToastBridge(NotificationPublisher publisher, IToastService toasts, ISettingsAccessor settings) : IHostedService
+public sealed class NotificationToastBridge(
+    NotificationPublisher publisher,
+    IToastService toasts,
+    ISettingsAccessor settings,
+    NotificationToastActions actions) : IHostedService
 {
     public Task StartAsync(CancellationToken cancellationToken)
     {
@@ -21,5 +25,5 @@ public sealed class NotificationToastBridge(NotificationPublisher publisher, ITo
     }
 
     private void OnToastRaised(object? sender, Notification notification) =>
-        toasts.Show(NotificationToasts.For(notification, settings.Current));
+        toasts.Show(NotificationToasts.For(notification, settings.Current) with { Action = actions.For(notification.Topic) });
 }

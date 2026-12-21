@@ -61,12 +61,23 @@
                      Text="{Binding Body}"
                      Style="{StaticResource CaptionTextStyle}"
                      Visibility="Collapsed" />
+          <Button x:Name="ActionButton"
+                  Margin="0,8,0,0"
+                  HorizontalAlignment="Left"
+                  Padding="12,4"
+                  Command="{Binding ActionCommand}"
+                  Content="{Binding ActionLabel}"
+                  Style="{StaticResource SmallSecondaryButtonStyle}"
+                  Visibility="Collapsed" />
         </StackPanel>
       </Grid>
     </Border>
     <DataTemplate.Triggers>
       <DataTrigger Binding="{Binding HasBody}" Value="True">
         <Setter TargetName="Body" Property="Visibility" Value="Visible" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding HasAction}" Value="True">
+        <Setter TargetName="ActionButton" Property="Visibility" Value="Visible" />
       </DataTrigger>
       <DataTrigger Binding="{Binding Kind}" Value="{x:Static toasts:ToastKind.Success}">
         <Setter TargetName="IconBox" Property="Background" Value="{StaticResource SuccessIconBackgroundBrush}" />

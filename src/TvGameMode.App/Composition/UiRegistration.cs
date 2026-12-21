@@ -87,5 +87,7 @@ public static class UiRegistration
             .AddSingleton<ShellPagesViewModel>()
             .AddSingleton<MainWindowViewModel>()
             .AddSingleton<MainWindow>()
-            .AddSingleton<StartupPresenter>();
+            .AddSingleton<StartupPresenter>()
+            .AddSingleton(provider => new Lazy<MainWindowViewModel>(provider.GetRequiredService<MainWindowViewModel>))
+            .AddSingleton<NotificationToastActions>();
 }
