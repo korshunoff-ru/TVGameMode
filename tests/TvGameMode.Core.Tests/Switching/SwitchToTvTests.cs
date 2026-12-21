@@ -1,0 +1,150 @@
+using TvGameMode.Core.Domain;
+using TvGameMode.Core.Results;
+using TvGameMode.Core.Switching;
+using TvGameMode.Core.Tests.Support;
+
+namespace TvGameMode.Core.Tests.Switching;
+
+public sealed class SwitchToTvTests
+{
+    private readonly SwitchFixture _fixture = new();
+
+    [Fact]
+    public async Task Switching_to_tv_runs_steps_in_the_specified_order()
+    {
+        var result = await _fixture.RunAsync(Mode.Tv);
+
+        result.Outcome.ShouldBe(SwitchOutcome.Success);
+        _fixture.Log.Entries.ShouldBe(
+        [
+            "tv.probe",
+            "tv.input",
+            "display.snapshot",
+            "display.apply",
+            "audio.default",
+            "audio.volume",
+            "steam.launch",
+        ]);
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_applies_the_tv_profile_to_displays()
+    {
+        await _fixture.RunAsync(Mode.Tv);
+
+        var configuration = _fixture.Display.Applied.ShouldHaveSingleItem();
+        configuration.Topology.ShouldBe(Topology.External);
+        configuration.PrimaryMonitor.Value.ShouldBe("tv-monitor");
+        configuration.TargetMonitor.Value.ShouldBe("tv-monitor");
+        configuration.Mode!.Value.RefreshHz.ShouldBe(120);
+        configuration.Mode.Value.Resolution.ToString().ShouldBe("3840x2160");
+        configuration.Hdr.ShouldBe(HdrSetting.On);
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_selects_the_configured_hdmi_input()
+    {
+        await _fixture.RunAsync(Mode.Tv);
+
+        _fixture.Tv.InputSwitcher.Switched.ShouldBe([2]);
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_wakes_the_tv_and_waits_for_boot_wait_when_it_does_not_respond()
+    {
+        _fixture.Reachability.IsReachable = false;
+        _fixture.Reachability.BecomesReachableWhileWaiting = true;
+
+        var result = await _fixture.RunAsync(Mode.Tv);
+
+        result.Outcome.ShouldBe(SwitchOutcome.Success);
+        _fixture.WakeOnLan.Sent.ShouldHaveSingleItem().Value.ShouldBe("A4:7E:39:1B:C2:08");
+        _fixture.Reachability.Waited.ShouldBe([TimeSpan.FromSeconds(5)]);
+        _fixture.Tv.InputSwitcher.Switched.ShouldBe([2]);
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_skips_hdmi_when_tv_does_not_respond()
+    {
+        _fixture.Reachability.IsReachable = false;
+        _fixture.Reachability.BecomesReachableWhileWaiting = false;
+
+        var result = await _fixture.RunAsync(Mode.Tv);
+
+        result.Outcome.ShouldBe(SwitchOutcome.CompletedWithWarnings);
+        result.Failures.ShouldContain(failure => failure.Kind == FailureKind.TvUnreachable);
+        _fixture.Tv.InputSwitcher.Switched.ShouldBeEmpty();
+        _fixture.Display.Applied.ShouldHaveSingleItem();
+        _fixture.Steam.Launches.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_does_not_send_wake_on_lan_when_it_is_disabled()
+    {
+        _fixture.Settings = _fixture.Settings with { SmartTv = _fixture.Settings.SmartTv with { WakeOnLan = false } };
+        _fixture.Reachability.IsReachable = false;
+
+        var result = await _fixture.RunAsync(Mode.Tv);
+
+        result.Outcome.ShouldBe(SwitchOutcome.CompletedWithWarnings);
+        _fixture.WakeOnLan.Sent.ShouldBeEmpty();
+        _fixture.Reachability.Waited.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_does_not_touch_the_tv_when_network_control_is_off()
+    {
+        _fixture.Settings = _fixture.Settings with { SmartTv = _fixture.Settings.SmartTv with { IsEnabled = false } };
+
+        var result = await _fixture.RunAsync(Mode.Tv);
+
+        result.Outcome.ShouldBe(SwitchOutcome.Success);
+        _fixture.Log.Entries.ShouldNotContain(entry => entry.StartsWith("tv.", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_reports_a_failed_hdmi_command_as_warning_after_one_retry()
+    {
+        _fixture.Tv.InputSwitcher.Result = StepResult.Failed(new StepFailure(FailureKind.TvInputSwitchFailed));
+
+        var result = await _fixture.RunAsync(Mode.Tv);
+
+        result.Outcome.ShouldBe(SwitchOutcome.CompletedWithWarnings);
+        _fixture.Tv.InputSwitcher.Switched.Count.ShouldBe(2);
+        result.Steps.Single(report => report.Step == SwitchStepId.SwitchTvInput).Result.Status.ShouldBe(StepStatus.Warning);
+        _fixture.Steam.Launches.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_gives_up_on_an_unresponsive_hdmi_command_after_three_seconds_per_attempt()
+    {
+        _fixture.Tv.InputSwitcher.NeverResponds = true;
+        var run = _fixture.RunAsync(Mode.Tv);
+
+        await _fixture.Time.AdvanceWhenTimerCreatedAsync(2, TimeSpan.FromSeconds(3));
+        await _fixture.Time.AdvanceWhenTimerCreatedAsync(3, TimeSpan.FromSeconds(3));
+        var result = await run;
+
+        result.Outcome.ShouldBe(SwitchOutcome.CompletedWithWarnings);
+        result.Failures.ShouldContain(failure => failure.Kind == FailureKind.TimedOut);
+        _fixture.Display.Applied.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_waits_for_the_display_delay_before_touching_audio()
+    {
+        _fixture.Settings = _fixture.Settings with
+        {
+            TvProfile = _fixture.Settings.TvProfile with { DisplayDelay = TimeSpan.FromSeconds(2) },
+        };
+        var run = _fixture.RunAsync(Mode.Tv);
+
+        await _fixture.Time.WaitForTimersAsync(3);
+        _fixture.Audio.DefaultsSet.ShouldBeEmpty();
+        await _fixture.Time.AdvanceWhenTimerCreatedAsync(3, TimeSpan.FromSeconds(2));
+        var result = await run;
+
+        result.Outcome.ShouldBe(SwitchOutcome.Success);
+        _fixture.Audio.DefaultsSet.ShouldHaveSingleItem();
+    }
+}

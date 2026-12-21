@@ -18,6 +18,8 @@ public sealed class FakeDisplayService(CallLog? log = null) : IDisplayService
 
     public StepResult RestoreResult { get; set; } = StepResult.Success;
 
+    public TaskCompletionSource? ApplyGate { get; set; }
+
     public List<DisplayConfiguration> Applied { get; } = [];
 
     public List<DisplaySnapshot> Restored { get; } = [];
@@ -32,11 +34,14 @@ public sealed class FakeDisplayService(CallLog? log = null) : IDisplayService
         return Snapshot;
     }
 
-    public Task<StepResult> ApplyAsync(DisplayConfiguration configuration, CancellationToken cancellationToken)
+    public async Task<StepResult> ApplyAsync(DisplayConfiguration configuration, CancellationToken cancellationToken)
     {
         log?.Record("display.apply");
         Applied.Add(configuration);
-        return Task.FromResult(ApplyResult);
+        if (ApplyGate is not null)
+            await ApplyGate.Task.WaitAsync(cancellationToken);
+
+        return ApplyResult;
     }
 
     public Task<StepResult> RestoreAsync(DisplaySnapshot snapshot, CancellationToken cancellationToken)

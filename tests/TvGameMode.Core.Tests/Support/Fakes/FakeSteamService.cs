@@ -14,13 +14,26 @@ public sealed class FakeSteamService(CallLog? log = null) : ISteamService
 
     public StepResult CloseBigPictureResult { get; set; } = StepResult.Success;
 
+    public Exception? ExceptionOnGetState { get; set; }
+
+    public TaskCompletionSource? GetStateGate { get; set; }
+
     public List<SteamLaunchRequest> Launches { get; } = [];
 
     public int OpenBigPictureCount { get; private set; }
 
     public int CloseBigPictureCount { get; private set; }
 
-    public Task<SteamState> GetStateAsync(CancellationToken cancellationToken) => Task.FromResult(State);
+    public async Task<SteamState> GetStateAsync(CancellationToken cancellationToken)
+    {
+        if (ExceptionOnGetState is not null)
+            throw ExceptionOnGetState;
+
+        if (GetStateGate is not null)
+            await GetStateGate.Task.WaitAsync(cancellationToken);
+
+        return State;
+    }
 
     public Task<StepResult> LaunchAsync(SteamLaunchRequest request, CancellationToken cancellationToken)
     {

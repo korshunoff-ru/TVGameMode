@@ -25,4 +25,6 @@ public sealed record SmartTvSettings
     public bool TurnOffOnPc { get; init; } = Defaults.TurnOffOnPc;
 
     public AdbSettings Adb { get; init; } = new();
+
+    public bool IsControllable => IsEnabled && Ip is not null;
 }
