@@ -23,7 +23,7 @@ internal static class SmartTvMapper
             BootWait = DurationMapper.Read(document.BootWaitSec, Defaults.BootWait),
             HdmiInput = document.HdmiInput,
             TurnOffOnPc = document.TurnOffOnPc,
-            Adb = new AdbSettings { ConnectPort = ReadConnectPort(document.Adb) },
+            Adb = ReadAdb(document.Adb),
         };
     }
 
@@ -40,9 +40,13 @@ internal static class SmartTvMapper
             BootWaitSec = DurationMapper.Write(settings.BootWait),
             HdmiInput = settings.HdmiInput,
             TurnOffOnPc = settings.TurnOffOnPc,
-            Adb = new AdbDocument { ConnectPort = settings.Adb.ConnectPort.Value },
+            Adb = new AdbDocument { ConnectPort = settings.Adb.ConnectPort.Value, Path = settings.Adb.Path },
         };
 
-    private static Port ReadConnectPort(AdbDocument? document) =>
-        document is not null && Port.TryCreate(document.ConnectPort, out var port) ? port : Defaults.AdbConnectPort;
+    private static AdbSettings ReadAdb(AdbDocument? document) =>
+        new()
+        {
+            ConnectPort = document is not null && Port.TryCreate(document.ConnectPort, out var port) ? port : Defaults.AdbConnectPort,
+            Path = string.IsNullOrWhiteSpace(document?.Path) ? Defaults.AdbPath : document.Path,
+        };
 }

@@ -1,11 +1,10 @@
-using TvGameMode.Core.Domain;
 using TvGameMode.Core.Ports;
 using TvGameMode.Core.Results;
 using TvGameMode.Core.Tv;
 
 namespace TvGameMode.Tv.AndroidAdb;
 
-public sealed class AdbPairing(AdbConnection connection, Port connectPort, TimeProvider time) : ITvPairing
+public sealed class AdbPairing(AdbConnection connection, AdbDevice device, TimeProvider time) : ITvPairing
 {
     private const int PairingTimeoutSeconds = 30;
 
@@ -31,7 +30,7 @@ public sealed class AdbPairing(AdbConnection connection, Port connectPort, TimeP
         if (paired.IsFailed)
             return Result.Fail<PairingGrant>(FailureOf(paired));
 
-        var connected = await connection.ConnectAsync(new AdbDevice(request.Ip, connectPort), cancellationToken).ConfigureAwait(false);
+        var connected = await connection.ConnectAsync(device with { Ip = request.Ip }, cancellationToken).ConfigureAwait(false);
         return connected.IsFailed
             ? Result.Fail<PairingGrant>(FailureOf(connected))
             : Result.Ok(new PairingGrant(null));
@@ -45,7 +44,7 @@ public sealed class AdbPairing(AdbConnection connection, Port connectPort, TimeP
         if (request.PairPort is not { } pairPort)
             return StepResult.Failed(new StepFailure(FailureKind.AdbPairingFailed, request.Ip.Value));
 
-        return await connection.PairAsync(new AdbDevice(request.Ip, pairPort), code, cancellationToken).ConfigureAwait(false);
+        return await connection.PairAsync(new AdbDevice(request.Ip, pairPort, device.Executable), code, cancellationToken).ConfigureAwait(false);
     }
 
     private static StepFailure FailureOf(StepResult result) => result.Failure ?? new StepFailure(FailureKind.Unexpected);

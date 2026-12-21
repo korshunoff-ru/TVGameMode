@@ -45,14 +45,15 @@ public sealed class SwitchPipelineBehaviorTests
         progress.Reports.Select(report => report.Step).ShouldBe(
         [
             SwitchStepId.EnsureTvAwake,
+            SwitchStepId.WakeTv,
             SwitchStepId.SwitchTvInput,
             SwitchStepId.ApplyDisplays,
             SwitchStepId.SwitchAudio,
             SwitchStepId.SetVolume,
             SwitchStepId.StartSteam,
         ]);
-        progress.Reports.Select(report => report.Number).ShouldBe([1, 2, 3, 4, 5, 6]);
-        progress.Reports.ShouldAllBe(report => report.Total == 6);
+        progress.Reports.Select(report => report.Number).ShouldBe([1, 2, 3, 4, 5, 6, 7]);
+        progress.Reports.ShouldAllBe(report => report.Total == 7);
     }
 
     [Fact]

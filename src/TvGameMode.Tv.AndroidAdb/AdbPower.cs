@@ -7,7 +7,4 @@ public sealed class AdbPower(AdbConnection connection, AdbDevice device) : ITvPo
 {
     public Task<StepResult> TurnOffAsync(CancellationToken cancellationToken) =>
         connection.SendKeyAsync(device, AdbKeyPress.Sleep, cancellationToken);
-
-    public Task<StepResult> WakeUpAsync(CancellationToken cancellationToken) =>
-        connection.SendKeyAsync(device, AdbKeyPress.WakeUp, cancellationToken);
 }

@@ -8,12 +8,13 @@ public sealed class AdbCommandFactory(AdbPaths paths, IFileProbe files)
 {
     private const string VendorKeysVariable = "ADB_VENDOR_KEYS";
 
-    public Result<ProcessCommand> Create(IReadOnlyList<ProcessArgument> arguments)
+    public Result<ProcessCommand> Create(IReadOnlyList<ProcessArgument> arguments, string? customExecutable)
     {
-        if (!files.Exists(paths.Executable))
-            return Result.Fail<ProcessCommand>(new StepFailure(FailureKind.AdbNotInstalled, paths.Executable));
+        var executable = string.IsNullOrWhiteSpace(customExecutable) ? paths.Executable : customExecutable;
+        if (!files.Exists(executable))
+            return Result.Fail<ProcessCommand>(new StepFailure(FailureKind.AdbNotInstalled, executable));
 
         var environment = new Dictionary<string, string> { [VendorKeysVariable] = paths.KeysDirectory };
-        return Result.Ok(new ProcessCommand(paths.Executable, arguments, environment));
+        return Result.Ok(new ProcessCommand(executable, arguments, environment));
     }
 }

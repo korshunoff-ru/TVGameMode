@@ -58,7 +58,7 @@ public sealed class ShellFixture : IDisposable
             Draft,
             new SmartTvParts(
                 new TvDiscoveryViewModel(Discovery, Draft, reporter),
-                new TvPairingViewModel(Draft, new TvPairingService(Draft, resolver, reporter)),
+                new TvPairingViewModel(Draft, new TvPairingService(Draft, resolver, reporter), Picker),
                 new TvTestsViewModel(tests, Draft, reporter)));
         LogFiles = new LogFileService(new AppDirectories(LogDirectory, LogDirectory), Folders, NullLogger<LogFileService>.Instance);
         Logs = new LogsViewModel(new LogFeed(LogBuffer, Ui), LogFiles, Clipboard, Toasts);
@@ -158,5 +158,5 @@ public sealed class ShellFixture : IDisposable
     }
 
     private SettingsValidator CreateValidator() =>
-        new([new DisplayConflictRule(), new SmartTvAddressRule(), new AdbPairingRule(), new SteamPathRule(Files)]);
+        new([new DisplayConflictRule(), new SmartTvAddressRule(), new AdbPairingRule(), new AdbPathRule(Files), new SteamPathRule(Files)]);
 }

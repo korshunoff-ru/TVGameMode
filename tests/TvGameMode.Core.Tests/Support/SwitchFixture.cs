@@ -90,6 +90,7 @@ public sealed class SwitchFixture
         return
         [
             new EnsureTvAwakeStep(Reachability, WakeOnLan, resolver),
+            new WakeTvStep(resolver, runner),
             new SwitchTvInputStep(resolver, runner),
             new CloseBigPictureStep(Steam),
             new ApplyDisplaysStep(Display),

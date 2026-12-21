@@ -5,7 +5,7 @@ using TvGameMode.Core.Tv;
 
 namespace TvGameMode.App.Placeholders;
 
-public sealed class PlaceholderTvController : ITvController, ITvInputSwitcher, ITvPower, ITvPairing
+public sealed class PlaceholderTvController : ITvController, ITvInputSwitcher, ITvPower, ITvWakeUp, ITvPairing
 {
     private const int ControlPortNumber = 3001;
 
@@ -17,7 +17,11 @@ public sealed class PlaceholderTvController : ITvController, ITvInputSwitcher, I
 
     public ITvPower Power => this;
 
+    public ITvWakeUp WakeUp => this;
+
     public ITvPairing Pairing => this;
+
+    public Task<StepResult> WakeUpAsync(CancellationToken cancellationToken) => Task.FromResult(StepResult.Success);
 
     public Task<StepResult> SwitchToHdmiAsync(int hdmiInput, CancellationToken cancellationToken) =>
         Task.FromResult(StepResult.Success);

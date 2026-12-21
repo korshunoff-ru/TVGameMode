@@ -10,13 +10,15 @@ public sealed class AdbControllerFactory(AdbConnection adb, TimeProvider time) :
 
     public ITvController Create(TvConnection connection)
     {
-        var ip = connection.Settings.Ip ?? throw new InvalidOperationException("Smart TV address is not set");
-        var connectPort = connection.Settings.Adb.ConnectPort;
-        var device = new AdbDevice(ip, connectPort);
+        var settings = connection.Settings;
+        var ip = settings.Ip ?? throw new InvalidOperationException("Smart TV address is not set");
+        var connectPort = settings.Adb.ConnectPort;
+        var device = new AdbDevice(ip, connectPort, settings.Adb.Path);
         return new TvController(
             connectPort,
             new AdbInputSwitcher(adb, device),
             new AdbPower(adb, device),
-            new AdbPairing(adb, connectPort, time));
+            new AdbWakeUp(adb, device),
+            new AdbPairing(adb, device, time));
     }
 }

@@ -321,6 +321,9 @@
   <data name="StepEnsureTvAwake" xml:space="preserve">
     <value>Проверка ТВ, при необходимости Wake-on-LAN…</value>
   </data>
+  <data name="StepWakeTv" xml:space="preserve">
+    <value>Пробуждение ТВ…</value>
+  </data>
   <data name="StepSwitchTvInput" xml:space="preserve">
     <value>Переключение входа ТВ…</value>
   </data>
@@ -623,6 +626,18 @@
   </data>
   <data name="BrowseSteamFilter" xml:space="preserve">
     <value>steam.exe|steam.exe|Все файлы|*.*</value>
+  </data>
+  <data name="BrowseAdbFilter" xml:space="preserve">
+    <value>adb.exe|adb.exe|Все файлы|*.*</value>
+  </data>
+  <data name="ErrorAdbPath" xml:space="preserve">
+    <value>Файл adb.exe не найден</value>
+  </data>
+  <data name="SmartTvAdbPathLabel" xml:space="preserve">
+    <value>Путь к adb.exe (пусто: скачанная копия Platform-Tools)</value>
+  </data>
+  <data name="SmartTvAdbBrowse" xml:space="preserve">
+    <value>Указать adb.exe…</value>
   </data>
   <data name="ErrorSteamPath" xml:space="preserve">
     <value>Укажите путь к steam.exe или оставьте поле пустым</value>

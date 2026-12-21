@@ -4,5 +4,9 @@ namespace TvGameMode.Core.Tests.Support;
 
 public sealed class FakeFileProbe(params string[] existingPaths) : IFileProbe
 {
-    public bool Exists(string path) => existingPaths.Contains(path, StringComparer.OrdinalIgnoreCase);
+    private readonly List<string> _existing = [.. existingPaths];
+
+    public void Add(string path) => _existing.Add(path);
+
+    public bool Exists(string path) => _existing.Contains(path, StringComparer.OrdinalIgnoreCase);
 }

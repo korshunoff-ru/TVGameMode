@@ -66,6 +66,13 @@ public sealed class TvDraft(SettingsDraftSession session, SettingsValidator vali
             input => input with { AdbConnectPort = text });
     }
 
+    public void SetAdbPath(string text)
+    {
+        session.ClearIssue(SettingsField.AdbPath);
+        var path = string.IsNullOrWhiteSpace(text) ? Defaults.AdbPath : text.Trim();
+        Edit(tv => tv with { Adb = tv.Adb with { Path = path } });
+    }
+
     public void SetAdbPairPort(string text)
     {
         session.ClearIssue(SettingsField.AdbPairPort);

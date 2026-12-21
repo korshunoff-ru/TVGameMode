@@ -12,5 +12,6 @@ public enum SettingsField
     AdbConnectPort,
     AdbPairPort,
     AdbPairingCode,
+    AdbPath,
     SteamPath,
 }

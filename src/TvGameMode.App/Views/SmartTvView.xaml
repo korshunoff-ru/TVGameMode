@@ -240,6 +240,21 @@
               </StackPanel>
             </Grid>
 
+            <StackPanel Margin="0,12,0,0" Visibility="{Binding IsAndroid, Converter={StaticResource BoolToVisibility}}">
+              <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{x:Static res:Strings.SmartTvAdbPathLabel}" />
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <c:ValidatedTextBox FontFamily="{StaticResource MonoFont}" FontSize="12"
+                                    Text="{Binding AdbPath, UpdateSourceTrigger=PropertyChanged}" ErrorText="{Binding AdbPathError}" />
+                <Button Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top" Height="34" Padding="14,0"
+                        Command="{Binding BrowseAdbCommand}" Content="{x:Static res:Strings.SmartTvAdbBrowse}"
+                        Style="{StaticResource SecondaryButtonStyle}" />
+              </Grid>
+            </StackPanel>
+
             <Button Margin="0,12,0,0" HorizontalAlignment="Left" Padding="14,7"
                     Command="{Binding PairCommand}" Content="{Binding Texts.Action}" Style="{StaticResource PrimaryButtonStyle}" />
           </StackPanel>

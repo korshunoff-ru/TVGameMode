@@ -49,6 +49,7 @@ public static class CoreRegistration
     private static IServiceCollection AddSwitchSteps(this IServiceCollection services) =>
         services
             .AddSingleton<ISwitchStep, EnsureTvAwakeStep>()
+            .AddSingleton<ISwitchStep, WakeTvStep>()
             .AddSingleton<ISwitchStep, SwitchTvInputStep>()
             .AddSingleton<ISwitchStep, CloseBigPictureStep>()
             .AddSingleton<ISwitchStep, ApplyDisplaysStep>()
@@ -71,6 +72,7 @@ public static class CoreRegistration
             .AddSingleton<ISettingsRule, DisplayConflictRule>()
             .AddSingleton<ISettingsRule, SmartTvAddressRule>()
             .AddSingleton<ISettingsRule, AdbPairingRule>()
+            .AddSingleton<ISettingsRule, AdbPathRule>()
             .AddSingleton<ISettingsRule, SteamPathRule>()
             .AddSingleton<SettingsValidator>();
 }

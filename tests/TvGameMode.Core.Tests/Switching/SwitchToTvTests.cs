@@ -18,6 +18,7 @@ public sealed class SwitchToTvTests
         _fixture.Log.Entries.ShouldBe(
         [
             "tv.probe",
+            "tv.wakeup",
             "tv.input",
             "display.snapshot",
             "display.apply",
@@ -61,6 +62,46 @@ public sealed class SwitchToTvTests
         _fixture.WakeOnLan.Sent.ShouldHaveSingleItem().Value.ShouldBe("A4:7E:39:1B:C2:08");
         _fixture.Reachability.Waited.ShouldBe([TimeSpan.FromSeconds(5)]);
         _fixture.Tv.InputSwitcher.Switched.ShouldBe([2]);
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_wakes_the_tv_through_its_controller_before_changing_the_input()
+    {
+        await _fixture.RunAsync(Mode.Tv);
+
+        _fixture.Tv.WakeUpControl.WakeUpCount.ShouldBe(1);
+        _fixture.Log.Entries.ToList().IndexOf("tv.wakeup").ShouldBeLessThan(_fixture.Log.Entries.ToList().IndexOf("tv.input"));
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_continues_with_a_warning_when_the_wake_up_fails()
+    {
+        _fixture.Tv.WakeUpControl.Result = StepResult.Failed(new StepFailure(FailureKind.TvUnreachable));
+
+        var result = await _fixture.RunAsync(Mode.Tv);
+
+        result.Outcome.ShouldBe(SwitchOutcome.CompletedWithWarnings);
+        _fixture.Tv.InputSwitcher.Switched.ShouldBe([2]);
+        _fixture.Steam.Launches.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_does_not_wake_a_tv_that_never_responded()
+    {
+        _fixture.Reachability.IsReachable = false;
+        _fixture.Reachability.BecomesReachableWhileWaiting = false;
+
+        await _fixture.RunAsync(Mode.Tv);
+
+        _fixture.Tv.WakeUpControl.WakeUpCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Switching_to_pc_does_not_wake_the_tv()
+    {
+        await _fixture.RunAsync(Mode.Pc);
+
+        _fixture.Tv.WakeUpControl.WakeUpCount.ShouldBe(0);
     }
 
     [Fact]
@@ -121,8 +162,8 @@ public sealed class SwitchToTvTests
         _fixture.Tv.InputSwitcher.NeverResponds = true;
         var run = _fixture.RunAsync(Mode.Tv);
 
-        await _fixture.Time.AdvanceWhenTimerCreatedAsync(2, TimeSpan.FromSeconds(3));
         await _fixture.Time.AdvanceWhenTimerCreatedAsync(3, TimeSpan.FromSeconds(3));
+        await _fixture.Time.AdvanceWhenTimerCreatedAsync(4, TimeSpan.FromSeconds(3));
         var result = await run;
 
         result.Outcome.ShouldBe(SwitchOutcome.CompletedWithWarnings);
@@ -139,9 +180,9 @@ public sealed class SwitchToTvTests
         };
         var run = _fixture.RunAsync(Mode.Tv);
 
-        await _fixture.Time.WaitForTimersAsync(3);
+        await _fixture.Time.WaitForTimersAsync(4);
         _fixture.Audio.DefaultsSet.ShouldBeEmpty();
-        await _fixture.Time.AdvanceWhenTimerCreatedAsync(3, TimeSpan.FromSeconds(2));
+        await _fixture.Time.AdvanceWhenTimerCreatedAsync(4, TimeSpan.FromSeconds(2));
         var result = await run;
 
         result.Outcome.ShouldBe(SwitchOutcome.Success);

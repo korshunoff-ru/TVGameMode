@@ -11,11 +11,15 @@ public sealed class FakeTvController(CallLog? log = null) : ITvController
 
     public FakeTvPower PowerControl { get; } = new(log);
 
+    public FakeTvWakeUp WakeUpControl { get; } = new(log);
+
     public FakeTvPairing PairingControl { get; } = new();
 
     public ITvInputSwitcher Input => InputSwitcher;
 
     public ITvPower Power => PowerControl;
+
+    public ITvWakeUp WakeUp => WakeUpControl;
 
     public ITvPairing Pairing => PairingControl;
 }

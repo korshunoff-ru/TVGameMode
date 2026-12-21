@@ -176,6 +176,62 @@ public sealed class TvPairingViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Browsing_for_adb_puts_the_chosen_file_into_the_draft()
+    {
+        _fixture.Picker.AdbResult = @"C:\Tools\platform-tools\adb.exe";
+
+        _fixture.SmartTv.Pairing.BrowseAdbCommand.Execute(null);
+
+        _fixture.SmartTv.Pairing.AdbPath.ShouldBe(@"C:\Tools\platform-tools\adb.exe");
+        _fixture.Session.Current.SmartTv.Adb.Path.ShouldBe(@"C:\Tools\platform-tools\adb.exe");
+    }
+
+    [Fact]
+    public void Cancelled_adb_browse_keeps_the_current_path()
+    {
+        _fixture.SmartTv.Pairing.AdbPath = @"C:\Tools\adb.exe";
+        _fixture.Picker.AdbResult = null;
+
+        _fixture.SmartTv.Pairing.BrowseAdbCommand.Execute(null);
+
+        _fixture.SmartTv.Pairing.AdbPath.ShouldBe(@"C:\Tools\adb.exe");
+    }
+
+    [Fact]
+    public void Clearing_the_adb_path_returns_to_the_downloaded_copy()
+    {
+        _fixture.SmartTv.Pairing.AdbPath = @"C:\Tools\adb.exe";
+
+        _fixture.SmartTv.Pairing.AdbPath = "  ";
+
+        _fixture.Session.Current.SmartTv.Adb.Path.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Missing_adb_file_blocks_saving_and_is_marked_on_the_field()
+    {
+        _fixture.SmartTv.Platform = TvPlatform.Android;
+        _fixture.SmartTv.Pairing.AdbPath = @"C:\Nowhere\adb.exe";
+
+        var result = await _fixture.Saver.SaveAsync(_fixture.Session, CancellationToken.None);
+
+        result.Outcome.ShouldBe(ViewModels.Settings.SaveOutcome.Invalid);
+        _fixture.SmartTv.Pairing.AdbPathError.ShouldBe(Strings.ErrorAdbPath);
+    }
+
+    [Fact]
+    public async Task Pairing_uses_the_adb_path_from_the_unsaved_draft()
+    {
+        _fixture.SmartTv.Platform = TvPlatform.Android;
+        _fixture.SmartTv.Pairing.AdbPath = @"C:\Tools\adb.exe";
+        _fixture.Files.Add(@"C:\Tools\adb.exe");
+
+        await PairAsync();
+
+        _fixture.TvFactory.Connections.Single().Settings.Adb.Path.ShouldBe(@"C:\Tools\adb.exe");
+    }
+
+    [Fact]
     public async Task Pairing_uses_the_connect_port_from_the_draft_for_android()
     {
         _fixture.SmartTv.Platform = TvPlatform.Android;

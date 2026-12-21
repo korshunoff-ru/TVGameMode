@@ -8,7 +8,8 @@ public sealed class AdbConnection(AdbCommandRunner runner)
 {
     public async Task<StepResult> PairAsync(AdbDevice pairingEndpoint, PairingCode code, CancellationToken cancellationToken)
     {
-        var result = await runner.RunAsync(["pair", pairingEndpoint.Address, new ProcessArgument(code.Digits, IsSecret: true)], cancellationToken).ConfigureAwait(false);
+        var arguments = new List<ProcessArgument> { "pair", pairingEndpoint.Address, new ProcessArgument(code.Digits, IsSecret: true) };
+        var result = await runner.RunAsync(arguments, pairingEndpoint.Executable, cancellationToken).ConfigureAwait(false);
         return result.Value is { } output && AdbOutputInterpreter.IsPaired(output.Text)
             ? StepResult.Success
             : StepResult.Failed(result.Failure ?? new StepFailure(FailureKind.AdbPairingFailed, pairingEndpoint.Ip.Value));
@@ -16,7 +17,7 @@ public sealed class AdbConnection(AdbCommandRunner runner)
 
     public async Task<StepResult> ConnectAsync(AdbDevice device, CancellationToken cancellationToken)
     {
-        var result = await runner.RunAsync(["connect", device.Address], cancellationToken).ConfigureAwait(false);
+        var result = await runner.RunAsync(["connect", device.Address], device.Executable, cancellationToken).ConfigureAwait(false);
         if (result.Value is not { } output)
             return StepResult.Failed(result.Failure ?? new StepFailure(FailureKind.Unexpected));
 
@@ -34,7 +35,8 @@ public sealed class AdbConnection(AdbCommandRunner runner)
         if (connected.IsFailed)
             return connected;
 
-        var result = await runner.RunAsync(["-s", device.Address, "shell", "input", "keyevent", key.KeyCode], cancellationToken).ConfigureAwait(false);
+        var arguments = new List<ProcessArgument> { "-s", device.Address, "shell", "input", "keyevent", key.KeyCode };
+        var result = await runner.RunAsync(arguments, device.Executable, cancellationToken).ConfigureAwait(false);
         return result.Value is { IsSuccess: true }
             ? StepResult.Success
             : StepResult.Failed(result.Failure ?? new StepFailure(key.FailureKind, device.Ip.Value));

@@ -8,14 +8,22 @@ namespace TvGameMode.Core.Tests.Validation;
 public sealed class SettingsValidatorTests
 {
     private const string SteamPath = @"C:\Steam\steam.exe";
+    private const string AdbExecutable = @"C:\Tools\platform-tools\adb.exe";
 
-    private readonly SettingsValidator _validator = new(
-    [
-        new DisplayConflictRule(),
-        new SmartTvAddressRule(),
-        new AdbPairingRule(),
-        new SteamPathRule(new FakeFileProbe(SteamPath)),
-    ]);
+    private readonly SettingsValidator _validator;
+
+    public SettingsValidatorTests()
+    {
+        var files = new FakeFileProbe(SteamPath, AdbExecutable);
+        _validator = new SettingsValidator(
+        [
+            new DisplayConflictRule(),
+            new SmartTvAddressRule(),
+            new AdbPairingRule(),
+            new AdbPathRule(files),
+            new SteamPathRule(files),
+        ]);
+    }
 
     [Fact]
     public void Default_configured_settings_have_no_issues() =>
@@ -139,6 +147,31 @@ public sealed class SettingsValidatorTests
         Validate(EnabledTv(), new SmartTvInput { Ip = "192.168.1.42", Mac = "A4:7E:39:1B:C2:08", AdbConnectPort = "0" })
             .ShouldBeEmpty();
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("  ")]
+    [InlineData(AdbExecutable)]
+    public void Empty_or_existing_adb_path_is_allowed(string? path) =>
+        Validate(EnabledTv(TvPlatform.Android, path), AdbInput()).ShouldBeEmpty();
+
+    [Fact]
+    public void Missing_adb_executable_is_invalid_on_smart_tv_tab()
+    {
+        var issue = Validate(EnabledTv(TvPlatform.Android, @"C:\Tools\missing\adb.exe"), AdbInput()).ShouldHaveSingleItem();
+
+        issue.ShouldBe(new SettingsIssue(SettingsField.AdbPath, SettingsIssueKind.Invalid));
+        issue.Tab.ShouldBe(SettingsTab.SmartTv);
+    }
+
+    [Fact]
+    public void Adb_path_is_ignored_for_other_platforms_and_when_smart_tv_is_off()
+    {
+        var missing = @"C:\Tools\missing\adb.exe";
+
+        Validate(EnabledTv(TvPlatform.Webos, missing), new SmartTvInput { Ip = "192.168.1.42", Mac = "A4:7E:39:1B:C2:08" }).ShouldBeEmpty();
+        Validate(EnabledTv(TvPlatform.Android, missing, isEnabled: false), new SmartTvInput()).ShouldBeEmpty();
+    }
+
     [Fact]
     public void Empty_steam_path_is_allowed() =>
         Validate(WithSteamPath(null), new SmartTvInput()).ShouldBeEmpty();
@@ -162,9 +195,18 @@ public sealed class SettingsValidatorTests
         new() { Ip = "192.168.1.42", Mac = "A4:7E:39:1B:C2:08", AdbConnectPort = "5555" };
 
     private static AppSettings EnabledTv(TvPlatform platform = TvPlatform.Webos, bool wakeOnLan = true) =>
+        EnabledTv(platform, null, wakeOnLan);
+
+    private static AppSettings EnabledTv(TvPlatform platform, string? adbPath, bool wakeOnLan = true, bool isEnabled = true) =>
         SettingsFactory.Configured() with
         {
-            SmartTv = new SmartTvSettings { IsEnabled = true, Platform = platform, WakeOnLan = wakeOnLan },
+            SmartTv = new SmartTvSettings
+            {
+                IsEnabled = isEnabled,
+                Platform = platform,
+                WakeOnLan = wakeOnLan,
+                Adb = new AdbSettings { Path = adbPath },
+            },
         };
 
     private static AppSettings WithSteamPath(string? path) =>

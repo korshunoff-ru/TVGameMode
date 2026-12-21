@@ -10,5 +10,7 @@ public interface ITvController
 
     ITvPower Power { get; }
 
+    ITvWakeUp WakeUp { get; }
+
     ITvPairing Pairing { get; }
 }

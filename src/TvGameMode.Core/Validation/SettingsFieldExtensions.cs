@@ -8,7 +8,7 @@ public static class SettingsFieldExtensions
             SettingsField.PcMonitor or SettingsField.TvMonitor or SettingsField.PcAudio or SettingsField.TvAudio
                 => SettingsTab.ScreensAndAudio,
             SettingsField.TvIp or SettingsField.TvMac or SettingsField.AdbConnectPort
-                or SettingsField.AdbPairPort or SettingsField.AdbPairingCode => SettingsTab.SmartTv,
+                or SettingsField.AdbPairPort or SettingsField.AdbPairingCode or SettingsField.AdbPath => SettingsTab.SmartTv,
             SettingsField.SteamPath => SettingsTab.General,
             SettingsField.Combo => null,
             _ => throw new ArgumentOutOfRangeException(nameof(field)),

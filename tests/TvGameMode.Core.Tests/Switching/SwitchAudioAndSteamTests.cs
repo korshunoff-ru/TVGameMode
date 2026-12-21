@@ -17,8 +17,8 @@ public sealed class SwitchAudioAndSteamTests
         _fixture.Audio.LookupsBeforeEndpointsAppear = 2;
         var run = _fixture.RunAsync(Mode.Tv);
 
-        await _fixture.Time.AdvanceWhenTimerCreatedAsync(3, TimeSpan.FromSeconds(1));
         await _fixture.Time.AdvanceWhenTimerCreatedAsync(4, TimeSpan.FromSeconds(1));
+        await _fixture.Time.AdvanceWhenTimerCreatedAsync(5, TimeSpan.FromSeconds(1));
         var result = await run;
 
         result.Outcome.ShouldBe(SwitchOutcome.Success);
@@ -32,8 +32,8 @@ public sealed class SwitchAudioAndSteamTests
         _fixture.Audio.LookupsBeforeEndpointsAppear = int.MaxValue;
         var run = _fixture.RunAsync(Mode.Tv);
 
-        await _fixture.Time.AdvanceWhenTimerCreatedAsync(3, TimeSpan.FromSeconds(1));
         await _fixture.Time.AdvanceWhenTimerCreatedAsync(4, TimeSpan.FromSeconds(1));
+        await _fixture.Time.AdvanceWhenTimerCreatedAsync(5, TimeSpan.FromSeconds(1));
         var result = await run;
 
         result.Outcome.ShouldBe(SwitchOutcome.CompletedWithWarnings);

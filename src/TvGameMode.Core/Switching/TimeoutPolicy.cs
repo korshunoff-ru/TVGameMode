@@ -6,6 +6,7 @@ public static class TimeoutPolicy
 {
     public const int TvInputAttempts = 2;
     public const int TvPowerOffAttempts = 1;
+    public const int TvWakeUpAttempts = 1;
     public const int AudioLookupAttempts = 3;
 
     private const int TvCommandSeconds = 3;

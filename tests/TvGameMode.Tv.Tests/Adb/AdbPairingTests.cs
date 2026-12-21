@@ -26,6 +26,17 @@ public sealed class AdbPairingTests
     }
 
     [Fact]
+    public async Task Pairing_runs_pair_and_connect_through_the_adb_executable_from_the_settings()
+    {
+        const string CustomAdb = @"C:\Tools\platform-tools\adb.exe";
+        _fixture.Runner.Returns(0, PairedOutput).Returns(0, ConnectedOutput);
+
+        await _fixture.CreateController(adbPath: CustomAdb).Pairing.PairAsync(AdbFixture.PairingRequest(AdbFixture.Code, 37099), CancellationToken.None);
+
+        _fixture.Runner.Commands.Select(command => command.FileName).ShouldBe([CustomAdb, CustomAdb]);
+    }
+
+    [Fact]
     public async Task Pairing_without_code_only_connects()
     {
         _fixture.Runner.Returns(0, ConnectedOutput);

@@ -59,6 +59,7 @@ public sealed class ConfigStoreTests : IDisposable
         text.ShouldContain("\"topology\": \"external\"");
         text.ShouldContain("\"platform\": \"webos\"");
         text.ShouldContain("\"resolution\": \"3840x2160\"");
+        text.ShouldContain("\"path\":");
     }
 
     [Fact]
@@ -224,6 +225,7 @@ public sealed class ConfigStoreTests : IDisposable
     }
 
     private const string SecretValue = "super-secret-client-key";
+    private const string AdbExecutablePath = @"C:\Tools\platform-tools\adb.exe";
 
     private ConfigStore CreateStore(params IConfigMigration[] migrations) =>
         new(
@@ -249,7 +251,15 @@ public sealed class ConfigStoreTests : IDisposable
                 Volume = volume,
                 DisplayDelay = TimeSpan.FromSeconds(2.5),
             },
-            SmartTv = new SmartTvSettings { IsEnabled = true, Ip = ip, Mac = mac, Name = "LG OLED C3", HdmiInput = 2 },
+            SmartTv = new SmartTvSettings
+            {
+                IsEnabled = true,
+                Ip = ip,
+                Mac = mac,
+                Name = "LG OLED C3",
+                HdmiInput = 2,
+                Adb = new AdbSettings { Path = AdbExecutablePath },
+            },
             Pairings = ImmutableDictionary<PairingKey, Secret>.Empty.Add(pairing, new Secret(SecretValue)),
         };
     }
@@ -270,6 +280,7 @@ public sealed class ConfigStoreTests : IDisposable
         settings.Combo.Buttons.ShouldBe(GamepadButtons.LB | GamepadButtons.RB | GamepadButtons.Start);
         settings.SmartTv.Mac!.Value.Value.ShouldBe("A4:7E:39:1B:C2:08");
         settings.SmartTv.HdmiInput.ShouldBe(2);
+        settings.SmartTv.Adb.Path.ShouldBe(AdbExecutablePath);
         settings.Pairings.Values.ShouldHaveSingleItem().Value.ShouldBe(SecretValue);
     }
 }

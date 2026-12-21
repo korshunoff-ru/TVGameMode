@@ -58,14 +58,42 @@ public sealed class AdbControlTests
     public async Task Wake_up_sends_the_wakeup_keyevent()
     {
         _fixture.Runner.Returns(0, ConnectedOutput).Returns(0, string.Empty);
-        var power = new AdbPower(
-            new AdbConnection(new AdbCommandRunner(_fixture.Runner, new AdbCommandFactory(AdbFixture.Paths, new StubFileProbe(true)), _fixture.Logger)),
-            new AdbDevice(Ips.Tv, Ips.ParsePort(5555)));
-
-        var result = await power.WakeUpAsync(CancellationToken.None);
+        var result = await _fixture.CreateController().WakeUp.WakeUpAsync(CancellationToken.None);
 
         result.IsSuccess.ShouldBeTrue();
         _fixture.CommandLines()[1].ShouldEndWith("keyevent KEYCODE_WAKEUP");
+    }
+
+    [Fact]
+    public async Task Commands_run_through_the_adb_executable_from_the_settings()
+    {
+        const string CustomAdb = @"C:\Tools\platform-tools\adb.exe";
+        _fixture.Runner.Returns(0, ConnectedOutput).Returns(0, string.Empty);
+
+        await _fixture.CreateController(adbPath: CustomAdb).Input.SwitchToHdmiAsync(1, CancellationToken.None);
+
+        _fixture.Runner.Commands.ShouldAllBe(command => command.FileName == CustomAdb);
+    }
+
+    [Fact]
+    public async Task Commands_run_through_the_downloaded_adb_when_no_path_is_set()
+    {
+        _fixture.Runner.Returns(0, ConnectedOutput).Returns(0, string.Empty);
+
+        await _fixture.CreateController().Power.TurnOffAsync(CancellationToken.None);
+
+        _fixture.Runner.Commands.ShouldAllBe(command => command.FileName == AdbFixture.Paths.Executable);
+    }
+
+    [Fact]
+    public async Task Missing_custom_adb_executable_is_reported_as_not_installed()
+    {
+        var fixture = new AdbFixture(isAdbInstalled: false);
+
+        var result = await fixture.CreateController(adbPath: @"C:\nowhere\adb.exe").Power.TurnOffAsync(CancellationToken.None);
+
+        result.Failure?.Kind.ShouldBe(FailureKind.AdbNotInstalled);
+        fixture.Runner.Commands.ShouldBeEmpty();
     }
 
     [Fact]

@@ -24,7 +24,7 @@ public sealed class AdbFixture(bool isAdbInstalled = true, bool neverFinishes = 
     public static PairingRequest PairingRequest(string? code, int? pairPort) =>
         new(Ips.Tv, pairPort is { } number ? Ips.ParsePort(number) : null, code is null ? null : PairingCodeOf(code));
 
-    public ITvController CreateController(int connectPort = 5555)
+    public ITvController CreateController(int connectPort = 5555, string? adbPath = null)
     {
         var commands = new AdbCommandFactory(Paths, new StubFileProbe(isAdbInstalled));
         var connection = new AdbConnection(new AdbCommandRunner(Runner, commands, Logger));
@@ -32,7 +32,7 @@ public sealed class AdbFixture(bool isAdbInstalled = true, bool neverFinishes = 
         {
             Platform = TvPlatform.Android,
             Ip = Ips.Tv,
-            Adb = new AdbSettings { ConnectPort = Ips.ParsePort(connectPort) },
+            Adb = new AdbSettings { ConnectPort = Ips.ParsePort(connectPort), Path = adbPath },
         };
         return new AdbControllerFactory(connection, Time).Create(new TvConnection(settings, default(Secret?)));
     }

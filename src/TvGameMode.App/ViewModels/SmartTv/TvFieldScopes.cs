@@ -15,6 +15,7 @@ public static class TvFieldScopes
         SettingsField.AdbConnectPort,
         SettingsField.AdbPairPort,
         SettingsField.AdbPairingCode,
+        SettingsField.AdbPath,
     };
 
     public static IReadOnlySet<SettingsField> PairingOf(TvPlatform platform) => platform == TvPlatform.Android ? Adb : Address;

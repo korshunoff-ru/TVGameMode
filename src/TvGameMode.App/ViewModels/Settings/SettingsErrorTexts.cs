@@ -14,6 +14,7 @@ public static class SettingsErrorTexts
             SettingsField.AdbConnectPort => Strings.ErrorPort,
             SettingsField.AdbPairPort => issue.Kind == SettingsIssueKind.Missing ? Strings.ErrorPairPortRequired : Strings.ErrorPort,
             SettingsField.AdbPairingCode => Strings.ErrorPairingCode,
+            SettingsField.AdbPath => Strings.ErrorAdbPath,
             _ => Strings.ErrorDisplayConflict,
         };
 }

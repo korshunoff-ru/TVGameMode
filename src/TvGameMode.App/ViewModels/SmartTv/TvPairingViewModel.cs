@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TvGameMode.App.Infrastructure;
 using TvGameMode.Core.Domain;
 using TvGameMode.Core.Validation;
 
@@ -12,17 +13,30 @@ public sealed partial class TvPairingViewModel : ObservableObject
 
     private readonly TvDraft _draft;
     private readonly TvPairingService _service;
+    private readonly IFilePicker _picker;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PairCommand))]
     private bool _isBusy;
 
-    public TvPairingViewModel(TvDraft draft, TvPairingService service)
+    public TvPairingViewModel(TvDraft draft, TvPairingService service, IFilePicker picker)
     {
         _draft = draft;
         _service = service;
+        _picker = picker;
+        BrowseAdbCommand = new RelayCommand(BrowseForAdb);
         draft.Changed += (_, _) => OnPropertyChanged(string.Empty);
     }
+
+    public RelayCommand BrowseAdbCommand { get; }
+
+    public string AdbPath
+    {
+        get => _draft.Tv.Adb.Path ?? string.Empty;
+        set => _draft.SetAdbPath(value);
+    }
+
+    public string? AdbPathError => _draft.ErrorOf(SettingsField.AdbPath);
 
     public PairingTexts Texts => PairingTexts.For(_draft.Tv.Platform);
 
@@ -73,6 +87,12 @@ public sealed partial class TvPairingViewModel : ObservableObject
     }
 
     private bool CanPair() => !IsBusy;
+
+    private void BrowseForAdb()
+    {
+        if (_picker.PickAdbExecutable(_draft.Tv.Adb.Path) is { } path)
+            AdbPath = path;
+    }
 
     private static string DigitsOnly(string text, int maxLength) =>
         new([.. text.Where(char.IsAsciiDigit).Take(maxLength)]);

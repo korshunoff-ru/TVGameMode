@@ -6,9 +6,9 @@ namespace TvGameMode.Tv.AndroidAdb;
 
 public sealed class AdbCommandRunner(IProcessRunner runner, AdbCommandFactory commands, ILogger<AdbCommandRunner> logger)
 {
-    public async Task<Result<ProcessOutput>> RunAsync(IReadOnlyList<ProcessArgument> arguments, CancellationToken cancellationToken)
+    public async Task<Result<ProcessOutput>> RunAsync(IReadOnlyList<ProcessArgument> arguments, string? customExecutable, CancellationToken cancellationToken)
     {
-        var created = commands.Create(arguments);
+        var created = commands.Create(arguments, customExecutable);
         if (created is not { Failure: null, Value: { } command })
             return Result.Fail<ProcessOutput>(created.Failure ?? new StepFailure(FailureKind.AdbNotInstalled));
 
