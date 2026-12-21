@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using TvGameMode.Platform.Audio;
 using TvGameMode.Platform.Display;
 using TvGameMode.Platform.Gamepad;
+using TvGameMode.Platform.Shell;
 using TvGameMode.Platform.Steam;
 using TvGameMode.Sandbox;
 
@@ -19,6 +20,7 @@ builder.Services.AddDisplayPlatform();
 builder.Services.AddAudioPlatform();
 builder.Services.AddGamepadPlatform();
 builder.Services.AddSteamPlatform();
+builder.Services.AddShellPlatform();
 
 using var host = builder.Build();
 return await host.Services.GetRequiredService<SandboxApp>().RunAsync(args, cancellation.Token);

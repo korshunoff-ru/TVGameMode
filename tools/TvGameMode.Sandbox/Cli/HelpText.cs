@@ -14,6 +14,9 @@ public static class HelpText
         GamepadCommands.Usage,
         SteamCommands.Usage,
         TvCommands.Usage,
+        ShellCommands.Usage,
+        SecretCommands.Usage,
+        InstanceCommands.Usage,
         string.Empty,
         "Run 'sandbox --help' to see this text.");
 }

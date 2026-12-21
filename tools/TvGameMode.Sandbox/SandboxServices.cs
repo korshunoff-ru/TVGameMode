@@ -16,5 +16,8 @@ public static class SandboxServices
             .AddKeyedTransient<ICommandGroup, AudioCommands>("audio")
             .AddKeyedTransient<ICommandGroup, GamepadCommands>("gamepad")
             .AddKeyedTransient<ICommandGroup, SteamCommands>("steam")
-            .AddKeyedTransient<ICommandGroup, TvCommands>("tv");
+            .AddKeyedTransient<ICommandGroup, TvCommands>("tv")
+            .AddKeyedTransient<ICommandGroup, ShellCommands>("shell")
+            .AddKeyedTransient<ICommandGroup, SecretCommands>("secret")
+            .AddKeyedTransient<ICommandGroup, InstanceCommands>("instance");
 }
