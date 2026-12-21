@@ -36,7 +36,8 @@ public sealed class ModeCoordinator(SwitchPipeline pipeline, ISettingsStore sett
 
         Update(_state with { IsSwitching = true, Status = StatusKind.Busy, Progress = null });
         var progress = new DelegateProgress<SwitchProgress>(report => Update(_state with { Progress = report }));
-        var result = await pipeline.RunAsync(new SwitchRequest(settings.Current, target), progress, cancellationToken).ConfigureAwait(false);
+        var request = new SwitchRequest(settings.Current, target);
+        var result = await Task.Run(() => pipeline.RunAsync(request, progress, cancellationToken), CancellationToken.None).ConfigureAwait(false);
         await CompleteAsync(target, result, cancellationToken).ConfigureAwait(false);
     }
 

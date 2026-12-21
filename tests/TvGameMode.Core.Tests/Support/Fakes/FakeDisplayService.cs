@@ -20,17 +20,28 @@ public sealed class FakeDisplayService(CallLog? log = null) : IDisplayService
 
     public TaskCompletionSource? ApplyGate { get; set; }
 
+    public TaskCompletionSource ApplyReached { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     public List<DisplayConfiguration> Applied { get; } = [];
 
     public List<DisplaySnapshot> Restored { get; } = [];
 
-    public IReadOnlyList<MonitorInfo> ListMonitors() => Monitors;
+    public ManualResetEventSlim? BlockingList { get; set; }
+
+    public IReadOnlyList<MonitorInfo> ListMonitors()
+    {
+        BlockingList?.Wait();
+        return Monitors;
+    }
 
     public DisplayState GetState() => State;
+
+    public ManualResetEventSlim? BlockingSnapshot { get; set; }
 
     public Result<DisplaySnapshot> CaptureSnapshot()
     {
         log?.Record("display.snapshot");
+        BlockingSnapshot?.Wait();
         return Snapshot;
     }
 
@@ -38,6 +49,7 @@ public sealed class FakeDisplayService(CallLog? log = null) : IDisplayService
     {
         log?.Record("display.apply");
         Applied.Add(configuration);
+        ApplyReached.TrySetResult();
         if (ApplyGate is not null)
             await ApplyGate.Task.WaitAsync(cancellationToken);
 

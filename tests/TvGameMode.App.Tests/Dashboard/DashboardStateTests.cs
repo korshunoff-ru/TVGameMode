@@ -88,6 +88,7 @@ public sealed class DashboardStateTests : IDisposable
         _fixture.Coordinator.Switch.Display.ApplyGate = gate;
 
         var switching = _fixture.Dashboard.TvCard.SwitchCommand.ExecuteAsync(null);
+        await _fixture.Coordinator.Switch.Display.ApplyReached.Task;
 
         var progress = _fixture.Dashboard.Progress;
         progress.IsSwitching.ShouldBeTrue();

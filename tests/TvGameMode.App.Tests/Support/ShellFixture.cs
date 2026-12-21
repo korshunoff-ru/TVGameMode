@@ -41,7 +41,8 @@ public sealed class ShellFixture : IDisposable
         Banner = new SetupBannerViewModel(Coordinator.Store, Ui);
         var cards = new ProfileCardFactory(Coordinator.Coordinator, Coordinator.Store, Ui);
         Dashboard = new DashboardViewModel(Banner, cards, new SwitchProgressViewModel(Coordinator.Coordinator, Ui), Combo);
-        Catalog = new DeviceCatalog(Coordinator.Switch.Display, Coordinator.Switch.Audio, Ui);
+        Catalog = new DeviceCatalog(Coordinator.Switch.Display, Coordinator.Switch.Audio, Ui, NullLogger<DeviceCatalog>.Instance);
+        RefreshDevices();
         Session = new SettingsDraftSession();
         Validator = CreateValidator();
         Saver = new SettingsSaveService(Validator, Coordinator.Store, Coordinator.Coordinator, Autostart);
@@ -148,6 +149,8 @@ public sealed class ShellFixture : IDisposable
     public GamepadDevice Pad { get; } = new(Guid.NewGuid(), "Xbox", 0x045E, 0x0B12);
 
     private static string SteamPath => @"C:\Steam\steam.exe";
+
+    public void RefreshDevices() => Catalog.RefreshAsync().GetAwaiter().GetResult();
 
     public void Dispose()
     {

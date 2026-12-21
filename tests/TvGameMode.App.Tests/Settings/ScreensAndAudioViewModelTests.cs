@@ -49,7 +49,7 @@ public sealed class ScreensAndAudioViewModelTests : IDisposable
     public void Saved_monitor_that_is_not_connected_stays_selectable_as_offline()
     {
         _fixture.Coordinator.Switch.Display.Monitors = [];
-        _fixture.Catalog.Refresh();
+        _fixture.RefreshDevices();
 
         var option = _fixture.ScreensAndAudio.PcMonitorOptions.Single(candidate => candidate.Id == "pc-monitor");
 
@@ -152,7 +152,7 @@ public sealed class ScreensAndAudioViewModelTests : IDisposable
     public void Disconnected_audio_devices_are_listed_and_selectable()
     {
         _fixture.Coordinator.Switch.Audio.Endpoints = [Endpoint("pc-audio", isActive: false), Endpoint("tv-audio", isActive: true)];
-        _fixture.Catalog.Refresh();
+        _fixture.RefreshDevices();
 
         var offline = _fixture.ScreensAndAudio.PcProfile.AudioOptions.Single(option => option.Id == "pc-audio");
         _fixture.ScreensAndAudio.PcProfile.AudioId = "pc-audio";
@@ -162,11 +162,11 @@ public sealed class ScreensAndAudioViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Refresh_button_queries_devices_again_and_confirms_with_a_toast()
+    public async Task Refresh_button_queries_devices_again_and_confirms_with_a_toast()
     {
         _fixture.Coordinator.Switch.Audio.Endpoints = [.. _fixture.Coordinator.Switch.Audio.Endpoints, Endpoint("new-audio", isActive: true)];
 
-        _fixture.ScreensAndAudio.RefreshCommand.Execute(null);
+        await _fixture.ScreensAndAudio.RefreshCommand.ExecuteAsync(null);
 
         _fixture.ScreensAndAudio.PcProfile.AudioOptions.ShouldContain(option => option.Id == "new-audio");
         _fixture.Toasts.Toasts.Single().Kind.ShouldBe(ToastKind.Success);
@@ -189,6 +189,6 @@ public sealed class ScreensAndAudioViewModelTests : IDisposable
         var videoMode = new VideoMode(SettingsFactory.Resolution(mode), 60);
         var info = new MonitorInfo(SettingsFactory.Monitor(id).Id, id, "DisplayPort", videoMode, supportsHdr, [videoMode]);
         _fixture.Coordinator.Switch.Display.Monitors = [.. _fixture.Coordinator.Switch.Display.Monitors, info];
-        _fixture.Catalog.Refresh();
+        _fixture.RefreshDevices();
     }
 }

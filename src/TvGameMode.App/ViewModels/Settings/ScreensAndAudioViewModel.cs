@@ -24,13 +24,13 @@ public sealed class ScreensAndAudioViewModel : ObservableObject
         _toasts = toasts;
         PcProfile = profiles.Create(Mode.Pc);
         TvProfile = profiles.Create(Mode.Tv);
-        RefreshCommand = new RelayCommand(RefreshDevices);
+        RefreshCommand = new AsyncRelayCommand(RefreshDevicesAsync);
         session.Changed += (_, _) => Refresh();
         catalog.Changed += (_, _) => Refresh();
         Refresh();
     }
 
-    public RelayCommand RefreshCommand { get; }
+    public AsyncRelayCommand RefreshCommand { get; }
 
     public ProfileEditorViewModel PcProfile { get; }
 
@@ -68,9 +68,9 @@ public sealed class ScreensAndAudioViewModel : ObservableObject
         _session.Update(settings => DraftNormalizer.Normalize(settings with { Displays = assign(selection) }, _catalog.Monitors));
     }
 
-    private void RefreshDevices()
+    private async Task RefreshDevicesAsync(CancellationToken cancellationToken)
     {
-        _catalog.Refresh();
+        await _catalog.RefreshAsync(cancellationToken);
         _toasts.Show(new ToastMessage(ToastKind.Success, Strings.ToastDevicesRefreshedTitle, Strings.ToastDevicesRefreshedBody));
     }
 

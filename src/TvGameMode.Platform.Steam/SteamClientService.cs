@@ -12,7 +12,7 @@ internal sealed class SteamClientService : ISteamService
     private const string OpenBigPictureUri = "steam://open/bigpicture";
     private const string CloseBigPictureUri = "steam://close/bigpicture";
 
-    public Task<SteamState> GetStateAsync(CancellationToken cancellationToken) => Task.FromResult(ReadState());
+    public Task<SteamState> GetStateAsync(CancellationToken cancellationToken) => Task.Run(ReadState, cancellationToken);
 
     public Task<StepResult> LaunchAsync(SteamLaunchRequest request, CancellationToken cancellationToken)
     {

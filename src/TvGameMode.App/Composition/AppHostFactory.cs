@@ -25,6 +25,7 @@ public static class AppHostFactory
             .AddSingleton<GlobalExceptionHandler>()
             .AddUi()
             .AddHostedService<ConfigLoadingService>()
+            .AddHostedService<DeviceCatalogLoadingService>()
             .AddHostedService<ModeSynchronizationService>()
             .AddHostedService<ComboTriggerService>()
             .AddHostedService<NotificationToastBridge>();
