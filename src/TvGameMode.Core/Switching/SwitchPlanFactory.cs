@@ -7,6 +7,7 @@ public sealed class SwitchPlanFactory(IEnumerable<ISwitchStep> steps)
     private static readonly SwitchStepId[] TvOrder =
     [
         SwitchStepId.EnsureTvAwake,
+        SwitchStepId.RelocateTv,
         SwitchStepId.WakeTv,
         SwitchStepId.SwitchTvInput,
         SwitchStepId.ApplyDisplays,

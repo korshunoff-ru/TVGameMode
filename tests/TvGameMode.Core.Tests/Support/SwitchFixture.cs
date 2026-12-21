@@ -20,6 +20,8 @@ public sealed class SwitchFixture
         Reachability = new FakeTvReachability(Log);
         WakeOnLan = new FakeWakeOnLan(Log);
         Settings = CreateSettings();
+        Accessor = new FakeSettingsAccessor(Settings);
+        Relocator = new FakeTvAddressRelocator(Accessor, Log);
         Pipeline = new SwitchPipeline(
             new SwitchPlanFactory(CreateSteps()),
             new StepGuard(NullLogger<StepGuard>.Instance),
@@ -43,12 +45,19 @@ public sealed class SwitchFixture
 
     public FakeWakeOnLan WakeOnLan { get; }
 
+    public FakeSettingsAccessor Accessor { get; }
+
+    public FakeTvAddressRelocator Relocator { get; }
+
     public SwitchPipeline Pipeline { get; }
 
     public AppSettings Settings { get; set; }
 
-    public Task<SwitchResult> RunAsync(Mode target, IProgress<SwitchProgress>? progress = null) =>
-        Pipeline.RunAsync(new SwitchRequest(Settings, target), progress, CancellationToken.None);
+    public Task<SwitchResult> RunAsync(Mode target, IProgress<SwitchProgress>? progress = null)
+    {
+        Accessor.Current = Settings;
+        return Pipeline.RunAsync(new SwitchRequest(Settings, target), progress, CancellationToken.None);
+    }
 
     private static MonitorInfo MonitorInfoOf(string id)
     {
@@ -90,6 +99,7 @@ public sealed class SwitchFixture
         return
         [
             new EnsureTvAwakeStep(Reachability, WakeOnLan, resolver),
+            new RelocateTvStep(new TvRelocation(Relocator, Accessor), Reachability, resolver),
             new WakeTvStep(resolver, runner),
             new SwitchTvInputStep(resolver, runner),
             new CloseBigPictureStep(Steam),

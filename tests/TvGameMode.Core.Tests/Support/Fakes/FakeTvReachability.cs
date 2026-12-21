@@ -1,3 +1,4 @@
+using TvGameMode.Core.Domain;
 using TvGameMode.Core.Ports;
 using TvGameMode.Core.Tv;
 
@@ -6,6 +7,8 @@ namespace TvGameMode.Core.Tests.Support.Fakes;
 public sealed class FakeTvReachability(CallLog? log = null) : ITvReachability
 {
     public bool IsReachable { get; set; } = true;
+
+    public IReadOnlyList<IpAddressV4>? ReachableAddresses { get; set; }
 
     public bool BecomesReachableWhileWaiting { get; set; }
 
@@ -17,7 +20,7 @@ public sealed class FakeTvReachability(CallLog? log = null) : ITvReachability
     {
         log?.Record("tv.probe");
         Probed.Add(endpoint);
-        return Task.FromResult(IsReachable);
+        return Task.FromResult(ReachableAddresses?.Contains(endpoint.Ip) ?? IsReachable);
     }
 
     public Task<bool> WaitUntilReachableAsync(TvEndpoint endpoint, TimeSpan timeout, CancellationToken cancellationToken)

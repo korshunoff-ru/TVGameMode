@@ -92,8 +92,8 @@ public sealed class DashboardStateTests : IDisposable
         var progress = _fixture.Dashboard.Progress;
         progress.IsSwitching.ShouldBeTrue();
         progress.StepText.ShouldBe(SwitchStepTexts.Of(SwitchStepId.ApplyDisplays));
-        progress.CounterText.ShouldBe("шаг 4 из 7");
-        progress.Fraction.ShouldBe(3.0 / 7, 0.0001);
+        progress.CounterText.ShouldBe("шаг 5 из 8");
+        progress.Fraction.ShouldBe(4.0 / 8, 0.0001);
         _fixture.Dashboard.PcCard.SwitchCommand.CanExecute(null).ShouldBeFalse();
         _fixture.Dashboard.TvCard.SwitchCommand.CanExecute(null).ShouldBeFalse();
         _fixture.Combo.RecordCommand.CanExecute(null).ShouldBeFalse();

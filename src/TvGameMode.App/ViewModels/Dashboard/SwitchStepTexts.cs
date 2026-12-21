@@ -9,6 +9,7 @@ public static class SwitchStepTexts
         step switch
         {
             SwitchStepId.EnsureTvAwake => Strings.StepEnsureTvAwake,
+            SwitchStepId.RelocateTv => Strings.StepRelocateTv,
             SwitchStepId.WakeTv => Strings.StepWakeTv,
             SwitchStepId.SwitchTvInput => Strings.StepSwitchTvInput,
             SwitchStepId.CloseBigPicture => Strings.StepCloseBigPicture,

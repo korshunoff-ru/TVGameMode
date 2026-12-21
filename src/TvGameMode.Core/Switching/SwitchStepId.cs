@@ -3,6 +3,7 @@ namespace TvGameMode.Core.Switching;
 public enum SwitchStepId
 {
     EnsureTvAwake,
+    RelocateTv,
     WakeTv,
     SwitchTvInput,
     CloseBigPicture,

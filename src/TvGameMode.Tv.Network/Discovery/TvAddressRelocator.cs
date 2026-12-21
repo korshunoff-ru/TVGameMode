@@ -8,7 +8,7 @@ using TvGameMode.Core.Tv;
 
 namespace TvGameMode.Tv.Network.Discovery;
 
-public sealed class TvAddressRelocator(ITvDiscovery discovery, ISettingsStore store, ILogger<TvAddressRelocator> logger)
+public sealed class TvAddressRelocator(ITvDiscovery discovery, ISettingsStore store, ILogger<TvAddressRelocator> logger) : ITvAddressRelocator
 {
     public async Task<bool> TryRelocateAsync(CancellationToken cancellationToken)
     {

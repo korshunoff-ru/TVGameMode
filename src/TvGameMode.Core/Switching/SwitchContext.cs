@@ -6,7 +6,7 @@ namespace TvGameMode.Core.Switching;
 
 public sealed class SwitchContext(AppSettings settings, Mode target)
 {
-    public AppSettings Settings { get; } = settings;
+    public AppSettings Settings { get; private set; } = settings;
 
     public Mode Target { get; } = target;
 
@@ -18,4 +18,6 @@ public sealed class SwitchContext(AppSettings settings, Mode target)
         Settings.Audio.AlsoSetCommunications
             ? AudioRoles.Console | AudioRoles.Multimedia | AudioRoles.Communications
             : AudioRoles.Console | AudioRoles.Multimedia;
+
+    public void UseSettings(AppSettings updated) => Settings = updated;
 }

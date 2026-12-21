@@ -321,6 +321,9 @@
   <data name="StepEnsureTvAwake" xml:space="preserve">
     <value>Проверка ТВ, при необходимости Wake-on-LAN…</value>
   </data>
+  <data name="StepRelocateTv" xml:space="preserve">
+    <value>Поиск ТВ в сети…</value>
+  </data>
   <data name="StepWakeTv" xml:space="preserve">
     <value>Пробуждение ТВ…</value>
   </data>

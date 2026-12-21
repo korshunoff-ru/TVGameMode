@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using TvGameMode.App.Hosting;
 using TvGameMode.App.Infrastructure;
 using TvGameMode.App.Logging;
 using TvGameMode.App.Services;
@@ -85,5 +86,6 @@ public static class UiRegistration
             .AddSingleton<HeaderViewModel>()
             .AddSingleton<ShellPagesViewModel>()
             .AddSingleton<MainWindowViewModel>()
-            .AddSingleton<MainWindow>();
+            .AddSingleton<MainWindow>()
+            .AddSingleton<StartupPresenter>();
 }

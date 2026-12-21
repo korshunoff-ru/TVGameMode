@@ -18,7 +18,7 @@ public static class AppHostFactory
         builder.AddAppLogging(directories, new LogBuffer());
         builder.Services
             .AddCoreServices(directories)
-            .AddPlaceholderAdapters()
+            .AddPlatformAdapters(directories)
             .AddSingleton<IFileProbe, PhysicalFileProbe>()
             .AddSingleton<WindowVisibilityState>()
             .AddSingleton<IWindowVisibility>(provider => provider.GetRequiredService<WindowVisibilityState>())

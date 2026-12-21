@@ -7,6 +7,7 @@ using TvGameMode.Core.Modes;
 using TvGameMode.Core.Ports;
 using TvGameMode.Core.Switching;
 using TvGameMode.Core.Switching.Steps;
+using TvGameMode.Core.Tv;
 using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.Composition;
@@ -36,6 +37,7 @@ public static class CoreRegistration
 
     private static IServiceCollection AddSwitching(this IServiceCollection services) =>
         services
+            .AddSingleton<ITvControllerFactory, TvControllerFactory>()
             .AddSingleton<TvControllerResolver>()
             .AddSingleton<TvCommandRunner>()
             .AddSwitchSteps()
@@ -49,6 +51,8 @@ public static class CoreRegistration
     private static IServiceCollection AddSwitchSteps(this IServiceCollection services) =>
         services
             .AddSingleton<ISwitchStep, EnsureTvAwakeStep>()
+            .AddSingleton<TvRelocation>()
+            .AddSingleton<ISwitchStep, RelocateTvStep>()
             .AddSingleton<ISwitchStep, WakeTvStep>()
             .AddSingleton<ISwitchStep, SwitchTvInputStep>()
             .AddSingleton<ISwitchStep, CloseBigPictureStep>()
