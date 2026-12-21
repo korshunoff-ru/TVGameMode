@@ -242,12 +242,14 @@
   - **Сделано:** общая абстракция `ITvWebSocket` и `ITvWebSocketConnector` лежит в `Tv.Network` (её используют webOS и Tizen), поэтому `Tv.WebOs` и `Tv.Tizen` ссылаются на `Tv.Network`. Доверие к самоподписанному сертификату действует только для соединения, открытого на IP ТВ (`SelfSignedCertificateTrust`). Регистрация платформы: `WebOsControllerFactory : IPlatformControllerFactory`, выбор по `TvPlatform` делает `TvControllerFactory` из `Core`.
   - **Сценарий ручной проверки (Sandbox, не выполнен: нет железа):** подкоманды `tv pair webos <ip>` (подтвердить запрос на ТВ в течение 30 с, получить ключ), `tv input webos <ip> <hdmi> --key <key>`, `tv off webos <ip> --key <key>`. Проверить: переключение входа, выключение, отказ в запросе, неверный ключ (ожидается `PairingKeyInvalid`). Манифест регистрации не подписан, набор разрешений нужно подтвердить на реальном LG (Q-05).
 
-- [ ] **T-43 ∥ Samsung Tizen** — `Tv.Tizen`
+- [x] **T-43 ∥ Samsung Tizen** — `Tv.Tizen`
   - **Зачем:** вторая по популярности платформа.
   - **Что:** `wss://<ip>:8002/api/v2/channels/samsung.remote.control`, получение токена, `KEY_HDMI1..4`, определение моделей только с `KEY_HDMI` (тогда прямой выбор недоступен и в тесте показывается сообщение), `KEY_POWER`.
   - **ТЗ:** §7.2, §6.
   - **Зависит:** T-13.
   - **Готово, когда:** тесты на записанных сообщениях, ограничение модели отражается в типизированном результате.
+  - **Сделано:** модель определяется по `device.modelName` из `http://<ip>:8001/api/v2/` (`DeviceInfoInputCapability`). Для моделей из `TizenModelRules` смена входа возвращает `StepResult.Warning(TvDirectInputUnsupported)` и ничего не отправляет. Список таких моделей пока пуст, см. Q-06. Без сохранённого токена команды сразу возвращают `PairingKeyInvalid`.
+  - **Сценарий ручной проверки (Sandbox, не выполнен: нет железа):** `tv pair tizen <ip>` (разрешить запрос на ТВ, получить токен), `tv input tizen <ip> <hdmi> --key <token>`, `tv off tizen <ip> --key <token>`. Проверить: переключение на HDMI 1..4, выключение, отказ в запросе, неверный токен. Если прямой вход не работает, записать `modelName` ТВ из `http://<ip>:8001/api/v2/` в ответ на Q-06.
 
 - [ ] **T-44 ∥ Android TV (ADB)** — `Tv.AndroidAdb`
   - **Зачем:** поддержать Android TV и Google TV, где нет сетевого API для смены входа.
