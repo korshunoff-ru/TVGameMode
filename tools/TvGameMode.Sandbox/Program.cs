@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using TvGameMode.Platform.Audio;
 using TvGameMode.Platform.Display;
+using TvGameMode.Platform.Gamepad;
 using TvGameMode.Sandbox;
 
 using var cancellation = new CancellationTokenSource();
@@ -15,6 +16,7 @@ var builder = Host.CreateApplicationBuilder();
 builder.Services.AddSandbox();
 builder.Services.AddDisplayPlatform();
 builder.Services.AddAudioPlatform();
+builder.Services.AddGamepadPlatform();
 
 using var host = builder.Build();
 return await host.Services.GetRequiredService<SandboxApp>().RunAsync(args, cancellation.Token);
