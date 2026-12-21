@@ -1,5 +1,6 @@
 using System.Runtime.Versioning;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using TvGameMode.Core.Ports;
 using TvGameMode.Tv.Network.Arp;
 using TvGameMode.Tv.Network.Discovery;
@@ -23,11 +24,13 @@ public static class NetworkServiceCollectionExtensions
             .AddReachability()
             .AddDiscovery();
 
-    private static IServiceCollection AddTransport(this IServiceCollection services) =>
-        services
-            .AddSingleton<HttpClient>()
+    private static IServiceCollection AddTransport(this IServiceCollection services)
+    {
+        services.TryAddSingleton<HttpClient>();
+        return services
             .AddSingleton<ITextHttpClient, HttpTextClient>()
             .AddSingleton<ITvWebSocketConnector, ClientWebSocketConnector>();
+    }
 
     private static IServiceCollection AddReachability(this IServiceCollection services) =>
         services

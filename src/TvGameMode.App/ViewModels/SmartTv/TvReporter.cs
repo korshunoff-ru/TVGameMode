@@ -68,6 +68,19 @@ public sealed class TvReporter(IToastService toasts, ILogger<TvReporter> logger)
         toasts.Show(new ToastMessage(ToastKind.Error, Strings.ToastWakeFailedTitle, Strings.ToastWakeFailedBody));
     }
 
+    public void AdbInstallFinished(StepResult result)
+    {
+        if (result.IsSuccess)
+        {
+            logger.LogSuccess("Android SDK Platform-Tools downloaded and installed");
+            toasts.Show(new ToastMessage(ToastKind.Success, Strings.ToastAdbInstalledTitle, Strings.ToastAdbInstalledBody));
+            return;
+        }
+
+        logger.LogError("Android SDK Platform-Tools installation failed: {FailureKind}", result.Failure?.Kind);
+        toasts.Show(new ToastMessage(ToastKind.Error, Strings.ToastAdbDownloadFailedTitle, Strings.ToastAdbDownloadFailedBody));
+    }
+
     public void HdmiNeedsPairing()
     {
         logger.LogWarning("HDMI test skipped: the TV is not paired");

@@ -20,6 +20,7 @@ public sealed class SmartTvViewModel : ObservableObject
         Discovery = parts.Discovery;
         Pairing = parts.Pairing;
         Tests = parts.Tests;
+        AdbTools = parts.AdbTools;
         draft.Changed += (_, _) => OnPropertyChanged(string.Empty);
     }
 
@@ -28,6 +29,8 @@ public sealed class SmartTvViewModel : ObservableObject
     public TvPairingViewModel Pairing { get; }
 
     public TvTestsViewModel Tests { get; }
+
+    public AdbToolsViewModel AdbTools { get; }
 
     public IReadOnlyList<ChoiceItem<TvPlatform>> PlatformOptions { get; } =
     [

@@ -70,6 +70,7 @@ public static class UiRegistration
             .AddSingleton<TvDiscoveryViewModel>()
             .AddSingleton<TvPairingViewModel>()
             .AddSingleton<TvTestsViewModel>()
+            .AddSingleton<AdbToolsViewModel>()
             .AddSingleton<SmartTvParts>()
             .AddSingleton<SmartTvViewModel>();
 

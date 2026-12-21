@@ -321,6 +321,27 @@
   <data name="StepEnsureTvAwake" xml:space="preserve">
     <value>Проверка ТВ, при необходимости Wake-on-LAN…</value>
   </data>
+  <data name="AdbLicenseText" xml:space="preserve">
+    <value>Для Android TV нужен adb.exe из Android SDK Platform-Tools. Он не входит в дистрибутив из-за лицензии Android SDK. Нажимая «Скачать», вы принимаете лицензию: {0}</value>
+  </data>
+  <data name="AdbDownload" xml:space="preserve">
+    <value>Скачать</value>
+  </data>
+  <data name="AdbDownloading" xml:space="preserve">
+    <value>Загрузка…</value>
+  </data>
+  <data name="ToastAdbInstalledTitle" xml:space="preserve">
+    <value>adb.exe установлен</value>
+  </data>
+  <data name="ToastAdbInstalledBody" xml:space="preserve">
+    <value>Platform-Tools загружены. Теперь можно выполнить сопряжение.</value>
+  </data>
+  <data name="ToastAdbDownloadFailedTitle" xml:space="preserve">
+    <value>Не удалось скачать Platform-Tools</value>
+  </data>
+  <data name="ToastAdbDownloadFailedBody" xml:space="preserve">
+    <value>Проверьте подключение к интернету или укажите путь к adb.exe.</value>
+  </data>
   <data name="ToastOpenSettings" xml:space="preserve">
     <value>Открыть настройки</value>
   </data>
