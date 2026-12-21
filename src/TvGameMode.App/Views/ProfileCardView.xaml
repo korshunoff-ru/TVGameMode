@@ -59,7 +59,7 @@
                 VerticalAlignment="Center"
                 Background="{StaticResource AccentSoftBrush}"
                 BorderBrush="{StaticResource AccentMutedBorderBrush}"
-                BorderThickness="1" CornerRadius="999" Padding="8,2">
+                BorderThickness="1" Padding="8,2" Style="{StaticResource PillBorderStyle}">
           <TextBlock FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Text="{x:Static res:Strings.ProfileActiveBadge}" />
         </Border>
       </Grid>

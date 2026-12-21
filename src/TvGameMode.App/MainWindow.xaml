@@ -76,8 +76,8 @@
                   Background="{StaticResource CardBrush}"
                   BorderBrush="{StaticResource CardBorderBrush}"
                   BorderThickness="1"
-                  CornerRadius="999"
-                  Padding="12,4">
+                  Padding="12,4"
+                  Style="{StaticResource PillBorderStyle}">
             <StackPanel Orientation="Horizontal" DataContext="{Binding Header.Gamepad}">
               <Ellipse Width="8" Height="8" VerticalAlignment="Center">
                 <Ellipse.Style>

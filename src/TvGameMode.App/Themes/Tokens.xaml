@@ -98,7 +98,6 @@
   <CornerRadius x:Key="ControlRadius">8</CornerRadius>
   <CornerRadius x:Key="SmallRadius">6</CornerRadius>
   <CornerRadius x:Key="SegmentRadius">9</CornerRadius>
-  <CornerRadius x:Key="PillRadius">999</CornerRadius>
   <CornerRadius x:Key="PopupRadius">10</CornerRadius>
   <CornerRadius x:Key="ButtonRadius">8</CornerRadius>
 
