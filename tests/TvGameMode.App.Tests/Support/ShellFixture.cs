@@ -39,7 +39,8 @@ public sealed class ShellFixture : IDisposable
         Session = new SettingsDraftSession();
         Saver = new SettingsSaveService(CreateValidator(), Coordinator.Store, Coordinator.Coordinator, Autostart);
         ScreensAndAudio = new ScreensAndAudioViewModel(Session, Catalog, new ProfileEditorFactory(Session, Catalog), Toasts);
-        Settings = new SettingsViewModel(Session, Saver, new SettingsTabs(ScreensAndAudio), Toasts);
+        General = new GeneralSettingsViewModel(Session, Gamepad, Picker, Ui);
+        Settings = new SettingsViewModel(Session, Saver, new SettingsTabs(ScreensAndAudio, General), Toasts);
         Pages = new ShellPagesViewModel(Dashboard, Settings);
         Window = new MainWindowViewModel(Header, StatusBar, Pages, Toasts);
     }
@@ -83,6 +84,10 @@ public sealed class ShellFixture : IDisposable
     public SettingsSaveService Saver { get; }
 
     public ScreensAndAudioViewModel ScreensAndAudio { get; }
+
+    public GeneralSettingsViewModel General { get; }
+
+    public FakeFilePicker Picker { get; } = new();
 
     public SettingsViewModel Settings { get; }
 

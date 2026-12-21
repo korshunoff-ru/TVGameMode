@@ -41,7 +41,9 @@ public static class UiRegistration
             .AddSingleton<SettingsDraftSession>()
             .AddSingleton<SettingsSaveService>()
             .AddSingleton<ProfileEditorFactory>()
+            .AddSingleton<IFilePicker, WpfFilePicker>()
             .AddSingleton<ScreensAndAudioViewModel>()
+            .AddSingleton<GeneralSettingsViewModel>()
             .AddSingleton<SettingsTabs>()
             .AddSingleton<SettingsViewModel>();
 

@@ -558,4 +558,94 @@
   <data name="ToastSettingsSavedBody" xml:space="preserve">
     <value>Параметры применены к профилям, трею и автозапуску.</value>
   </data>
+  <data name="GeneralSteamTitle" xml:space="preserve">
+    <value>STEAM</value>
+  </data>
+  <data name="GeneralSteamPathLabel" xml:space="preserve">
+    <value>Путь к steam.exe</value>
+  </data>
+  <data name="GeneralSteamPathHint" xml:space="preserve">
+    <value>(пусто — найти через реестр)</value>
+  </data>
+  <data name="GeneralBrowse" xml:space="preserve">
+    <value>Обзор…</value>
+  </data>
+  <data name="GeneralStartSteam" xml:space="preserve">
+    <value>Запускать Steam, если выключен</value>
+  </data>
+  <data name="GeneralBigPicture" xml:space="preserve">
+    <value>Открывать в Big Picture</value>
+  </data>
+  <data name="GeneralCloseBigPicture" xml:space="preserve">
+    <value>Закрывать Big Picture при возврате на ПК</value>
+  </data>
+  <data name="GeneralProgramTitle" xml:space="preserve">
+    <value>ПРОГРАММА</value>
+  </data>
+  <data name="GeneralAutostart" xml:space="preserve">
+    <value>Автозапуск с Windows</value>
+  </data>
+  <data name="GeneralStartMinimized" xml:space="preserve">
+    <value>Запускать свёрнутым</value>
+  </data>
+  <data name="GeneralTrayIcon" xml:space="preserve">
+    <value>Иконка в системном трее</value>
+  </data>
+  <data name="GeneralCloseToTray" xml:space="preserve">
+    <value>Сворачивать в трей при закрытии</value>
+  </data>
+  <data name="GeneralNotifications" xml:space="preserve">
+    <value>Уведомления Windows</value>
+  </data>
+  <data name="GeneralNotificationsHint" xml:space="preserve">
+    <value>О переключениях, когда окно скрыто. Ошибки показываются всегда.</value>
+  </data>
+  <data name="GeneralHoldTime" xml:space="preserve">
+    <value>Удержание комбинации</value>
+  </data>
+  <data name="GeneralHoldTimeHint" xml:space="preserve">
+    <value>Защита от случайных нажатий в играх</value>
+  </data>
+  <data name="GeneralGamepad" xml:space="preserve">
+    <value>Геймпад</value>
+  </data>
+  <data name="RequiresTrayIcon" xml:space="preserve">
+    <value>Требуется иконка в трее</value>
+  </data>
+  <data name="RequiresAutostart" xml:space="preserve">
+    <value>Требуется автозапуск</value>
+  </data>
+  <data name="GamepadAny" xml:space="preserve">
+    <value>Любой подключённый</value>
+  </data>
+  <data name="GamepadAnyDescription" xml:space="preserve">
+    <value>Последний активный</value>
+  </data>
+  <data name="GamepadUnknownName" xml:space="preserve">
+    <value>Контроллер {0}</value>
+  </data>
+  <data name="BrowseSteamFilter" xml:space="preserve">
+    <value>steam.exe|steam.exe|Все файлы|*.*</value>
+  </data>
+  <data name="ErrorSteamPath" xml:space="preserve">
+    <value>Укажите путь к steam.exe или оставьте поле пустым</value>
+  </data>
+  <data name="ErrorDisplayConflict" xml:space="preserve">
+    <value>Дисплей уже выбран в другой роли</value>
+  </data>
+  <data name="ErrorTvIp" xml:space="preserve">
+    <value>Введите IPv4-адрес, например 192.168.1.42</value>
+  </data>
+  <data name="ErrorTvMac" xml:space="preserve">
+    <value>Формат AA:BB:CC:DD:EE:FF — нужен для Wake-on-LAN</value>
+  </data>
+  <data name="ErrorPort" xml:space="preserve">
+    <value>Порт 1–65535</value>
+  </data>
+  <data name="ErrorPairPortRequired" xml:space="preserve">
+    <value>Нужен порт сопряжения</value>
+  </data>
+  <data name="ErrorPairingCode" xml:space="preserve">
+    <value>Ровно 6 цифр</value>
+  </data>
 </root>

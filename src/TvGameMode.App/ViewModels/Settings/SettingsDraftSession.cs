@@ -20,8 +20,8 @@ public sealed class SettingsDraftSession
 
     public void Begin(AppSettings original)
     {
-        _original = original;
-        Current = original;
+        _original = ConsistentShell(original);
+        Current = _original;
         Input = InputOf(original.SmartTv);
         Issues = [];
         Changed?.Invoke(this, EventArgs.Empty);
@@ -29,7 +29,7 @@ public sealed class SettingsDraftSession
 
     public void Update(Func<AppSettings, AppSettings> change)
     {
-        var next = change(Current);
+        var next = ConsistentShell(change(Current));
         if (next == Current)
             return;
 
@@ -43,8 +43,20 @@ public sealed class SettingsDraftSession
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    public void ClearIssue(SettingsField field)
+    {
+        if (Issues.Any(issue => issue.Field == field))
+            SetIssues([.. Issues.Where(issue => issue.Field != field)]);
+    }
+
+    public string? ErrorOf(SettingsField field) =>
+        Issues.FirstOrDefault(issue => issue.Field == field) is { } found ? SettingsErrorTexts.Of(found) : null;
+
     public AppSettings ApplyTo(AppSettings live) =>
         Current with { Combo = live.Combo, Pairings = live.Pairings, LastMode = live.LastMode };
+
+    private static AppSettings ConsistentShell(AppSettings settings) =>
+        settings with { App = settings.App with { CloseToTray = settings.App.CloseToTray && settings.App.TrayIcon } };
 
     private static SmartTvInput InputOf(SmartTvSettings tv) =>
         new()
