@@ -174,12 +174,15 @@
   - **Ограничение тестов:** EDID в тестах собраны сборщиком `EdidBuilder` по формату, а не записаны с реальных мониторов. Таблица `VideoCodes` покрывает VIC 1–4, 16–19, 31–34, 41, 47, 60–64, 93–102, 114, 115, 117, 118. Остальные (включая 21:9) пропускаются.
   - **Сценарий ручной проверки (частично):** `sandbox display list --modes` на этой машине показывает для `Mi TV` режимы до 4096x2160@60 и 720x576@50 (похоже на EDID). Не проверено: `display apply` с режимом, выбранным из EDID неактивного ТВ, и список для ТВ в состоянии «отключён от Windows» (LG, Samsung).
 
-- [ ] **T-27 ∥ Распознавание окна Big Picture** — `Platform.Steam`
+- [x] **T-27 ∥ Распознавание окна Big Picture** — `Platform.Steam`
   - **Зачем:** статус `Steam: Big Picture` и закрытие BP при возврате на ПК работают на любом языке клиента и не путаются с основным окном Steam и SDL-играми (решение Q-10).
   - **Что:** окно Big Picture = видимое окно процесса `steamwebhelper` с классом `SDL_app` и заголовком, равным локализованному названию. Название читается из `steamui/localization/steamui_<язык>-json.js` (ключ `SP_WindowTitle_BigPicture`), язык из `HKCU\Software\Valve\Steam\Language`; если файл не прочитан, используется `Steam Big Picture Mode`. Процесс `steam` из проверки окна убирается.
   - **ТЗ:** §4.2 (статус-бар), §5.2 шаг 1.
   - **Зависит:** T-24.
   - **Готово, когда:** `sandbox steam status` показывает `BigPicture` при открытом BP и `Running` при открытом обычном окне Steam, на клиенте с русским и английским языком; запущенная SDL-игра в окне без рамки не даёт `BigPicture`.
+  - **Сделано:** окно Big Picture = видимое окно процесса `steamwebhelper` (процесс `steam` убран) с классом `SDL_app` (`GetClassName`) и заголовком. Заголовок: `BigPictureTitleParser` читает ключ `SP_WindowTitle_BigPicture` из `steamui/localization/steamui_<язык>-json.js` (язык из `HKCU\Software\Valve\Steam\Language`, путь от `SteamExe`), 14 тестов в новом проекте `TvGameMode.Platform.Steam.Tests`.
+  - **Отклонение от спецификации:** на клиенте Steam этой машины (язык `russian`) каталога `steamui/localization` нет, перевод лежит в `public/steamui_russian.txt` без этого ключа. Поэтому если локализованный заголовок прочитать не удалось, окно `steamwebhelper` класса `SDL_app` опознаётся по подстроке «Big Picture» без учёта регистра (`BigPictureTitleMatcher`). Вариант «заголовок = `Steam Big Picture Mode`» из первоначального решения Q-10 убран: он не опознал бы русский клиент.
+  - **Проверено:** `sandbox steam status` при открытом обычном окне Steam даёт `Running`. **Не проверено:** `BigPicture` при открытом Big Picture (команда `steam://open/bigpicture` переключила бы экран на рабочей машине) и что SDL-игра в окне без рамки не даёт `BigPicture` (отсекается процессом: игра не `steamwebhelper`).
 
 ---
 

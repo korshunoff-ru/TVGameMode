@@ -9,8 +9,7 @@ internal static class SteamProcesses
 
     public static bool IsClientRunning() => CollectIds(ClientProcessName).Count > 0;
 
-    public static HashSet<uint> CollectAllIds() =>
-        [.. CollectIds(ClientProcessName), .. CollectIds(WebHelperProcessName)];
+    public static HashSet<uint> CollectWebHelperIds() => [.. CollectIds(WebHelperProcessName)];
 
     private static List<uint> CollectIds(string processName)
     {

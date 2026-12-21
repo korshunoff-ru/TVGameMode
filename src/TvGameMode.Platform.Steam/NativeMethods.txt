@@ -2,3 +2,4 @@ EnumWindows
 GetWindowThreadProcessId
 GetWindowText
 IsWindowVisible
+GetClassName

@@ -30,12 +30,14 @@ internal sealed class SteamClientService : ISteamService
     public Task<StepResult> CloseBigPictureAsync(CancellationToken cancellationToken) =>
         Task.FromResult(OpenUri(CloseBigPictureUri));
 
-    private static SteamState ReadState()
+    private readonly Lazy<string?> _bigPictureTitle = new(BigPictureTitleSource.Read);
+
+    private SteamState ReadState()
     {
         if (!SteamProcesses.IsClientRunning())
             return SteamState.NotRunning;
 
-        return BigPictureWindowFinder.IsOpen(SteamProcesses.CollectAllIds()) ? SteamState.BigPicture : SteamState.Running;
+        return BigPictureWindowFinder.IsOpen(SteamProcesses.CollectWebHelperIds(), _bigPictureTitle.Value) ? SteamState.BigPicture : SteamState.Running;
     }
 
     private static StepResult OpenUri(string uri) =>

@@ -10,4 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TvGameMode.Core\TvGameMode.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TvGameMode.Platform.Steam.Tests" />
+  </ItemGroup>
 </Project>
