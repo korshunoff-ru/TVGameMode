@@ -13,7 +13,7 @@ public static class Defaults
     public const bool AlsoSetCommunications = false;
 
     public const bool SmartTvEnabled = false;
-    public const TvPlatform Platform = TvPlatform.WebOs;
+    public const TvPlatform Platform = TvPlatform.Webos;
     public const bool WakeOnLan = true;
     public const int HdmiInput = 1;
     public const bool TurnOffOnPc = false;

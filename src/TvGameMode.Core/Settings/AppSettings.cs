@@ -1,4 +1,6 @@
+using System.Collections.Immutable;
 using TvGameMode.Core.Domain;
+using TvGameMode.Core.Security;
 
 namespace TvGameMode.Core.Settings;
 
@@ -23,4 +25,6 @@ public sealed record AppSettings
     public ShellSettings App { get; init; } = new();
 
     public Combo Combo { get; init; }
+
+    public ImmutableDictionary<PairingKey, Secret> Pairings { get; init; } = ImmutableDictionary<PairingKey, Secret>.Empty;
 }

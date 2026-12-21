@@ -102,7 +102,7 @@ public sealed class SettingsValidatorTests
     {
         var input = AdbInput() with { AdbConnectPort = port };
 
-        var issue = Validate(EnabledTv(TvPlatform.AndroidTv), input).ShouldHaveSingleItem();
+        var issue = Validate(EnabledTv(TvPlatform.Android), input).ShouldHaveSingleItem();
 
         issue.ShouldBe(new SettingsIssue(SettingsField.AdbConnectPort, kind));
     }
@@ -112,7 +112,7 @@ public sealed class SettingsValidatorTests
     {
         var input = AdbInput() with { AdbPairingCode = "123456", AdbPairPort = "" };
 
-        var issue = Validate(EnabledTv(TvPlatform.AndroidTv), input).ShouldHaveSingleItem();
+        var issue = Validate(EnabledTv(TvPlatform.Android), input).ShouldHaveSingleItem();
 
         issue.ShouldBe(new SettingsIssue(SettingsField.AdbPairPort, SettingsIssueKind.Missing));
     }
@@ -125,14 +125,14 @@ public sealed class SettingsValidatorTests
     {
         var input = AdbInput() with { AdbPairingCode = code, AdbPairPort = "37123" };
 
-        var issue = Validate(EnabledTv(TvPlatform.AndroidTv), input).ShouldHaveSingleItem();
+        var issue = Validate(EnabledTv(TvPlatform.Android), input).ShouldHaveSingleItem();
 
         issue.ShouldBe(new SettingsIssue(SettingsField.AdbPairingCode, SettingsIssueKind.Invalid));
     }
 
     [Fact]
     public void Adb_without_code_needs_no_pair_port() =>
-        Validate(EnabledTv(TvPlatform.AndroidTv), AdbInput()).ShouldBeEmpty();
+        Validate(EnabledTv(TvPlatform.Android), AdbInput()).ShouldBeEmpty();
 
     [Fact]
     public void Adb_rules_do_not_apply_to_other_platforms() =>
@@ -161,7 +161,7 @@ public sealed class SettingsValidatorTests
     private static SmartTvInput AdbInput() =>
         new() { Ip = "192.168.1.42", Mac = "A4:7E:39:1B:C2:08", AdbConnectPort = "5555" };
 
-    private static AppSettings EnabledTv(TvPlatform platform = TvPlatform.WebOs, bool wakeOnLan = true) =>
+    private static AppSettings EnabledTv(TvPlatform platform = TvPlatform.Webos, bool wakeOnLan = true) =>
         SettingsFactory.Configured() with
         {
             SmartTv = new SmartTvSettings { IsEnabled = true, Platform = platform, WakeOnLan = wakeOnLan },

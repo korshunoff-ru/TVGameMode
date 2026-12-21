@@ -2,7 +2,7 @@ namespace TvGameMode.Core.Domain;
 
 public enum TvPlatform
 {
-    WebOs,
+    Webos,
     Tizen,
-    AndroidTv,
+    Android,
 }
