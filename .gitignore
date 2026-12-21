@@ -1,0 +1,6 @@
+.playwright-mcp/
+bin/
+obj/
+.vs/
+*.user
+TestResults/
