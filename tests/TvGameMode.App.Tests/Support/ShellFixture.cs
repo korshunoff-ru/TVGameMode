@@ -8,6 +8,7 @@ using TvGameMode.App.ViewModels.Logs;
 using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.Shell;
 using TvGameMode.App.ViewModels.Toasts;
+using TvGameMode.App.ViewModels.Tray;
 using TvGameMode.Core.Gamepad;
 using TvGameMode.Core.Input;
 using TvGameMode.Core.Tests.Support;
@@ -48,6 +49,7 @@ public sealed class ShellFixture : IDisposable
         Settings = new SettingsViewModel(Session, Saver, new SettingsTabs(ScreensAndAudio, General, Logs), Toasts);
         Pages = new ShellPagesViewModel(Dashboard, Settings);
         Window = new MainWindowViewModel(Header, StatusBar, Pages, Toasts);
+        Tray = new TrayViewModel(new TrayMenuActions(Window, Coordinator.Coordinator, Lifecycle), Coordinator.Coordinator, Coordinator.Store, Ui);
     }
 
     public ObservableTimeProvider Time => Coordinator.Switch.Time;
@@ -111,6 +113,8 @@ public sealed class ShellFixture : IDisposable
     public ShellPagesViewModel Pages { get; }
 
     public MainWindowViewModel Window { get; }
+
+    public TrayViewModel Tray { get; }
 
     public GamepadDevice Pad { get; } = new(Guid.NewGuid(), "Xbox", 0x045E, 0x0B12);
 

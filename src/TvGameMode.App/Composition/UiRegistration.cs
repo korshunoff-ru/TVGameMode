@@ -8,6 +8,7 @@ using TvGameMode.App.ViewModels.Logs;
 using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.Shell;
 using TvGameMode.App.ViewModels.Toasts;
+using TvGameMode.App.ViewModels.Tray;
 using TvGameMode.App.Views;
 
 namespace TvGameMode.App.Composition;
@@ -26,6 +27,7 @@ public static class UiRegistration
             .AddDashboard()
             .AddSettings()
             .AddShell()
+            .AddTray()
             .AddSingleton<GalleryViewModel>()
             .AddSingleton<ControlGalleryWindow>();
 
@@ -53,6 +55,12 @@ public static class UiRegistration
             .AddSingleton<LogsViewModel>()
             .AddSingleton<SettingsTabs>()
             .AddSingleton<SettingsViewModel>();
+
+    private static IServiceCollection AddTray(this IServiceCollection services) =>
+        services
+            .AddSingleton<TrayMenuActions>()
+            .AddSingleton<TrayViewModel>()
+            .AddSingleton<TrayIconHost>();
 
     private static IServiceCollection AddShell(this IServiceCollection services) =>
         services

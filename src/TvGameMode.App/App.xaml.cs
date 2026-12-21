@@ -19,6 +19,7 @@ public partial class App : Application
         _host = AppHostFactory.Create(e.Args);
         _host.Services.GetRequiredService<GlobalExceptionHandler>().Attach(this);
         await _host.StartAsync();
+        _host.Services.GetRequiredService<TrayIconHost>().Show();
         StartupWindow(e.Args).Show();
     }
 

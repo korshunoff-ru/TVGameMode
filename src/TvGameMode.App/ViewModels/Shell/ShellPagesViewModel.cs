@@ -23,6 +23,12 @@ public sealed partial class ShellPagesViewModel : ObservableObject
 
     public void OpenSettings(SettingsTab? tab)
     {
+        if (IsSettingsOpen)
+        {
+            Settings.Select(tab);
+            return;
+        }
+
         Settings.Open(tab);
         IsSettingsOpen = true;
     }

@@ -70,6 +70,7 @@ public sealed class GeneralSettingsViewModelTests : IDisposable
             settings => settings with { App = settings.App with { TrayIcon = false, CloseToTray = true } },
             CancellationToken.None);
 
+        _fixture.Settings.CancelCommand.Execute(null);
         _fixture.Pages.OpenSettings(null);
         await _fixture.Settings.SaveCommand.ExecuteAsync(null);
 

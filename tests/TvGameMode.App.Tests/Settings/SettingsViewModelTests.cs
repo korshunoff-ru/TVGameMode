@@ -140,6 +140,7 @@ public sealed class SettingsViewModelTests : IDisposable
     {
         await _fixture.Coordinator.Store.UpdateAsync(settings => settings with { Displays = new DisplayAssignment() }, CancellationToken.None);
         _fixture.Coordinator.Coordinator.RefreshConfiguration();
+        _fixture.Settings.CancelCommand.Execute(null);
         _fixture.Pages.OpenSettings(null);
         _fixture.ScreensAndAudio.PcMonitorId = "pc-monitor";
         _fixture.ScreensAndAudio.TvMonitorId = "tv-monitor";

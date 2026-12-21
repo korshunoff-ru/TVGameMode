@@ -669,4 +669,34 @@
   <data name="ToastLogsCopiedBody" xml:space="preserve">
     <value>{0} строк журнала в буфере обмена.</value>
   </data>
+  <data name="TrayModeTv" xml:space="preserve">
+    <value>Режим: ТВ ({0})</value>
+  </data>
+  <data name="TrayModePc" xml:space="preserve">
+    <value>Режим: ПК</value>
+  </data>
+  <data name="TrayModeUnknown" xml:space="preserve">
+    <value>Режим: не определён</value>
+  </data>
+  <data name="TrayNotConfigured" xml:space="preserve">
+    <value>Не настроено</value>
+  </data>
+  <data name="TrayTooltipTv" xml:space="preserve">
+    <value>TV Game Mode — Режим ТВ</value>
+  </data>
+  <data name="TrayTooltipPc" xml:space="preserve">
+    <value>TV Game Mode — Режим ПК</value>
+  </data>
+  <data name="TrayTooltipUnknown" xml:space="preserve">
+    <value>TV Game Mode — режим не определён</value>
+  </data>
+  <data name="TrayTooltipNotConfigured" xml:space="preserve">
+    <value>TV Game Mode — не настроено</value>
+  </data>
+  <data name="TrayMenuSettings" xml:space="preserve">
+    <value>Настройки…</value>
+  </data>
+  <data name="TrayMenuExit" xml:space="preserve">
+    <value>Выход</value>
+  </data>
 </root>

@@ -13,5 +13,6 @@
     <ResourceDictionary Source="ToastHost.xaml" />
     <ResourceDictionary Source="ValidatedTextBox.xaml" />
     <ResourceDictionary Source="Windows.xaml" />
+    <ResourceDictionary Source="TrayMenu.xaml" />
   </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

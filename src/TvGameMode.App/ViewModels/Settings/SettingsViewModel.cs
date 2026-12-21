@@ -35,6 +35,11 @@ public sealed partial class SettingsViewModel(
     public void Open(SettingsTab? tab)
     {
         saver.Begin(session);
+        Select(tab);
+    }
+
+    public void Select(SettingsTab? tab)
+    {
         if (tab is { } requested)
             SelectedPage = requested.ToPage();
     }
