@@ -23,6 +23,7 @@
     <ProjectReference Include="..\TvGameMode.Tv.Tizen\TvGameMode.Tv.Tizen.csproj" />
     <ProjectReference Include="..\TvGameMode.Tv.AndroidAdb\TvGameMode.Tv.AndroidAdb.csproj" />
   </ItemGroup>
+  <Import Project="StringsAccessor.targets" />
   <ItemGroup>
     <Using Include="System.IO" />
     <InternalsVisibleTo Include="TvGameMode.App.Tests" />

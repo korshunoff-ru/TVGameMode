@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>TV Game Mode</value>
+  </data>
+  <data name="DropdownNotSelected" xml:space="preserve">
+    <value>Не выбрано</value>
+  </data>
+  <data name="UnitSeconds" xml:space="preserve">
+    <value>с</value>
+  </data>
+  <data name="GalleryTitle" xml:space="preserve">
+    <value>Галерея контролов</value>
+  </data>
+  <data name="GallerySegmented" xml:space="preserve">
+    <value>Выбор из нескольких вариантов</value>
+  </data>
+  <data name="GalleryDropdowns" xml:space="preserve">
+    <value>Выпадающие списки</value>
+  </data>
+  <data name="GallerySteppers" xml:space="preserve">
+    <value>Числовые параметры</value>
+  </data>
+  <data name="GalleryToggles" xml:space="preserve">
+    <value>Переключатели</value>
+  </data>
+  <data name="GalleryFields" xml:space="preserve">
+    <value>Поля ввода</value>
+  </data>
+  <data name="GalleryToasts" xml:space="preserve">
+    <value>Уведомления в окне</value>
+  </data>
+  <data name="GalleryButtons" xml:space="preserve">
+    <value>Кнопки и прогресс</value>
+  </data>
+  <data name="GalleryStateNormal" xml:space="preserve">
+    <value>Обычное состояние</value>
+  </data>
+  <data name="GalleryStateDisabled" xml:space="preserve">
+    <value>Неактивно</value>
+  </data>
+  <data name="GalleryStateDisabledOn" xml:space="preserve">
+    <value>Неактивно, включено</value>
+  </data>
+  <data name="GalleryStateMin" xml:space="preserve">
+    <value>Нижняя граница</value>
+  </data>
+  <data name="GalleryStateMax" xml:space="preserve">
+    <value>Верхняя граница</value>
+  </data>
+  <data name="GalleryStateEmpty" xml:space="preserve">
+    <value>Значение не выбрано</value>
+  </data>
+  <data name="GalleryStateWithoutStatus" xml:space="preserve">
+    <value>Без точки статуса</value>
+  </data>
+  <data name="GalleryStateError" xml:space="preserve">
+    <value>Ошибка проверки</value>
+  </data>
+  <data name="GalleryReasonTray" xml:space="preserve">
+    <value>Требуется иконка в трее</value>
+  </data>
+  <data name="GalleryReasonHdr" xml:space="preserve">
+    <value>Дисплей не поддерживает HDR</value>
+  </data>
+  <data name="GalleryErrorIp" xml:space="preserve">
+    <value>Введите IPv4-адрес, например 192.168.1.42</value>
+  </data>
+  <data name="GalleryToastInfo" xml:space="preserve">
+    <value>Информация</value>
+  </data>
+  <data name="GalleryToastSuccess" xml:space="preserve">
+    <value>Успех</value>
+  </data>
+  <data name="GalleryToastWarning" xml:space="preserve">
+    <value>Предупреждение</value>
+  </data>
+  <data name="GalleryToastError" xml:space="preserve">
+    <value>Ошибка</value>
+  </data>
+  <data name="GalleryToastBody" xml:space="preserve">
+    <value>Текст уведомления с подробностями.</value>
+  </data>
+  <data name="GalleryPrimary" xml:space="preserve">
+    <value>Основная кнопка</value>
+  </data>
+  <data name="GallerySecondary" xml:space="preserve">
+    <value>Вторичная кнопка</value>
+  </data>
+  <data name="GalleryDisabledButton" xml:space="preserve">
+    <value>Неактивная кнопка</value>
+  </data>
+  <data name="GalleryDemoMonitor" xml:space="preserve">
+    <value>Dell S2721DGF</value>
+  </data>
+  <data name="GalleryDemoMonitorDescription" xml:space="preserve">
+    <value>DisplayPort • 2560×1440 @ 165 Hz</value>
+  </data>
+  <data name="GalleryDemoTv" xml:space="preserve">
+    <value>LG TV SSCR2</value>
+  </data>
+  <data name="GalleryDemoTvDescription" xml:space="preserve">
+    <value>HDMI • 3840×2160 @ 120 Hz • HDR</value>
+  </data>
+  <data name="GalleryDemoOffline" xml:space="preserve">
+    <value>Samsung QN90C</value>
+  </data>
+  <data name="GalleryDemoOfflineDescription" xml:space="preserve">
+    <value>HDMI • Не подключено</value>
+  </data>
+  <data name="GalleryDemoTaken" xml:space="preserve">
+    <value>Уже выбран как монитор ПК</value>
+  </data>
+  <data name="GalleryDemoHdmiDescription" xml:space="preserve">
+    <value>Вход телевизора</value>
+  </data>
+  <data name="TopologyInternal" xml:space="preserve">
+    <value>Только ПК</value>
+  </data>
+  <data name="TopologyExternal" xml:space="preserve">
+    <value>Только ТВ</value>
+  </data>
+  <data name="TopologyExtend" xml:space="preserve">
+    <value>Расширить</value>
+  </data>
+  <data name="TopologyClone" xml:space="preserve">
+    <value>Дублировать</value>
+  </data>
+  <data name="HdrKeep" xml:space="preserve">
+    <value>Не менять</value>
+  </data>
+  <data name="HdrOn" xml:space="preserve">
+    <value>Вкл</value>
+  </data>
+  <data name="HdrOff" xml:space="preserve">
+    <value>Выкл</value>
+  </data>
+</root>

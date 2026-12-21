@@ -1,0 +1,48 @@
+<Project>
+  <UsingTask TaskName="GenerateStringsAccessor"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <ResxFile ParameterType="System.String" Required="true" />
+      <OutputFile ParameterType="System.String" Required="true" />
+      <ResourceName ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.Linq" />
+      <Using Namespace="System.Text" />
+      <Using Namespace="System.Xml.Linq" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var names = XDocument.Load(ResxFile).Root.Elements("data").Select(item => (string)item.Attribute("name")).ToList();
+        var builder = new StringBuilder();
+        builder.AppendLine("namespace TvGameMode.App.Resources;");
+        builder.AppendLine();
+        builder.AppendLine("public static class Strings");
+        builder.AppendLine("{");
+        builder.AppendLine("    private static readonly global::System.Resources.ResourceManager Manager = new(\"" + ResourceName + "\", typeof(Strings).Assembly);");
+        foreach (var name in names)
+        {
+            builder.AppendLine();
+            builder.AppendLine("    public static string " + name + " => Manager.GetString(\"" + name + "\", global::System.Globalization.CultureInfo.CurrentUICulture) ?? \"" + name + "\";");
+        }
+        builder.AppendLine("}");
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(OutputFile));
+        System.IO.File.WriteAllText(OutputFile, builder.ToString());
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <PropertyGroup>
+    <StringsResxFile>$(MSBuildProjectDirectory)/Resources/Strings.resx</StringsResxFile>
+    <StringsAccessorFile>$(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)Strings.g.cs</StringsAccessorFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(StringsAccessorFile)" />
+  </ItemGroup>
+
+  <Target Name="GenerateStringsAccessor" BeforeTargets="BeforeBuild;BeforeCompile;CoreCompile">
+    <GenerateStringsAccessor ResxFile="$(StringsResxFile)"
+                             OutputFile="$(StringsAccessorFile)"
+                             ResourceName="$(AssemblyName).Resources.Strings" />
+  </Target>
+</Project>

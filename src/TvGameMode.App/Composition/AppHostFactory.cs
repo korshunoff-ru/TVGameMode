@@ -23,7 +23,7 @@ public static class AppHostFactory
             .AddSingleton<WindowVisibilityState>()
             .AddSingleton<IWindowVisibility>(provider => provider.GetRequiredService<WindowVisibilityState>())
             .AddSingleton<GlobalExceptionHandler>()
-            .AddSingleton<MainWindow>()
+            .AddUi()
             .AddHostedService<ConfigLoadingService>();
         return builder.Build();
     }
