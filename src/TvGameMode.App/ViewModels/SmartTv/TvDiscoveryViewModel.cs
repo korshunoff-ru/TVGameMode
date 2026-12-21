@@ -98,7 +98,7 @@ public sealed partial class TvDiscoveryViewModel : ObservableObject
     private TvCard CardOf(DiscoveredTv tv) =>
         new(
             tv,
-            tv.Name,
+            TvDisplayName.Of(tv.Name, tv.Ip),
             string.Format(CultureInfo.CurrentCulture, Strings.TvCardAddress, tv.Ip.Value, TvPlatformLabels.Of(tv.Platform)),
             tv.IsOnline ? Strings.TvStatusOnline : Strings.TvStatusOffline,
             IsSelected(tv, _draft.Tv));

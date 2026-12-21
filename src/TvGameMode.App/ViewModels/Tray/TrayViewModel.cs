@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using TvGameMode.App.Infrastructure;
 using TvGameMode.App.Resources;
 using TvGameMode.App.ViewModels.Common;
+using TvGameMode.App.ViewModels.SmartTv;
 using TvGameMode.Core.Coordination;
 using TvGameMode.Core.Domain;
 using TvGameMode.Core.Ports;
@@ -95,7 +96,7 @@ public sealed partial class TrayViewModel : ObservableObject
         };
 
     private static string TvName(AppSettings settings) =>
-        settings.SmartTv.IsEnabled ? settings.SmartTv.Name ?? string.Empty : settings.Displays.Tv?.Name ?? string.Empty;
+        settings.SmartTv.IsEnabled ? TvDisplayName.Of(settings.SmartTv) : settings.Displays.Tv?.Name ?? string.Empty;
 
     private static string ToolTipFor(CoordinatorState state) =>
         state switch

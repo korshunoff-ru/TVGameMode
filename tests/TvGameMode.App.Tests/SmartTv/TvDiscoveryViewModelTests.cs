@@ -1,5 +1,6 @@
 using TvGameMode.App.Resources;
 using TvGameMode.App.Tests.Support;
+using TvGameMode.App.ViewModels.SmartTv;
 using TvGameMode.App.ViewModels.Toasts;
 using TvGameMode.Core.Domain;
 using TvGameMode.Core.Tests.Support;
@@ -40,6 +41,31 @@ public sealed class TvDiscoveryViewModelTests : IDisposable
         cards[0].StatusText.ShouldBe(Strings.TvStatusOnline);
         cards[1].StatusText.ShouldBe(Strings.TvStatusOffline);
         _fixture.SmartTv.Discovery.HintText.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Card_of_a_tv_without_a_name_is_titled_by_its_address()
+    {
+        _fixture.Discovery.Discovered = [Lg with { Name = null }];
+
+        await ScanAsync();
+
+        var card = _fixture.SmartTv.Discovery.Cards.Single();
+        card.Name.ShouldBe("ТВ 192.168.1.77");
+        card.Address.ShouldBe("192.168.1.77 • LG webOS");
+    }
+
+    [Fact]
+    public async Task Choosing_a_tv_without_a_name_keeps_it_unnamed_in_the_draft_and_shows_the_address_name()
+    {
+        _fixture.Discovery.Discovered = [Lg with { Name = null }];
+        await ScanAsync();
+
+        await _fixture.SmartTv.Discovery.SelectCommand.ExecuteAsync(_fixture.SmartTv.Discovery.Cards[0]);
+
+        _fixture.Session.Current.SmartTv.Name.ShouldBeNull();
+        TvDisplayName.Of(_fixture.Session.Current.SmartTv).ShouldBe("ТВ 192.168.1.77");
+        _fixture.SmartTv.Discovery.Cards[0].IsSelected.ShouldBeTrue();
     }
 
     [Fact]

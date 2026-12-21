@@ -1,6 +1,7 @@
 using System.Globalization;
 using TvGameMode.App.Resources;
 using TvGameMode.App.ViewModels.Common;
+using TvGameMode.App.ViewModels.SmartTv;
 using TvGameMode.Core.Domain;
 using TvGameMode.Core.Settings;
 
@@ -33,7 +34,7 @@ public static class ProfileCardFormatter
     {
         var tv = settings.SmartTv;
         if (tv.IsEnabled)
-            return string.Format(CultureInfo.CurrentCulture, Strings.ProfileTvSubtitleNetwork, tv.Name, tv.HdmiInput);
+            return string.Format(CultureInfo.CurrentCulture, Strings.ProfileTvSubtitleNetwork, TvDisplayName.Of(tv), tv.HdmiInput);
 
         return settings.Displays.Tv is { } display
             ? string.Format(CultureInfo.CurrentCulture, Strings.ProfileTvSubtitleNoNetwork, display.Name)

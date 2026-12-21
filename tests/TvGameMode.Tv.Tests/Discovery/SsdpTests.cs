@@ -71,13 +71,13 @@ public sealed class SsdpTests
     }
 
     [Fact]
-    public async Task Scanner_falls_back_to_the_address_when_the_description_is_unavailable()
+    public async Task Scanner_leaves_the_name_empty_when_the_description_is_unavailable()
     {
         var exchange = new FakeDatagramExchange(FakeDatagramExchange.From("192.168.1.50", RecordedSsdp.LgResponse));
 
         var found = await new SsdpScanner(exchange, _http).ScanAsync(CancellationToken.None);
 
-        found.Single().Name.ShouldBe("192.168.1.50");
+        found.Single().Name.ShouldBeNull();
     }
 
     [Fact]

@@ -30,7 +30,7 @@ public sealed class SsdpScanner(IDatagramExchange exchange, ITextHttpClient http
     private async Task<DiscoveredTv> DescribeAsync(SsdpCandidate candidate, CancellationToken cancellationToken)
     {
         var name = await FriendlyNameAsync(candidate, cancellationToken).ConfigureAwait(false);
-        return new DiscoveredTv(name ?? candidate.Ip.Value, candidate.Ip, candidate.Platform, candidate.Uuid, IsOnline: true);
+        return new DiscoveredTv(name, candidate.Ip, candidate.Platform, candidate.Uuid, IsOnline: true);
     }
 
     private async Task<string?> FriendlyNameAsync(SsdpCandidate candidate, CancellationToken cancellationToken)
