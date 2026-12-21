@@ -19,6 +19,9 @@ public static class SettingsFactory
             ? new MonitorSelection(monitorId, id)
             : throw new ArgumentException(id, nameof(id));
 
+    public static Port ControlPort(int number) =>
+        Port.TryCreate(number, out var port) ? port : throw new ArgumentOutOfRangeException(nameof(number));
+
     public static VolumeSetting.Level VolumeLevel(int percent) =>
         VolumeSetting.Level.TryCreate(percent, out var level)
             ? level

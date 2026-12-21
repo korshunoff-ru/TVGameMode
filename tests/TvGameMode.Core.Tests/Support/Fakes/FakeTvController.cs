@@ -1,0 +1,21 @@
+using TvGameMode.Core.Domain;
+using TvGameMode.Core.Ports;
+
+namespace TvGameMode.Core.Tests.Support.Fakes;
+
+public sealed class FakeTvController(CallLog? log = null) : ITvController
+{
+    public Port ControlPort { get; set; } = SettingsFactory.ControlPort(3001);
+
+    public FakeTvInputSwitcher InputSwitcher { get; } = new(log);
+
+    public FakeTvPower PowerControl { get; } = new(log);
+
+    public FakeTvPairing PairingControl { get; } = new();
+
+    public ITvInputSwitcher Input => InputSwitcher;
+
+    public ITvPower Power => PowerControl;
+
+    public ITvPairing Pairing => PairingControl;
+}

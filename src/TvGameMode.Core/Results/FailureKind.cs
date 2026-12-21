@@ -1,0 +1,30 @@
+namespace TvGameMode.Core.Results;
+
+public enum FailureKind
+{
+    DisplayNotFound,
+    DisplayApplyFailed,
+    DisplayFallbackUsed,
+    DisplayRestoreFailed,
+    SnapshotUnavailable,
+    AudioEndpointMissing,
+    AudioChangeFailed,
+    VolumeChangeFailed,
+    TvUnreachable,
+    TvInputSwitchFailed,
+    TvDirectInputUnsupported,
+    TvPowerOffFailed,
+    WakeOnLanFailed,
+    PairingRejected,
+    PairingTimedOut,
+    PairingKeyInvalid,
+    AdbNotInstalled,
+    AdbPairingFailed,
+    SteamNotFound,
+    SteamLaunchFailed,
+    SteamCommandFailed,
+    AutostartFailed,
+    NotificationFailed,
+    TimedOut,
+    Unexpected,
+}
