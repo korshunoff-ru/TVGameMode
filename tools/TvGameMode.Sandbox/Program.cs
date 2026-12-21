@@ -1,1 +1,16 @@
-return 0;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using TvGameMode.Sandbox;
+
+using var cancellation = new CancellationTokenSource();
+Console.CancelKeyPress += (_, eventArgs) =>
+{
+    eventArgs.Cancel = true;
+    cancellation.Cancel();
+};
+
+var builder = Host.CreateApplicationBuilder();
+builder.Services.AddSandbox();
+
+using var host = builder.Build();
+return await host.Services.GetRequiredService<SandboxApp>().RunAsync(args, cancellation.Token);
