@@ -4,6 +4,5 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\TvGameMode.Core\TvGameMode.Core.csproj" />
-    <ProjectReference Include="..\TvGameMode.Tv.Network\TvGameMode.Tv.Network.csproj" />
   </ItemGroup>
 </Project>

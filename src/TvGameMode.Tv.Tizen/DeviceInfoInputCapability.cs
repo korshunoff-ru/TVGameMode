@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TvGameMode.Core.Domain;
-using TvGameMode.Tv.Network.Http;
+using TvGameMode.Core.Ports;
 
 namespace TvGameMode.Tv.Tizen;
 

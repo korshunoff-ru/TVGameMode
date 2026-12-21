@@ -1,3 +1,4 @@
+using TvGameMode.Core.Ports;
 namespace TvGameMode.Tv.Network.Http;
 
 public sealed class HttpTextClient(HttpClient client, TimeProvider time) : ITextHttpClient

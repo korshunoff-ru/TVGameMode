@@ -1,7 +1,6 @@
 using TvGameMode.Core.Domain;
 using TvGameMode.Core.Ports;
 using TvGameMode.Core.Tv;
-using TvGameMode.Tv.Network.WebSockets;
 
 namespace TvGameMode.Tv.Tizen;
 

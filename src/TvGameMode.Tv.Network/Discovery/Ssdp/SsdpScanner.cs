@@ -1,5 +1,5 @@
+using TvGameMode.Core.Ports;
 using TvGameMode.Core.Tv;
-using TvGameMode.Tv.Network.Http;
 
 namespace TvGameMode.Tv.Network.Discovery.Ssdp;
 

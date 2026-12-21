@@ -1,6 +1,6 @@
 using TvGameMode.Core.Results;
 
-namespace TvGameMode.Tv.Network.WebSockets;
+namespace TvGameMode.Core.Ports;
 
 public interface ITvWebSocketConnector
 {

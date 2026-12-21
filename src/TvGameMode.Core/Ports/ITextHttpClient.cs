@@ -1,4 +1,4 @@
-namespace TvGameMode.Tv.Network.Http;
+namespace TvGameMode.Core.Ports;
 
 public interface ITextHttpClient
 {

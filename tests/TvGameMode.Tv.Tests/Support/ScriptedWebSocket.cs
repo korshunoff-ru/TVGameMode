@@ -1,4 +1,4 @@
-using TvGameMode.Tv.Network.WebSockets;
+using TvGameMode.Core.Ports;
 
 namespace TvGameMode.Tv.Tests.Support;
 

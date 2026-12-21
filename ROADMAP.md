@@ -297,12 +297,13 @@
   - **Зависит:** T-44, T-14.
   - **Готово, когда:** тесты pipeline: доступный Android TV получает пробуждение до смены HDMI, ошибка пробуждения даёт `CompletedWithWarnings`; тест валидации пути; тест на фейковом раннере, что команды идут через указанный `adb.exe`. Круговая запись конфига сохраняет путь.
 
-- [ ] **T-47 ∥ Транспортные порты ТВ в `Core`**
+- [x] **T-47 ∥ Транспортные порты ТВ в `Core`**
   - **Зачем:** `Tv.WebOs` и `Tv.Tizen` не зависят от другого адаптера (`Tv.Network`), как требует `CLAUDE.md` (решение Q-12).
   - **Что:** `ITvWebSocket`, `ITvWebSocketConnector` и `ITextHttpClient` переносятся в `TvGameMode.Core.Ports`. Реализации остаются в `Tv.Network` и регистрируются в DI `App` и Sandbox. Ссылки на проект `Tv.Network` из `Tv.WebOs` и `Tv.Tizen` удаляются.
   - **ТЗ:** §1 (модули и направление зависимостей).
   - **Зависит:** T-42, T-43.
   - **Готово, когда:** в `.csproj` `Tv.WebOs` и `Tv.Tizen` есть только ссылка на `Core`, сборка и тесты зелёные, Sandbox-команды `tv pair|input|off` для webOS и Tizen собираются из DI.
+  - **Сделано:** три интерфейса лежат в `Core.Ports`, `Tv.WebOs` и `Tv.Tizen` ссылаются только на `Core`. Реализации (`ClientWebSocketConnector`, `HttpTextClient`) остались в `Tv.Network`. Контрактный тест портов потребовал фейки в `Core.Tests` (`FakeTvWebSocket`, `FakeTvWebSocketConnector`, `FakeTextHttpClient`).
 
 - [ ] **T-48 ∥ Имя найденного ТВ без подстановки IP**
   - **Зачем:** текст «ТВ <IP>» формируется в UI из `.resx`, а карточка не показывает IP дважды (решение Q-08).

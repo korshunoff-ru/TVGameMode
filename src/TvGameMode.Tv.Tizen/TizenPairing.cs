@@ -2,7 +2,6 @@ using TvGameMode.Core.Ports;
 using TvGameMode.Core.Results;
 using TvGameMode.Core.Security;
 using TvGameMode.Core.Tv;
-using TvGameMode.Tv.Network.WebSockets;
 
 namespace TvGameMode.Tv.Tizen;
 
