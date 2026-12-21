@@ -139,9 +139,9 @@ public sealed class SwitchPipelineBehaviorTests
 
     private async Task WaitForCallAsync(string entry)
     {
-        const int MaxYields = 10_000;
+        const int MaxYields = 5_000;
         for (var attempt = 0; attempt < MaxYields && !_fixture.Log.Entries.Contains(entry); attempt++)
-            await Task.Yield();
+            await Task.Delay(1);
 
         _fixture.Log.Entries.ShouldContain(entry);
     }

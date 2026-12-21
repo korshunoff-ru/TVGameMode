@@ -4,7 +4,7 @@ namespace TvGameMode.Core.Tests.Support;
 
 public sealed class ObservableTimeProvider : FakeTimeProvider
 {
-    private const int MaxYields = 10_000;
+    private const int MaxYields = 5_000;
 
     private int _createdTimers;
 
@@ -26,7 +26,7 @@ public sealed class ObservableTimeProvider : FakeTimeProvider
     public async Task WaitForTimersAsync(int timerCount)
     {
         for (var attempt = 0; attempt < MaxYields && CreatedTimers < timerCount; attempt++)
-            await Task.Yield();
+            await Task.Delay(1);
 
         CreatedTimers.ShouldBeGreaterThanOrEqualTo(timerCount);
     }

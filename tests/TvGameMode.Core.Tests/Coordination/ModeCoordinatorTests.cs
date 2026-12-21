@@ -131,9 +131,9 @@ public sealed class ModeCoordinatorTests
 
     private static async Task WaitUntilAsync(Func<bool> condition)
     {
-        const int MaxYields = 10_000;
+        const int MaxYields = 5_000;
         for (var attempt = 0; attempt < MaxYields && !condition(); attempt++)
-            await Task.Yield();
+            await Task.Delay(1);
 
         condition().ShouldBeTrue();
     }
