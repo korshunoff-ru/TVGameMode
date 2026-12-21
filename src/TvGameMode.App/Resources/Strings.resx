@@ -126,6 +126,45 @@
   <data name="GalleryDemoHdmiDescription" xml:space="preserve">
     <value>Вход телевизора</value>
   </data>
+  <data name="GamepadLabel" xml:space="preserve">
+    <value>Геймпад:</value>
+  </data>
+  <data name="GamepadNotConnected" xml:space="preserve">
+    <value>Не подключён</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>Готово к работе</value>
+  </data>
+  <data name="StatusSwitching" xml:space="preserve">
+    <value>Переключение режима…</value>
+  </data>
+  <data name="StatusWarnings" xml:space="preserve">
+    <value>Переключено с предупреждениями</value>
+  </data>
+  <data name="StatusError" xml:space="preserve">
+    <value>Ошибка: переключение не выполнено</value>
+  </data>
+  <data name="StatusSetupRequired" xml:space="preserve">
+    <value>Требуется первоначальная настройка</value>
+  </data>
+  <data name="SteamNotRunning" xml:space="preserve">
+    <value>Steam: не запущен</value>
+  </data>
+  <data name="SteamRunning" xml:space="preserve">
+    <value>Steam: запущен</value>
+  </data>
+  <data name="SteamBigPicture" xml:space="preserve">
+    <value>Steam: Big Picture</value>
+  </data>
+  <data name="TooltipSettings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="TooltipMinimize" xml:space="preserve">
+    <value>Свернуть</value>
+  </data>
+  <data name="TooltipClose" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
   <data name="TopologyInternal" xml:space="preserve">
     <value>Только ПК</value>
   </data>
