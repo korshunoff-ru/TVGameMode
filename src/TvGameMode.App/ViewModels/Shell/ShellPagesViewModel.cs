@@ -1,23 +1,37 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using TvGameMode.App.ViewModels.Dashboard;
+using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.ViewModels.Shell;
 
-public sealed partial class ShellPagesViewModel(DashboardViewModel dashboard) : ObservableObject
+public sealed partial class ShellPagesViewModel : ObservableObject
 {
     [ObservableProperty]
     private bool _isSettingsOpen;
 
-    public DashboardViewModel Dashboard { get; } = dashboard;
+    public ShellPagesViewModel(DashboardViewModel dashboard, SettingsViewModel settings)
+    {
+        Dashboard = dashboard;
+        Settings = settings;
+        settings.CloseRequested += (_, _) => IsSettingsOpen = false;
+    }
 
-    public SettingsTab? RequestedTab { get; private set; }
+    public DashboardViewModel Dashboard { get; }
+
+    public SettingsViewModel Settings { get; }
 
     public void OpenSettings(SettingsTab? tab)
     {
-        RequestedTab = tab;
+        Settings.Open(tab);
         IsSettingsOpen = true;
     }
 
-    public void ToggleSettings() => IsSettingsOpen = !IsSettingsOpen;
+    public void ToggleSettings()
+    {
+        if (IsSettingsOpen)
+            Settings.CancelCommand.Execute(null);
+        else
+            OpenSettings(null);
+    }
 }

@@ -11,6 +11,7 @@ public static class Defaults
     public const HdrSetting Hdr = HdrSetting.Keep;
     public const bool TvIsPrimary = true;
     public const bool AlsoSetCommunications = false;
+    public const int VolumePercent = 50;
 
     public const bool SmartTvEnabled = false;
     public const TvPlatform Platform = TvPlatform.Webos;

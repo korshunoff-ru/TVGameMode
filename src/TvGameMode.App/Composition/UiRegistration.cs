@@ -3,6 +3,7 @@ using TvGameMode.App.Infrastructure;
 using TvGameMode.App.Services;
 using TvGameMode.App.ViewModels.Dashboard;
 using TvGameMode.App.ViewModels.Gallery;
+using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.Shell;
 using TvGameMode.App.ViewModels.Toasts;
 using TvGameMode.App.Views;
@@ -21,6 +22,7 @@ public static class UiRegistration
             .AddSingleton<ToastCenter>()
             .AddSingleton<IToastService>(provider => provider.GetRequiredService<ToastCenter>())
             .AddDashboard()
+            .AddSettings()
             .AddShell()
             .AddSingleton<GalleryViewModel>()
             .AddSingleton<ControlGalleryWindow>();
@@ -32,6 +34,16 @@ public static class UiRegistration
             .AddSingleton<SwitchProgressViewModel>()
             .AddSingleton<ComboPanelViewModel>()
             .AddSingleton<DashboardViewModel>();
+
+    private static IServiceCollection AddSettings(this IServiceCollection services) =>
+        services
+            .AddSingleton<DeviceCatalog>()
+            .AddSingleton<SettingsDraftSession>()
+            .AddSingleton<SettingsSaveService>()
+            .AddSingleton<ProfileEditorFactory>()
+            .AddSingleton<ScreensAndAudioViewModel>()
+            .AddSingleton<SettingsTabs>()
+            .AddSingleton<SettingsViewModel>();
 
     private static IServiceCollection AddShell(this IServiceCollection services) =>
         services

@@ -1,5 +1,6 @@
 using NSubstitute;
 using TvGameMode.App.Tests.Support;
+using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.Shell;
 using TvGameMode.Core.Validation;
 
@@ -84,6 +85,6 @@ public sealed class MainWindowViewModelTests : IDisposable
         _fixture.Window.OpenSettings(SettingsTab.General);
 
         _fixture.Pages.IsSettingsOpen.ShouldBeTrue();
-        _fixture.Pages.RequestedTab.ShouldBe(SettingsTab.General);
+        _fixture.Settings.SelectedPage.ShouldBe(SettingsPage.General);
     }
 }

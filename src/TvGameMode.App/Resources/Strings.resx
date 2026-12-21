@@ -420,4 +420,142 @@
   <data name="ToastCheckSteamPath" xml:space="preserve">
     <value>Проверьте путь на вкладке «Общие».</value>
   </data>
+  <data name="SettingsTabScreensAndAudio" xml:space="preserve">
+    <value>Экраны и звук</value>
+  </data>
+  <data name="SettingsTabSmartTv" xml:space="preserve">
+    <value>Умный ТВ</value>
+  </data>
+  <data name="SettingsTabGeneral" xml:space="preserve">
+    <value>Общие</value>
+  </data>
+  <data name="SettingsTabLogs" xml:space="preserve">
+    <value>Логи</value>
+  </data>
+  <data name="SettingsBack" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="SettingsCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="SettingsSave" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="SmartTvPlaceholder" xml:space="preserve">
+    <value>Вкладка «Умный ТВ» появится в следующей версии программы.</value>
+  </data>
+  <data name="DisplaysTitle" xml:space="preserve">
+    <value>ДИСПЛЕИ</value>
+  </data>
+  <data name="DisplaysDescription" xml:space="preserve">
+    <value>Какой монитор считать «ПК», а какой — «ТВ». Определяется по EDID, не по разъёму.</value>
+  </data>
+  <data name="RefreshButton" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="MonitorPcLabel" xml:space="preserve">
+    <value>Монитор ПК</value>
+  </data>
+  <data name="MonitorTvLabel" xml:space="preserve">
+    <value>Дисплей ТВ</value>
+  </data>
+  <data name="ScreenModeLabel" xml:space="preserve">
+    <value>Режим экранов</value>
+  </data>
+  <data name="TvPrimaryTitle" xml:space="preserve">
+    <value>ТВ — основной экран</value>
+  </data>
+  <data name="TvPrimaryDescription" xml:space="preserve">
+    <value>Чтобы Big Picture и игры открывались на ТВ</value>
+  </data>
+  <data name="ResolutionLabel" xml:space="preserve">
+    <value>Разрешение и частота</value>
+  </data>
+  <data name="HdrLabel" xml:space="preserve">
+    <value>HDR</value>
+  </data>
+  <data name="AudioDeviceLabel" xml:space="preserve">
+    <value>Устройство вывода звука</value>
+  </data>
+  <data name="ChangeVolumeLabel" xml:space="preserve">
+    <value>Менять громкость</value>
+  </data>
+  <data name="VolumeLabel" xml:space="preserve">
+    <value>Громкость</value>
+  </data>
+  <data name="DisplayDelayLabel" xml:space="preserve">
+    <value>Пауза после смены экранов</value>
+  </data>
+  <data name="DisplayDelayHint" xml:space="preserve">
+    <value>Время, чтобы Windows подняла HDMI-аудиоустройство</value>
+  </data>
+  <data name="AudioExtraTitle" xml:space="preserve">
+    <value>Менять также устройство связи</value>
+  </data>
+  <data name="AudioExtraDescription" xml:space="preserve">
+    <value>Роль «Communications» — для Discord и звонков. Роли «Console» и «Multimedia» меняются всегда.</value>
+  </data>
+  <data name="ResolutionKeep" xml:space="preserve">
+    <value>Не менять</value>
+  </data>
+  <data name="ResolutionKeepDescription" xml:space="preserve">
+    <value>Оставить текущий режим</value>
+  </data>
+  <data name="ResolutionNative" xml:space="preserve">
+    <value>Родной режим</value>
+  </data>
+  <data name="MonitorDescription" xml:space="preserve">
+    <value>{0} • {1}</value>
+  </data>
+  <data name="DeviceNotConnected" xml:space="preserve">
+    <value>Не подключено</value>
+  </data>
+  <data name="MonitorTakenAsTv" xml:space="preserve">
+    <value>Уже выбран как дисплей ТВ</value>
+  </data>
+  <data name="MonitorTakenAsPc" xml:space="preserve">
+    <value>Уже выбран как монитор ПК</value>
+  </data>
+  <data name="HdrNotSupported" xml:space="preserve">
+    <value>Дисплей не поддерживает HDR</value>
+  </data>
+  <data name="HdrChooseDisplayFirst" xml:space="preserve">
+    <value>Сначала выберите дисплей</value>
+  </data>
+  <data name="ToastDevicesRefreshedTitle" xml:space="preserve">
+    <value>Список обновлён</value>
+  </data>
+  <data name="ToastDevicesRefreshedBody" xml:space="preserve">
+    <value>Дисплеи и аудиоустройства опрошены заново.</value>
+  </data>
+  <data name="ToastChangesNotSavedTitle" xml:space="preserve">
+    <value>Изменения не сохранены</value>
+  </data>
+  <data name="ToastChangesNotSavedBody" xml:space="preserve">
+    <value>Настройки возвращены к последнему сохранённому состоянию.</value>
+  </data>
+  <data name="ToastCheckFieldsTitle" xml:space="preserve">
+    <value>Проверьте выделенные поля</value>
+  </data>
+  <data name="ToastCheckFieldsBody" xml:space="preserve">
+    <value>Настройки не сохранены: есть ошибки ввода.</value>
+  </data>
+  <data name="ToastAutostartFailedTitle" xml:space="preserve">
+    <value>Не удалось настроить автозапуск</value>
+  </data>
+  <data name="ToastSavedIncompleteTitle" xml:space="preserve">
+    <value>Сохранено, но настройка не завершена</value>
+  </data>
+  <data name="ToastSetupCompletedTitle" xml:space="preserve">
+    <value>Настройка завершена</value>
+  </data>
+  <data name="ToastSetupCompletedBody" xml:space="preserve">
+    <value>Теперь можно переключать режимы комбинацией, из окна или трея.</value>
+  </data>
+  <data name="ToastSettingsSavedTitle" xml:space="preserve">
+    <value>Настройки сохранены</value>
+  </data>
+  <data name="ToastSettingsSavedBody" xml:space="preserve">
+    <value>Параметры применены к профилям, трею и автозапуску.</value>
+  </data>
 </root>
