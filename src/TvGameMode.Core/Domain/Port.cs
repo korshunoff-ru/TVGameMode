@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace TvGameMode.Core.Domain;
 
 public readonly record struct Port
@@ -17,5 +19,12 @@ public readonly record struct Port
 
         port = new Port(candidate);
         return true;
+    }
+
+    public static bool TryParse(string? candidate, out Port port)
+    {
+        port = default;
+        return int.TryParse(candidate, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+            && TryCreate(number, out port);
     }
 }
