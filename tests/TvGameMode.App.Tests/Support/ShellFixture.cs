@@ -1,7 +1,10 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using TvGameMode.App.Infrastructure;
+using TvGameMode.App.Logging;
 using TvGameMode.App.Services;
 using TvGameMode.App.ViewModels.Dashboard;
+using TvGameMode.App.ViewModels.Logs;
 using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.Shell;
 using TvGameMode.App.ViewModels.Toasts;
@@ -40,7 +43,9 @@ public sealed class ShellFixture : IDisposable
         Saver = new SettingsSaveService(CreateValidator(), Coordinator.Store, Coordinator.Coordinator, Autostart);
         ScreensAndAudio = new ScreensAndAudioViewModel(Session, Catalog, new ProfileEditorFactory(Session, Catalog), Toasts);
         General = new GeneralSettingsViewModel(Session, Gamepad, Picker, Ui);
-        Settings = new SettingsViewModel(Session, Saver, new SettingsTabs(ScreensAndAudio, General), Toasts);
+        LogFiles = new LogFileService(new AppDirectories(LogDirectory, LogDirectory), Folders, NullLogger<LogFileService>.Instance);
+        Logs = new LogsViewModel(new LogFeed(LogBuffer, Ui), LogFiles, Clipboard, Toasts);
+        Settings = new SettingsViewModel(Session, Saver, new SettingsTabs(ScreensAndAudio, General, Logs), Toasts);
         Pages = new ShellPagesViewModel(Dashboard, Settings);
         Window = new MainWindowViewModel(Header, StatusBar, Pages, Toasts);
     }
@@ -89,6 +94,18 @@ public sealed class ShellFixture : IDisposable
 
     public FakeFilePicker Picker { get; } = new();
 
+    public FakeClipboardService Clipboard { get; } = new();
+
+    public FakeFolderOpener Folders { get; } = new();
+
+    public LogBuffer LogBuffer { get; } = new();
+
+    public string LogDirectory { get; } = Path.Combine(Path.GetTempPath(), "TvGameModeTests", Guid.NewGuid().ToString("N"));
+
+    public LogFileService LogFiles { get; }
+
+    public LogsViewModel Logs { get; }
+
     public SettingsViewModel Settings { get; }
 
     public ShellPagesViewModel Pages { get; }
@@ -106,6 +123,8 @@ public sealed class ShellFixture : IDisposable
         _recorder.Dispose();
         _detector.Dispose();
         Toasts.Dispose();
+        if (Directory.Exists(LogDirectory))
+            Directory.Delete(LogDirectory, recursive: true);
     }
 
     private SettingsValidator CreateValidator() =>

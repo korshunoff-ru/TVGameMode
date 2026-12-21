@@ -648,4 +648,25 @@
   <data name="ErrorPairingCode" xml:space="preserve">
     <value>Ровно 6 цифр</value>
   </data>
+  <data name="LogsTitle" xml:space="preserve">
+    <value>ЖУРНАЛ СОБЫТИЙ</value>
+  </data>
+  <data name="LogsSubtitle" xml:space="preserve">
+    <value>tv_game_mode.log — последние 500 строк • ключи и коды маскируются</value>
+  </data>
+  <data name="LogsCopy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="LogsOpenFolder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
+  <data name="LogsClear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="ToastLogsCopiedTitle" xml:space="preserve">
+    <value>Скопировано</value>
+  </data>
+  <data name="ToastLogsCopiedBody" xml:space="preserve">
+    <value>{0} строк журнала в буфере обмена.</value>
+  </data>
 </root>

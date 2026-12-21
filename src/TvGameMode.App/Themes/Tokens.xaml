@@ -77,6 +77,8 @@
   <SolidColorBrush x:Key="ToggleBorderBrush" Color="#3B4659" />
   <SolidColorBrush x:Key="ToggleThumbBrush" Color="#CBD5E1" />
   <SolidColorBrush x:Key="OfflineDotBrush" Color="#475569" />
+  <SolidColorBrush x:Key="LogInfoBrush" Color="#38BDF8" />
+  <SolidColorBrush x:Key="LogMessageBrush" Color="#E2E8F0" />
   <SolidColorBrush x:Key="LogBackgroundBrush" Color="#0F1217" />
   <SolidColorBrush x:Key="ToastBrush" Color="#1B2029" Opacity="0.95" />
   <SolidColorBrush x:Key="ToastBorderBrush" Color="#323C4E" />

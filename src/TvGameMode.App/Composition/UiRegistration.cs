@@ -1,8 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using TvGameMode.App.Infrastructure;
+using TvGameMode.App.Logging;
 using TvGameMode.App.Services;
 using TvGameMode.App.ViewModels.Dashboard;
 using TvGameMode.App.ViewModels.Gallery;
+using TvGameMode.App.ViewModels.Logs;
 using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.Shell;
 using TvGameMode.App.ViewModels.Toasts;
@@ -44,6 +46,11 @@ public static class UiRegistration
             .AddSingleton<IFilePicker, WpfFilePicker>()
             .AddSingleton<ScreensAndAudioViewModel>()
             .AddSingleton<GeneralSettingsViewModel>()
+            .AddSingleton<IClipboardService, WpfClipboardService>()
+            .AddSingleton<IFolderOpener, ExplorerFolderOpener>()
+            .AddSingleton<LogFileService>()
+            .AddSingleton<LogFeed>()
+            .AddSingleton<LogsViewModel>()
             .AddSingleton<SettingsTabs>()
             .AddSingleton<SettingsViewModel>();
 

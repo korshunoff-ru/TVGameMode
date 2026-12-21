@@ -46,6 +46,8 @@
                                    Visibility="{Binding DataContext.SelectedPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.ScreensAndAudio}}" />
         <views:GeneralView DataContext="{Binding Tabs.General}"
                            Visibility="{Binding DataContext.SelectedPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.General}}" />
+        <views:LogsView DataContext="{Binding Tabs.Logs}"
+                        Visibility="{Binding DataContext.SelectedPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.Logs}}" />
         <TextBlock Style="{StaticResource CaptionTextStyle}" Text="{x:Static res:Strings.SmartTvPlaceholder}"
                    Visibility="{Binding SelectedPage, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.SmartTv}}" />
       </Grid>
