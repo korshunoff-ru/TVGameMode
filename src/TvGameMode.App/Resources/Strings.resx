@@ -1,0 +1,702 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>TV Game Mode</value>
+  </data>
+  <data name="DropdownNotSelected" xml:space="preserve">
+    <value>Не выбрано</value>
+  </data>
+  <data name="UnitSeconds" xml:space="preserve">
+    <value>с</value>
+  </data>
+  <data name="GalleryTitle" xml:space="preserve">
+    <value>Галерея контролов</value>
+  </data>
+  <data name="GallerySegmented" xml:space="preserve">
+    <value>Выбор из нескольких вариантов</value>
+  </data>
+  <data name="GalleryDropdowns" xml:space="preserve">
+    <value>Выпадающие списки</value>
+  </data>
+  <data name="GallerySteppers" xml:space="preserve">
+    <value>Числовые параметры</value>
+  </data>
+  <data name="GalleryToggles" xml:space="preserve">
+    <value>Переключатели</value>
+  </data>
+  <data name="GalleryFields" xml:space="preserve">
+    <value>Поля ввода</value>
+  </data>
+  <data name="GalleryToasts" xml:space="preserve">
+    <value>Уведомления в окне</value>
+  </data>
+  <data name="GalleryButtons" xml:space="preserve">
+    <value>Кнопки и прогресс</value>
+  </data>
+  <data name="GalleryStateNormal" xml:space="preserve">
+    <value>Обычное состояние</value>
+  </data>
+  <data name="GalleryStateDisabled" xml:space="preserve">
+    <value>Неактивно</value>
+  </data>
+  <data name="GalleryStateDisabledOn" xml:space="preserve">
+    <value>Неактивно, включено</value>
+  </data>
+  <data name="GalleryStateMin" xml:space="preserve">
+    <value>Нижняя граница</value>
+  </data>
+  <data name="GalleryStateMax" xml:space="preserve">
+    <value>Верхняя граница</value>
+  </data>
+  <data name="GalleryStateEmpty" xml:space="preserve">
+    <value>Значение не выбрано</value>
+  </data>
+  <data name="GalleryStateWithoutStatus" xml:space="preserve">
+    <value>Без точки статуса</value>
+  </data>
+  <data name="GalleryStateError" xml:space="preserve">
+    <value>Ошибка проверки</value>
+  </data>
+  <data name="GalleryReasonTray" xml:space="preserve">
+    <value>Требуется иконка в трее</value>
+  </data>
+  <data name="GalleryReasonHdr" xml:space="preserve">
+    <value>Дисплей не поддерживает HDR</value>
+  </data>
+  <data name="GalleryErrorIp" xml:space="preserve">
+    <value>Введите IPv4-адрес, например 192.168.1.42</value>
+  </data>
+  <data name="GalleryToastInfo" xml:space="preserve">
+    <value>Информация</value>
+  </data>
+  <data name="GalleryToastSuccess" xml:space="preserve">
+    <value>Успех</value>
+  </data>
+  <data name="GalleryToastWarning" xml:space="preserve">
+    <value>Предупреждение</value>
+  </data>
+  <data name="GalleryToastError" xml:space="preserve">
+    <value>Ошибка</value>
+  </data>
+  <data name="GalleryToastBody" xml:space="preserve">
+    <value>Текст уведомления с подробностями.</value>
+  </data>
+  <data name="GalleryPrimary" xml:space="preserve">
+    <value>Основная кнопка</value>
+  </data>
+  <data name="GallerySecondary" xml:space="preserve">
+    <value>Вторичная кнопка</value>
+  </data>
+  <data name="GalleryDisabledButton" xml:space="preserve">
+    <value>Неактивная кнопка</value>
+  </data>
+  <data name="GalleryDemoMonitor" xml:space="preserve">
+    <value>Dell S2721DGF</value>
+  </data>
+  <data name="GalleryDemoMonitorDescription" xml:space="preserve">
+    <value>DisplayPort • 2560×1440 @ 165 Hz</value>
+  </data>
+  <data name="GalleryDemoTv" xml:space="preserve">
+    <value>LG TV SSCR2</value>
+  </data>
+  <data name="GalleryDemoTvDescription" xml:space="preserve">
+    <value>HDMI • 3840×2160 @ 120 Hz • HDR</value>
+  </data>
+  <data name="GalleryDemoOffline" xml:space="preserve">
+    <value>Samsung QN90C</value>
+  </data>
+  <data name="GalleryDemoOfflineDescription" xml:space="preserve">
+    <value>HDMI • Не подключено</value>
+  </data>
+  <data name="GalleryDemoTaken" xml:space="preserve">
+    <value>Уже выбран как монитор ПК</value>
+  </data>
+  <data name="GalleryDemoHdmiDescription" xml:space="preserve">
+    <value>Вход телевизора</value>
+  </data>
+  <data name="GamepadLabel" xml:space="preserve">
+    <value>Геймпад:</value>
+  </data>
+  <data name="GamepadNotConnected" xml:space="preserve">
+    <value>Не подключён</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>Готово к работе</value>
+  </data>
+  <data name="StatusSwitching" xml:space="preserve">
+    <value>Переключение режима…</value>
+  </data>
+  <data name="StatusWarnings" xml:space="preserve">
+    <value>Переключено с предупреждениями</value>
+  </data>
+  <data name="StatusError" xml:space="preserve">
+    <value>Ошибка: переключение не выполнено</value>
+  </data>
+  <data name="StatusSetupRequired" xml:space="preserve">
+    <value>Требуется первоначальная настройка</value>
+  </data>
+  <data name="SteamNotRunning" xml:space="preserve">
+    <value>Steam: не запущен</value>
+  </data>
+  <data name="SteamRunning" xml:space="preserve">
+    <value>Steam: запущен</value>
+  </data>
+  <data name="SteamBigPicture" xml:space="preserve">
+    <value>Steam: Big Picture</value>
+  </data>
+  <data name="TooltipSettings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="TooltipMinimize" xml:space="preserve">
+    <value>Свернуть</value>
+  </data>
+  <data name="TooltipClose" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="TopologyInternal" xml:space="preserve">
+    <value>Только ПК</value>
+  </data>
+  <data name="TopologyExternal" xml:space="preserve">
+    <value>Только ТВ</value>
+  </data>
+  <data name="TopologyExtend" xml:space="preserve">
+    <value>Расширить</value>
+  </data>
+  <data name="TopologyClone" xml:space="preserve">
+    <value>Дублировать</value>
+  </data>
+  <data name="HdrKeep" xml:space="preserve">
+    <value>Не менять</value>
+  </data>
+  <data name="HdrOn" xml:space="preserve">
+    <value>Вкл</value>
+  </data>
+  <data name="HdrOff" xml:space="preserve">
+    <value>Выкл</value>
+  </data>
+  <data name="DashboardBannerTitle" xml:space="preserve">
+    <value>Программа ещё не настроена</value>
+  </data>
+  <data name="DashboardBannerMissing" xml:space="preserve">
+    <value>Не хватает: {0}.</value>
+  </data>
+  <data name="DashboardBannerOpenSettings" xml:space="preserve">
+    <value>Открыть настройки</value>
+  </data>
+  <data name="MissingPcMonitor" xml:space="preserve">
+    <value>монитор ПК</value>
+  </data>
+  <data name="MissingTvMonitor" xml:space="preserve">
+    <value>дисплей ТВ</value>
+  </data>
+  <data name="MissingPcAudio" xml:space="preserve">
+    <value>звук ПК</value>
+  </data>
+  <data name="MissingTvAudio" xml:space="preserve">
+    <value>звук ТВ</value>
+  </data>
+  <data name="MissingCombo" xml:space="preserve">
+    <value>комбинация кнопок (на главном экране)</value>
+  </data>
+  <data name="DashboardProfilesHeading" xml:space="preserve">
+    <value>ПРОФИЛИ ПЕРЕКЛЮЧЕНИЯ</value>
+  </data>
+  <data name="DashboardPcMode" xml:space="preserve">
+    <value>Режим ПК</value>
+  </data>
+  <data name="DashboardTvMode" xml:space="preserve">
+    <value>Режим ТВ</value>
+  </data>
+  <data name="RowScreen" xml:space="preserve">
+    <value>Экран</value>
+  </data>
+  <data name="RowVideo" xml:space="preserve">
+    <value>Видео</value>
+  </data>
+  <data name="RowAudio" xml:space="preserve">
+    <value>Звук</value>
+  </data>
+  <data name="RowVolume" xml:space="preserve">
+    <value>Громкость</value>
+  </data>
+  <data name="RowPower" xml:space="preserve">
+    <value>Питание / Вход ТВ</value>
+  </data>
+  <data name="RowSteam" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="ValueNotSet" xml:space="preserve">
+    <value>Не задан</value>
+  </data>
+  <data name="ValueUnchanged" xml:space="preserve">
+    <value>Без изменений</value>
+  </data>
+  <data name="ValueDash" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="ProfileActiveBadge" xml:space="preserve">
+    <value>АКТИВЕН</value>
+  </data>
+  <data name="ProfilePcSubtitleNone" xml:space="preserve">
+    <value>Монитор не выбран</value>
+  </data>
+  <data name="ProfileTvSubtitleNone" xml:space="preserve">
+    <value>Дисплей ТВ не выбран</value>
+  </data>
+  <data name="ProfileTvSubtitleNoNetwork" xml:space="preserve">
+    <value>{0} • без управления по сети</value>
+  </data>
+  <data name="ProfileTvSubtitleNetwork" xml:space="preserve">
+    <value>{0} • HDMI {1}</value>
+  </data>
+  <data name="PowerWolOn" xml:space="preserve">
+    <value>WoL вкл</value>
+  </data>
+  <data name="PowerWolOff" xml:space="preserve">
+    <value>WoL выкл</value>
+  </data>
+  <data name="PowerHdmi" xml:space="preserve">
+    <value>HDMI {0}</value>
+  </data>
+  <data name="PowerOffOnPc" xml:space="preserve">
+    <value>выкл. на ПК</value>
+  </data>
+  <data name="PowerDisabled" xml:space="preserve">
+    <value>Управление по сети выкл.</value>
+  </data>
+  <data name="SteamBigPictureValue" xml:space="preserve">
+    <value>Big Picture</value>
+  </data>
+  <data name="SteamStartWithoutBigPicture" xml:space="preserve">
+    <value>Запуск без BP</value>
+  </data>
+  <data name="SteamLeaveAlone" xml:space="preserve">
+    <value>Не трогать</value>
+  </data>
+  <data name="SteamCloseBigPicture" xml:space="preserve">
+    <value>Закрыть Big Picture</value>
+  </data>
+  <data name="VideoHdr" xml:space="preserve">
+    <value>HDR</value>
+  </data>
+  <data name="VideoSdr" xml:space="preserve">
+    <value>SDR</value>
+  </data>
+  <data name="VideoModeFormat" xml:space="preserve">
+    <value>{0}×{1} @ {2} Hz</value>
+  </data>
+  <data name="VideoResolutionFormat" xml:space="preserve">
+    <value>{0}×{1}</value>
+  </data>
+  <data name="SwitchToPc" xml:space="preserve">
+    <value>Переключить на ПК</value>
+  </data>
+  <data name="SwitchToTv" xml:space="preserve">
+    <value>Переключить на ТВ</value>
+  </data>
+  <data name="SwitchNeedsSetup" xml:space="preserve">
+    <value>Сначала завершите настройку</value>
+  </data>
+  <data name="SwitchReapply" xml:space="preserve">
+    <value>Профиль уже активен — применить повторно</value>
+  </data>
+  <data name="ProgressStarting" xml:space="preserve">
+    <value>Переключение…</value>
+  </data>
+  <data name="ProgressCounter" xml:space="preserve">
+    <value>шаг {0} из {1}</value>
+  </data>
+  <data name="StepEnsureTvAwake" xml:space="preserve">
+    <value>Проверка ТВ, при необходимости Wake-on-LAN…</value>
+  </data>
+  <data name="StepSwitchTvInput" xml:space="preserve">
+    <value>Переключение входа ТВ…</value>
+  </data>
+  <data name="StepCloseBigPicture" xml:space="preserve">
+    <value>Закрытие Big Picture…</value>
+  </data>
+  <data name="StepApplyDisplays" xml:space="preserve">
+    <value>Применение конфигурации экранов…</value>
+  </data>
+  <data name="StepDisplayDelay" xml:space="preserve">
+    <value>Пауза после смены режима экранов…</value>
+  </data>
+  <data name="StepSwitchAudio" xml:space="preserve">
+    <value>Переключение звука…</value>
+  </data>
+  <data name="StepSetVolume" xml:space="preserve">
+    <value>Установка громкости…</value>
+  </data>
+  <data name="StepStartSteam" xml:space="preserve">
+    <value>Запуск Steam…</value>
+  </data>
+  <data name="StepTurnOffTv" xml:space="preserve">
+    <value>Выключение ТВ…</value>
+  </data>
+  <data name="ComboHeading" xml:space="preserve">
+    <value>КОМБИНАЦИЯ КНОПОК ДЛЯ ПЕРЕКЛЮЧЕНИЯ ПК ⇄ ТВ</value>
+  </data>
+  <data name="ComboNotAssigned" xml:space="preserve">
+    <value>Комбинация ещё не назначена</value>
+  </data>
+  <data name="ComboWaiting" xml:space="preserve">
+    <value>Ожидание нажатия кнопок…</value>
+  </data>
+  <data name="ComboRecord" xml:space="preserve">
+    <value>Записать новую</value>
+  </data>
+  <data name="ComboRecordingHint" xml:space="preserve">
+    <value>● Запись: зажмите 2–4 кнопки на геймпаде. Глобальная комбинация приостановлена.</value>
+  </data>
+  <data name="ComboClear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="ComboCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="ComboDone" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="ToastNoGamepadTitle" xml:space="preserve">
+    <value>Геймпад не подключён</value>
+  </data>
+  <data name="ToastNoGamepadBody" xml:space="preserve">
+    <value>Подключите геймпад, чтобы записать комбинацию.</value>
+  </data>
+  <data name="ToastComboSavedTitle" xml:space="preserve">
+    <value>Комбинация сохранена</value>
+  </data>
+  <data name="ToastRecordingCancelledTitle" xml:space="preserve">
+    <value>Запись отменена</value>
+  </data>
+  <data name="ToastRecordingTimeout" xml:space="preserve">
+    <value>15 с без нажатий.</value>
+  </data>
+  <data name="ToastRecordingGamepadLost" xml:space="preserve">
+    <value>Геймпад отключён — запись отменена.</value>
+  </data>
+  <data name="ToastSwitchedToPc" xml:space="preserve">
+    <value>Режим ПК активирован</value>
+  </data>
+  <data name="ToastSwitchedToTv" xml:space="preserve">
+    <value>Режим ТВ активирован</value>
+  </data>
+  <data name="ToastSwitchedWithWarnings" xml:space="preserve">
+    <value>Режим активирован с предупреждениями</value>
+  </data>
+  <data name="ToastSeeLogs" xml:space="preserve">
+    <value>Подробности в логах.</value>
+  </data>
+  <data name="ToastSwitchFailed" xml:space="preserve">
+    <value>Переключение не выполнено</value>
+  </data>
+  <data name="ToastModeUnchanged" xml:space="preserve">
+    <value>Режим остался прежним. Подробности в логах.</value>
+  </data>
+  <data name="ToastSetupRequired" xml:space="preserve">
+    <value>Сначала завершите настройку</value>
+  </data>
+  <data name="ToastTvDidNotRespond" xml:space="preserve">
+    <value>ТВ не ответил</value>
+  </data>
+  <data name="ToastHdmiSkipped" xml:space="preserve">
+    <value>Вход HDMI не переключён. Windows и Steam переключаются дальше.</value>
+  </data>
+  <data name="ToastSteamNotFound" xml:space="preserve">
+    <value>Не найден steam.exe</value>
+  </data>
+  <data name="ToastCheckSteamPath" xml:space="preserve">
+    <value>Проверьте путь на вкладке «Общие».</value>
+  </data>
+  <data name="SettingsTabScreensAndAudio" xml:space="preserve">
+    <value>Экраны и звук</value>
+  </data>
+  <data name="SettingsTabSmartTv" xml:space="preserve">
+    <value>Умный ТВ</value>
+  </data>
+  <data name="SettingsTabGeneral" xml:space="preserve">
+    <value>Общие</value>
+  </data>
+  <data name="SettingsTabLogs" xml:space="preserve">
+    <value>Логи</value>
+  </data>
+  <data name="SettingsBack" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="SettingsCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="SettingsSave" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="SmartTvPlaceholder" xml:space="preserve">
+    <value>Вкладка «Умный ТВ» появится в следующей версии программы.</value>
+  </data>
+  <data name="DisplaysTitle" xml:space="preserve">
+    <value>ДИСПЛЕИ</value>
+  </data>
+  <data name="DisplaysDescription" xml:space="preserve">
+    <value>Какой монитор считать «ПК», а какой — «ТВ». Определяется по EDID, не по разъёму.</value>
+  </data>
+  <data name="RefreshButton" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="MonitorPcLabel" xml:space="preserve">
+    <value>Монитор ПК</value>
+  </data>
+  <data name="MonitorTvLabel" xml:space="preserve">
+    <value>Дисплей ТВ</value>
+  </data>
+  <data name="ScreenModeLabel" xml:space="preserve">
+    <value>Режим экранов</value>
+  </data>
+  <data name="TvPrimaryTitle" xml:space="preserve">
+    <value>ТВ — основной экран</value>
+  </data>
+  <data name="TvPrimaryDescription" xml:space="preserve">
+    <value>Чтобы Big Picture и игры открывались на ТВ</value>
+  </data>
+  <data name="ResolutionLabel" xml:space="preserve">
+    <value>Разрешение и частота</value>
+  </data>
+  <data name="HdrLabel" xml:space="preserve">
+    <value>HDR</value>
+  </data>
+  <data name="AudioDeviceLabel" xml:space="preserve">
+    <value>Устройство вывода звука</value>
+  </data>
+  <data name="ChangeVolumeLabel" xml:space="preserve">
+    <value>Менять громкость</value>
+  </data>
+  <data name="VolumeLabel" xml:space="preserve">
+    <value>Громкость</value>
+  </data>
+  <data name="DisplayDelayLabel" xml:space="preserve">
+    <value>Пауза после смены экранов</value>
+  </data>
+  <data name="DisplayDelayHint" xml:space="preserve">
+    <value>Время, чтобы Windows подняла HDMI-аудиоустройство</value>
+  </data>
+  <data name="AudioExtraTitle" xml:space="preserve">
+    <value>Менять также устройство связи</value>
+  </data>
+  <data name="AudioExtraDescription" xml:space="preserve">
+    <value>Роль «Communications» — для Discord и звонков. Роли «Console» и «Multimedia» меняются всегда.</value>
+  </data>
+  <data name="ResolutionKeep" xml:space="preserve">
+    <value>Не менять</value>
+  </data>
+  <data name="ResolutionKeepDescription" xml:space="preserve">
+    <value>Оставить текущий режим</value>
+  </data>
+  <data name="ResolutionNative" xml:space="preserve">
+    <value>Родной режим</value>
+  </data>
+  <data name="MonitorDescription" xml:space="preserve">
+    <value>{0} • {1}</value>
+  </data>
+  <data name="DeviceNotConnected" xml:space="preserve">
+    <value>Не подключено</value>
+  </data>
+  <data name="MonitorTakenAsTv" xml:space="preserve">
+    <value>Уже выбран как дисплей ТВ</value>
+  </data>
+  <data name="MonitorTakenAsPc" xml:space="preserve">
+    <value>Уже выбран как монитор ПК</value>
+  </data>
+  <data name="HdrNotSupported" xml:space="preserve">
+    <value>Дисплей не поддерживает HDR</value>
+  </data>
+  <data name="HdrChooseDisplayFirst" xml:space="preserve">
+    <value>Сначала выберите дисплей</value>
+  </data>
+  <data name="ToastDevicesRefreshedTitle" xml:space="preserve">
+    <value>Список обновлён</value>
+  </data>
+  <data name="ToastDevicesRefreshedBody" xml:space="preserve">
+    <value>Дисплеи и аудиоустройства опрошены заново.</value>
+  </data>
+  <data name="ToastChangesNotSavedTitle" xml:space="preserve">
+    <value>Изменения не сохранены</value>
+  </data>
+  <data name="ToastChangesNotSavedBody" xml:space="preserve">
+    <value>Настройки возвращены к последнему сохранённому состоянию.</value>
+  </data>
+  <data name="ToastCheckFieldsTitle" xml:space="preserve">
+    <value>Проверьте выделенные поля</value>
+  </data>
+  <data name="ToastCheckFieldsBody" xml:space="preserve">
+    <value>Настройки не сохранены: есть ошибки ввода.</value>
+  </data>
+  <data name="ToastAutostartFailedTitle" xml:space="preserve">
+    <value>Не удалось настроить автозапуск</value>
+  </data>
+  <data name="ToastSavedIncompleteTitle" xml:space="preserve">
+    <value>Сохранено, но настройка не завершена</value>
+  </data>
+  <data name="ToastSetupCompletedTitle" xml:space="preserve">
+    <value>Настройка завершена</value>
+  </data>
+  <data name="ToastSetupCompletedBody" xml:space="preserve">
+    <value>Теперь можно переключать режимы комбинацией, из окна или трея.</value>
+  </data>
+  <data name="ToastSettingsSavedTitle" xml:space="preserve">
+    <value>Настройки сохранены</value>
+  </data>
+  <data name="ToastSettingsSavedBody" xml:space="preserve">
+    <value>Параметры применены к профилям, трею и автозапуску.</value>
+  </data>
+  <data name="GeneralSteamTitle" xml:space="preserve">
+    <value>STEAM</value>
+  </data>
+  <data name="GeneralSteamPathLabel" xml:space="preserve">
+    <value>Путь к steam.exe</value>
+  </data>
+  <data name="GeneralSteamPathHint" xml:space="preserve">
+    <value>(пусто — найти через реестр)</value>
+  </data>
+  <data name="GeneralBrowse" xml:space="preserve">
+    <value>Обзор…</value>
+  </data>
+  <data name="GeneralStartSteam" xml:space="preserve">
+    <value>Запускать Steam, если выключен</value>
+  </data>
+  <data name="GeneralBigPicture" xml:space="preserve">
+    <value>Открывать в Big Picture</value>
+  </data>
+  <data name="GeneralCloseBigPicture" xml:space="preserve">
+    <value>Закрывать Big Picture при возврате на ПК</value>
+  </data>
+  <data name="GeneralProgramTitle" xml:space="preserve">
+    <value>ПРОГРАММА</value>
+  </data>
+  <data name="GeneralAutostart" xml:space="preserve">
+    <value>Автозапуск с Windows</value>
+  </data>
+  <data name="GeneralStartMinimized" xml:space="preserve">
+    <value>Запускать свёрнутым</value>
+  </data>
+  <data name="GeneralTrayIcon" xml:space="preserve">
+    <value>Иконка в системном трее</value>
+  </data>
+  <data name="GeneralCloseToTray" xml:space="preserve">
+    <value>Сворачивать в трей при закрытии</value>
+  </data>
+  <data name="GeneralNotifications" xml:space="preserve">
+    <value>Уведомления Windows</value>
+  </data>
+  <data name="GeneralNotificationsHint" xml:space="preserve">
+    <value>О переключениях, когда окно скрыто. Ошибки показываются всегда.</value>
+  </data>
+  <data name="GeneralHoldTime" xml:space="preserve">
+    <value>Удержание комбинации</value>
+  </data>
+  <data name="GeneralHoldTimeHint" xml:space="preserve">
+    <value>Защита от случайных нажатий в играх</value>
+  </data>
+  <data name="GeneralGamepad" xml:space="preserve">
+    <value>Геймпад</value>
+  </data>
+  <data name="RequiresTrayIcon" xml:space="preserve">
+    <value>Требуется иконка в трее</value>
+  </data>
+  <data name="RequiresAutostart" xml:space="preserve">
+    <value>Требуется автозапуск</value>
+  </data>
+  <data name="GamepadAny" xml:space="preserve">
+    <value>Любой подключённый</value>
+  </data>
+  <data name="GamepadAnyDescription" xml:space="preserve">
+    <value>Последний активный</value>
+  </data>
+  <data name="GamepadUnknownName" xml:space="preserve">
+    <value>Контроллер {0}</value>
+  </data>
+  <data name="BrowseSteamFilter" xml:space="preserve">
+    <value>steam.exe|steam.exe|Все файлы|*.*</value>
+  </data>
+  <data name="ErrorSteamPath" xml:space="preserve">
+    <value>Укажите путь к steam.exe или оставьте поле пустым</value>
+  </data>
+  <data name="ErrorDisplayConflict" xml:space="preserve">
+    <value>Дисплей уже выбран в другой роли</value>
+  </data>
+  <data name="ErrorTvIp" xml:space="preserve">
+    <value>Введите IPv4-адрес, например 192.168.1.42</value>
+  </data>
+  <data name="ErrorTvMac" xml:space="preserve">
+    <value>Формат AA:BB:CC:DD:EE:FF — нужен для Wake-on-LAN</value>
+  </data>
+  <data name="ErrorPort" xml:space="preserve">
+    <value>Порт 1–65535</value>
+  </data>
+  <data name="ErrorPairPortRequired" xml:space="preserve">
+    <value>Нужен порт сопряжения</value>
+  </data>
+  <data name="ErrorPairingCode" xml:space="preserve">
+    <value>Ровно 6 цифр</value>
+  </data>
+  <data name="LogsTitle" xml:space="preserve">
+    <value>ЖУРНАЛ СОБЫТИЙ</value>
+  </data>
+  <data name="LogsSubtitle" xml:space="preserve">
+    <value>tv_game_mode.log — последние 500 строк • ключи и коды маскируются</value>
+  </data>
+  <data name="LogsCopy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="LogsOpenFolder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
+  <data name="LogsClear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="ToastLogsCopiedTitle" xml:space="preserve">
+    <value>Скопировано</value>
+  </data>
+  <data name="ToastLogsCopiedBody" xml:space="preserve">
+    <value>{0} строк журнала в буфере обмена.</value>
+  </data>
+  <data name="TrayModeTv" xml:space="preserve">
+    <value>Режим: ТВ ({0})</value>
+  </data>
+  <data name="TrayModePc" xml:space="preserve">
+    <value>Режим: ПК</value>
+  </data>
+  <data name="TrayModeUnknown" xml:space="preserve">
+    <value>Режим: не определён</value>
+  </data>
+  <data name="TrayNotConfigured" xml:space="preserve">
+    <value>Не настроено</value>
+  </data>
+  <data name="TrayTooltipTv" xml:space="preserve">
+    <value>TV Game Mode — Режим ТВ</value>
+  </data>
+  <data name="TrayTooltipPc" xml:space="preserve">
+    <value>TV Game Mode — Режим ПК</value>
+  </data>
+  <data name="TrayTooltipUnknown" xml:space="preserve">
+    <value>TV Game Mode — режим не определён</value>
+  </data>
+  <data name="TrayTooltipNotConfigured" xml:space="preserve">
+    <value>TV Game Mode — не настроено</value>
+  </data>
+  <data name="TrayMenuSettings" xml:space="preserve">
+    <value>Настройки…</value>
+  </data>
+  <data name="TrayMenuExit" xml:space="preserve">
+    <value>Выход</value>
+  </data>
+</root>

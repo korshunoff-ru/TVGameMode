@@ -1,0 +1,68 @@
+<UserControl x:Class="TvGameMode.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TvGameMode.App.Controls"
+             xmlns:conv="clr-namespace:TvGameMode.App.Converters"
+             xmlns:res="clr-namespace:TvGameMode.App.Resources"
+             xmlns:settings="clr-namespace:TvGameMode.App.ViewModels.Settings"
+             xmlns:views="clr-namespace:TvGameMode.App.Views">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <conv:EqualsToVisibilityConverter x:Key="PageVisibility" />
+  </UserControl.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <Border Grid.Row="0"
+            Background="{StaticResource SettingsHeaderBrush}"
+            BorderBrush="{StaticResource DividerBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="20,16,20,0">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Button Command="{Binding CancelCommand}" VerticalAlignment="Center" Margin="0,0,0,12" Style="{StaticResource LinkButtonStyle}">
+          <StackPanel Orientation="Horizontal">
+            <c:Icon Width="16" Height="16" Margin="0,0,6,0" Foreground="{StaticResource TextPrimaryBrush}" Data="{StaticResource IconChevronLeft}" StrokeThickness="2.2" />
+            <TextBlock FontSize="14" FontWeight="SemiBold" Text="{x:Static res:Strings.SettingsBack}" />
+          </StackPanel>
+        </Button>
+        <ListBox Grid.Column="1" HorizontalAlignment="Right"
+                 ItemsSource="{Binding Pages}"
+                 SelectedValue="{Binding SelectedPage, Mode=TwoWay}"
+                 Style="{StaticResource TabStripStyle}" />
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <Grid Margin="20">
+        <views:ScreensAndAudioView DataContext="{Binding Tabs.ScreensAndAudio}"
+                                   Visibility="{Binding DataContext.SelectedPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.ScreensAndAudio}}" />
+        <views:GeneralView DataContext="{Binding Tabs.General}"
+                           Visibility="{Binding DataContext.SelectedPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.General}}" />
+        <views:LogsView DataContext="{Binding Tabs.Logs}"
+                        Visibility="{Binding DataContext.SelectedPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.Logs}}" />
+        <TextBlock Style="{StaticResource CaptionTextStyle}" Text="{x:Static res:Strings.SmartTvPlaceholder}"
+                   Visibility="{Binding SelectedPage, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.SmartTv}}" />
+      </Grid>
+    </ScrollViewer>
+
+    <Border Grid.Row="2"
+            Background="{StaticResource SettingsFooterBrush}"
+            BorderBrush="{StaticResource DividerBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="20,14"
+            Visibility="{Binding IsFooterVisible, Converter={StaticResource BoolToVisibility}}">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Margin="0,0,10,0" Command="{Binding CancelCommand}" Content="{x:Static res:Strings.SettingsCancel}" Style="{StaticResource SecondaryButtonStyle}" Padding="16,8" />
+        <Button Command="{Binding SaveCommand}" Content="{x:Static res:Strings.SettingsSave}" Style="{StaticResource PrimaryButtonStyle}" Padding="20,8" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>
