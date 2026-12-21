@@ -6,6 +6,7 @@ using TvGameMode.Platform.Gamepad;
 using TvGameMode.Platform.Shell;
 using TvGameMode.Platform.Steam;
 using TvGameMode.Sandbox;
+using TvGameMode.Tv.Network;
 
 using var cancellation = new CancellationTokenSource();
 Console.CancelKeyPress += (_, eventArgs) =>
@@ -21,6 +22,7 @@ builder.Services.AddAudioPlatform();
 builder.Services.AddGamepadPlatform();
 builder.Services.AddSteamPlatform();
 builder.Services.AddShellPlatform();
+builder.Services.AddNetworkTv();
 
 using var host = builder.Build();
 return await host.Services.GetRequiredService<SandboxApp>().RunAsync(args, cancellation.Token);

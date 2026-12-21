@@ -36,6 +36,14 @@ public sealed class SsdpTests
     }
 
     [Fact]
+    public void Android_tv_chromecast_response_is_classified_as_android()
+    {
+        var response = SsdpResponseParser.Parse(FakeDatagramExchange.From("192.168.31.190", RecordedSsdp.ChromecastAndroidTvResponse));
+
+        SsdpTvClassifier.Classify(response!).ShouldBe(TvPlatform.Android);
+    }
+
+    [Fact]
     public void Router_response_is_not_a_tv()
     {
         var response = SsdpResponseParser.Parse(FakeDatagramExchange.From("192.168.1.1", RecordedSsdp.RouterResponse));

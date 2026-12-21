@@ -11,6 +11,7 @@ public static class SsdpTvClassifier
     [
         new(SearchTargetHeader, "urn:lge-com:service:webos-second-screen", TvPlatform.Webos),
         new(ServerHeader, "WebOS", TvPlatform.Webos),
+        new(ServerHeader, "Chromecast", TvPlatform.Android),
         new(SearchTargetHeader, "urn:samsung.com:device:RemoteControlReceiver", TvPlatform.Tizen),
         new(SearchTargetHeader, "urn:samsung.com:device:MainTVServer2", TvPlatform.Tizen),
     ];

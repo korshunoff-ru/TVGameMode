@@ -1,5 +1,7 @@
+using System.Net;
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
+using System.Threading.Channels;
 using TvGameMode.Core.Domain;
 
 namespace TvGameMode.Tv.Network.Discovery;
@@ -11,28 +13,37 @@ public sealed class UdpDatagramExchange(TimeProvider time) : IDatagramExchange
         TimeSpan window,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        using var client = new UdpClient(AddressFamily.InterNetwork);
+        var channel = Channel.CreateUnbounded<Datagram>();
         using var windowEnd = new CancellationTokenSource(window, time);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, windowEnd.Token);
-        if (!await TrySendAsync(client, probe, linked.Token).ConfigureAwait(false))
-            yield break;
-
-        while (await TryReceiveAsync(client, linked.Token).ConfigureAwait(false) is { } datagram)
-            yield return datagram;
+        var pumps = LocalIpv4Addresses.List().Select(address => PumpAsync(address, probe, channel.Writer, linked.Token));
+        var completion = Task.WhenAll(pumps).ContinueWith(_ => channel.Writer.TryComplete(), TaskScheduler.Default);
+        try
+        {
+            await foreach (var datagram in channel.Reader.ReadAllAsync(CancellationToken.None).ConfigureAwait(false))
+                yield return datagram;
+        }
+        finally
+        {
+            await linked.CancelAsync().ConfigureAwait(false);
+            await completion.ConfigureAwait(false);
+        }
 
         cancellationToken.ThrowIfCancellationRequested();
     }
 
-    private static async Task<bool> TrySendAsync(UdpClient client, DatagramProbe probe, CancellationToken cancellationToken)
+    private static async Task PumpAsync(IPAddress local, DatagramProbe probe, ChannelWriter<Datagram> writer, CancellationToken cancellationToken)
     {
         try
         {
+            using var client = new UdpClient(new IPEndPoint(local, 0));
+            client.Client.SetSocketOption(SocketOptionLevel.IP, SocketOptionName.MulticastInterface, local.GetAddressBytes());
             await client.SendAsync(probe.Payload, probe.Target, cancellationToken).ConfigureAwait(false);
-            return true;
+            while (await TryReceiveAsync(client, cancellationToken).ConfigureAwait(false) is { } datagram)
+                writer.TryWrite(datagram);
         }
-        catch (SocketException)
+        catch (Exception exception) when (exception is SocketException or OperationCanceledException)
         {
-            return false;
         }
     }
 
