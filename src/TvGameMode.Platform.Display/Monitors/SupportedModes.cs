@@ -19,7 +19,7 @@ internal static unsafe class SupportedModes
                 modes.Add(mode);
         }
 
-        return [.. modes.OrderByDescending(mode => mode.Resolution.Width).ThenByDescending(mode => mode.Resolution.Height).ThenByDescending(mode => mode.RefreshHz)];
+        return ModeList.Sorted(modes);
     }
 
     private static bool TryConvert(in DEVMODEW devMode, out VideoMode mode)

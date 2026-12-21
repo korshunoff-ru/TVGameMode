@@ -17,7 +17,7 @@ internal static class MonitorDescriber
             return null;
 
         var facts = new MonitorFacts(id, name.Value, key);
-        return new MonitorTarget(CreateInfo(facts, ReadModes(path, key)), key);
+        return new MonitorTarget(CreateInfo(facts, ReadModes(path, facts)), key);
     }
 
     private static MonitorInfo CreateInfo(MonitorFacts facts, MonitorModes modes) =>
@@ -33,11 +33,11 @@ internal static class MonitorDescriber
     private static string FriendlyName(DISPLAYCONFIG_TARGET_DEVICE_NAME name) =>
         name.monitorFriendlyDeviceName.ToString() is { Length: > 0 } text ? text : UnknownName;
 
-    private static MonitorModes ReadModes(DISPLAYCONFIG_PATH_INFO path, DeviceKey key)
+    private static MonitorModes ReadModes(DISPLAYCONFIG_PATH_INFO path, MonitorFacts facts)
     {
         var enumerated = ReadActiveModes(path);
-        var native = NativeMode(key, enumerated);
-        return new MonitorModes(native, enumerated.Count > 0 ? enumerated : [native]);
+        var native = NativeMode(facts.Key, enumerated);
+        return new MonitorModes(native, enumerated.Count > 0 ? enumerated : InactiveModes.Read(facts.Id.Value, native));
     }
 
     private static IReadOnlyList<VideoMode> ReadActiveModes(DISPLAYCONFIG_PATH_INFO path) =>
