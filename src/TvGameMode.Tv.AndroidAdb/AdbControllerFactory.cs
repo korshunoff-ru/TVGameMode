@@ -1,0 +1,22 @@
+using TvGameMode.Core.Domain;
+using TvGameMode.Core.Ports;
+using TvGameMode.Core.Tv;
+
+namespace TvGameMode.Tv.AndroidAdb;
+
+public sealed class AdbControllerFactory(AdbConnection adb, TimeProvider time) : IPlatformControllerFactory
+{
+    public TvPlatform Platform => TvPlatform.Android;
+
+    public ITvController Create(TvConnection connection)
+    {
+        var ip = connection.Settings.Ip ?? throw new InvalidOperationException("Smart TV address is not set");
+        var connectPort = connection.Settings.Adb.ConnectPort;
+        var device = new AdbDevice(ip, connectPort);
+        return new TvController(
+            connectPort,
+            new AdbInputSwitcher(adb, device),
+            new AdbPower(adb, device),
+            new AdbPairing(adb, connectPort, time));
+    }
+}
