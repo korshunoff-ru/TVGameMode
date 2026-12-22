@@ -2,7 +2,7 @@
 
 A Windows desktop utility. A gamepad button combination (or a click in the window or the tray) switches the system between two profiles: **PC mode** and **TV mode**. It controls the display configuration (topology, resolution, refresh rate, HDR), the default audio output, the volume (optionally), the launch of Steam Big Picture and (optionally) the power and HDMI input of a Smart TV over the local network.
 
-> **UI reference:** the interactive mockup `docs/tv_game_mode.html`. Window size `880×610 px`, minimum `760×540 px`. The mockup defines the look and behaviour. Technically it is a web page; in the release the UI is implemented natively (see §1). The buttons marked **"Demo"** in the mockup header (gamepad, "Configured / First run") only simulate states. They are not part of the release: the gamepad indicator is not clickable in the release. The mockup texts are Russian; the release texts come from the resources (see §0).
+> **UI reference:** the interactive mockup `docs/tv_game_mode_redesign.html`. Window size `880×610 px`, minimum `760×540 px`. The mockup defines the look and behaviour. Technically it is a web page; in the release the UI is implemented natively (see §1). The panel **under the window** only simulates states and is not part of the release. The release texts come from the resources (see §0).
 
 **Priorities:** **P1** is mandatory for the release, **P2** is desirable and may be moved to the next version. A requirement without a priority is P1.
 
@@ -14,7 +14,7 @@ A Windows desktop utility. A gamepad button combination (or a click in the windo
 * **Rights:** a regular user. **Administrator rights are not required and not requested**: with them, autostart through `HKCU\...\Run` stops working.
 * **Localization:** the neutral language is English; Russian ships as a satellite resource set. All strings live in resources (`Strings.resx` for English, `Strings.<culture>.resx` for every other language), so adding a language means adding one file. The UI language is chosen in the window header (§4.1). On the first run it is taken from the Windows UI language (English when that language is not available) and is then stored in the config (`app.language`). A language chosen by the user is never overridden by the system language. The language changes **live**, without restarting the app: window, tray menu, toasts and device names are redrawn in the new language.
 * **Instance:** only one copy runs at a time. A repeated launch restores and activates the window that is already open (see §3.6).
-* **Out of scope:** HDMI-CEC, auto-update, several TVs in one profile, more than two profiles.
+* **Out of scope:** HDMI-CEC, several TVs in one profile, more than two profiles.
 
 ---
 
@@ -35,7 +35,7 @@ A Windows desktop utility. A gamepad button combination (or a click in the windo
 | Windows notifications | `Microsoft.Toolkit.Uwp.Notifications` (`ToastContentBuilder`), the AUMID is registered through a Start menu shortcut | Works in an unpackaged app. |
 | Config | `System.Text.Json`, `%APPDATA%\TVGameMode\config.json` | Atomic write (see §3.7). |
 | Secrets | `System.Security.Cryptography.ProtectedData` (DPAPI, `CurrentUser`) | The TV authorization mark is not stored as plain text. |
-| Logs | `Serilog` + `Serilog.Sinks.File` | File rotation (see §4.3, the "Logs" tab). |
+| Logs | `Serilog` + `Serilog.Sinks.File` | File rotation (see §4.3, the "Log" section). |
 | Tests | `xUnit` + `Shouldly` + `NSubstitute`, time through `FakeTimeProvider`. The pipeline is tested on port fakes: `IDisplayService`, `IAudioService`, `IGamepadService`, `ISteamService`, `ITvReachability`, `IWakeOnLan`, `ITvInputSwitcher`, `ITvPower`, `ITvPairing` | The edge cases of §6 are checked without hardware. |
 | Delivery | **Inno Setup** installer (framework-dependent, checks and installs the .NET 10 Desktop Runtime when needed) + portable ZIP (self-contained single file) | |
 
@@ -46,24 +46,25 @@ A Windows desktop utility. A gamepad button combination (or a click in the windo
 ## 2. Design code and general UI rules
 
 * **Palette (a dark theme in the Steam style):**
-  * Window background `#171A21`, header and footer `#13161C` / `#12151B`.
-  * Cards `#1E232D`, border `#2A313E`, corner radius `12px`.
-  * Accent (active profile, primary buttons, active tabs, focus) `#1A9FFF`, hover `#33ADFF`.
+  * Window and header background `#14171D`.
+  * Raised surfaces `#1D222B`, dividers `#2A313E`. Settings are rows separated by dividers, not cards inside cards.
+  * Accent (the lit screen, the primary button, enabled toggles, focus) `#1A9FFF`, hover `#33ADFF`.
   * Statuses: success/online `#4ADE80`, warning/first run `#FBBF24`, error `#F87171`.
   * Text: primary `#F1F5F9`, secondary `#94A3B8`.
 * **Controls (no native `ComboBox` / `<select>` look):**
-  * Choice among 2–4 options: **segmented control** (screen topology, HDR, TV platform).
+  * Choice among 2–4 options: **segmented control** (connection method, screen topology, HDR).
   * Device lists (displays, audio, gamepads) and enumerations (HDMI input, resolution, language): **own dropdown** with a type icon and a caption. The *online/offline* status dot is shown **only for physical devices**; for HDMI inputs it means "the TV is open on this input right now". Resolutions have no dot.
   * When no value is selected, the dropdown shows the amber text `Not selected`.
   * Numeric parameters (pauses, hold): **stepper** `− / +`. A button at the edge of the range is disabled.
   * Boolean settings: **toggle switch**. A disabled toggle has 40% opacity and a hint with the reason.
   * Validation error: a red field border and the error text under it.
 * **Icons** in the tray and the UI: only vector SVG/Path in a single color (no emoji).
-* **In-window toasts:** four types: `info` (blue), `success` (green), `warn` (amber), `error` (red). Each has its own icon. `info`/`success` are shown for 3.2 s, `warn`/`error` for 6 s.
+* **One indicator per state:** the same state is never shown in two places of the window. The result of an action is shown next to the control that started it.
+* **In-window toasts** are only for events without a place of their own on the screen. Four types: `info` (blue), `success` (green), `warn` (amber), `error` (red). Each has its own icon. `info`/`success` are shown for 3.2 s, `warn`/`error` for 6 s.
 * **Text selection:** off by default, **but text in the logs and in input fields can be selected and copied**.
 * **Focus:** every interactive element has a visible `2px #1A9FFF` focus ring. Everything is reachable from the keyboard (Tab, Enter/Space, arrows inside the segmented control and the dropdown, Esc closes the dropdown).
-* **Window control from the gamepad (P2):** only while the window has the focus. The D-pad or the left stick moves the focus, `A` activates an element, `B` means "back" or closes a dropdown, `LB`/`RB` switch the settings tabs.
-* **Responsiveness:** at the minimum width of `760px` the profile cards stand **in two columns**. DPI scaling from 100% to 200% is supported (Per-Monitor V2).
+* **Window control from the gamepad (P2):** only while the window has the focus. The D-pad or the left stick moves the focus, `A` activates an element, `B` means "back" or closes a dropdown, `LB`/`RB` switch the settings sections.
+* **Responsiveness:** at the minimum size `760×540 px` the main screen fits without scrolling. DPI scaling from 100% to 200% is supported (Per-Monitor V2).
 * **Text length:** texts differ in length between languages, so labels never rely on a fixed width: long text is trimmed with an ellipsis or wrapped.
 
 ---
@@ -75,7 +76,7 @@ A Windows desktop utility. A gamepad button combination (or a click in the windo
 * **How the mode is determined at startup:**
   1. The current display configuration is compared with the profiles. If only the TV display is active, or the TV is primary in "Extend" mode, it is `tv`. If only the PC monitor is active, it is `pc`.
   2. If the displays do not give a clear answer (for example "Duplicate" in both profiles), `lastMode` is used.
-  3. If there is none either, the mode is **unknown**: no card is highlighted, and the tray says `Mode: unknown`.
+  3. If there is none either, the mode is **unknown**: no screen is lit, and the tray says `Mode: unknown`.
 * If the user changes the configuration manually (for example through Win+P), the app determines the mode again on the `WM_DISPLAYCHANGE` event (with a 1 s delay, so as not to react to every intermediate step).
 
 ### 3.2. Button combination
@@ -83,16 +84,16 @@ A Windows desktop utility. A gamepad button combination (or a click in the windo
 * It consists of **2–4 buttons** pressed at the same time. The order of pressing does not matter.
 * It fires when all the combination buttons are held for at least `holdTime`. The next trigger is possible only after **all** buttons are released.
 * Available buttons: `A B X Y LB RB LT RT Back Start Guide LS RS D↑ D↓ D← D→`. Triggers (`LT`/`RT`) count as pressed when deflected by more than 50%. On DualSense the buttons are shown under their Xbox names.
-* The combination is **ignored** when: a switch is in progress; a new combination is being recorded; the app is not configured (then a `warn` toast is shown: "Finish the setup first").
+* The combination is **ignored** when: a switch is in progress; a new combination is being recorded; the app is not configured (then a `warn` notification is shown: "Finish the setup first").
 * The input source is chosen in the "Gamepad" setting: "Any connected" or a specific device. The device is stored by its SDL GUID. Virtual duplicates created by Steam Input (VID `0x28DE`) are filtered out so that one press is not counted twice.
 
 ### 3.3. The "Configured" state
 The app is considered **configured** when all of these fields are set:
-* The PC display and the TV display (§4.3, tab 1).
+* The PC display and the TV display (§4.3, "Play on TV" and "Back to PC").
 * An audio device for both profiles.
 * A button combination (at least 2 buttons).
 
-With Steam Link (§5.1a) only the button combination is required. Smart TV and Steam are optional. While the app is not configured, switching from the UI, the tray and by the combination is blocked.
+With Steam Link (§5.1a) only the button combination is required. Smart TV and Steam are optional. While the app is not configured, the window shows the first-run wizard (§4.2a), and switching from the tray and by the combination is blocked.
 
 ### 3.4. Window, tray and closing
 * **"Minimize"** (`—`): an ordinary minimize to the taskbar.
@@ -115,6 +116,7 @@ With Steam Link (§5.1a) only the button combination is required. Smart TV and S
 | ADB key | `%APPDATA%\TVGameMode\adb\` (the `ADB_VENDOR_KEYS` variable) |
 | Logs | `%LOCALAPPDATA%\TVGameMode\logs\tv_game_mode.log` |
 | `adb.exe` | `%LOCALAPPDATA%\TVGameMode\platform-tools\` (downloaded, see §7.1) |
+| Downloaded update | `%LOCALAPPDATA%\TVGameMode\updates\` (see §4.5) |
 
 * The write is atomic: first `config.json.tmp`, then `File.Replace` creating the `.bak`.
 * The config has the field `"schemaVersion": 2`. Old versions are migrated, and unknown fields are preserved as they are.
@@ -137,7 +139,7 @@ With Steam Link (§5.1a) only the button combination is required. Smart TV and S
                "uuid": "...", "wol": true, "bootWaitSec": 5.0, "hdmiInput": 2, "turnOffOnPc": false,
                "adb": { "connectPort": 5555 } },
   "steam": { "path": null, "startIfClosed": true, "bigPicture": true, "closeBigPictureOnPc": false },
-  "app": { "autostart": true, "startMinimized": true, "closeToTray": true, "trayIcon": true, "notifications": true,
+  "app": { "autostart": true, "startMinimized": true, "closeToTray": true, "trayIcon": true, "notifications": true, "autoUpdate": true,
            "holdTimeSec": 0.5, "gamepad": "any", "language": "en" },
   "combo": ["LB", "RB", "Start"],
   "secrets": "<DPAPI base64>"
@@ -149,79 +151,93 @@ With Steam Link (§5.1a) only the button combination is required. Smart TV and S
 ## 4. Screens and UI behaviour
 
 ### 4.1. Window header (custom title bar, `WindowChrome`)
-* **Logo, the name `TV Game Mode`, the version badge.**
-* **Gamepad indicator:** a green pulsing dot and the controller name. When disconnected, a red dot and the text `Not connected`. If several controllers are connected and "Any" is selected, the name of the last active one and `+N` are shown.
-* **Language selector:** a dropdown with a globe icon, always visible. The options are the available languages, each named in its own language (`English`, `Русский`). There is no "system default" entry: the dropdown always shows the language that is in use. Choosing a language applies it at once (§0) and stores it in `app.language`.
-* **Buttons:** `Settings` (a gear; pressing it again inside the settings equals "Cancel"), `Minimize`, `Close` (behaviour in §3.4). The window is dragged by the header. There is no maximize (a double click on the header does nothing). The window can be resized, but not below the minimum.
+* **The logo and the name `TV Game Mode`.** The version is shown in the "App" section.
+* **Language selector:** a globe icon and the language code (`EN`, `RU`), always visible. The list names every available language in its own language (`English`, `Русский`). There is no "system default" entry: the selector always shows the language that is in use. Choosing a language applies it at once (§0) and stores it in `app.language`.
+* **Buttons:** `Settings` (pressing it again returns to the main screen; hidden in the first-run wizard), `Minimize`, `Close` (behaviour in §3.4). The window is dragged by the header. There is no maximize (a double click on the header does nothing). The window can be resized, but not below the minimum.
 
-### 4.2. Main screen (Dashboard)
-* **Not configured (§3.3):**
-  * At the top an amber banner *"The app is not configured yet"* with a list of what is missing and the **`Open settings`** button (opens the first tab that has an empty field).
-  * In the cards, unset fields are amber (`Not set` / `Not selected`). The combination line: *"No combination assigned yet"*.
-  * The switch buttons and the mode items in the tray are **blocked**.
-  * Status bar: `Initial setup required` (an amber dot).
-* **Configured:**
-  * Two cards, **PC mode** and **TV mode**. Rows: `Screen` (topology), `Video` (resolution @ refresh rate, HDR, or `Unchanged`), `Audio`, `Volume`, for the TV additionally `Power / TV input`, and `Steam`.
-  * The active profile is highlighted with a blue border and the **`ACTIVE`** badge, and its button is primary. If the mode is unknown, nothing is highlighted.
-  * If "Change volume" is off: the text `Unchanged`, and the volume bar is empty.
-  * The button of the already active profile **applies it again** (to recover after manual changes).
-  * During a switch the progress is shown **in one place**: in the "Switching profiles" heading row a spinner, the text of the current step and the counter `step N of M`; under the row a thin progress bar filled by the completed steps. The space under the bar is reserved so that the layout does not jump. The status bar shows only the general state `Switching mode…` without the step text. Both buttons and the tray items are blocked.
-* **"Button combination" block:**
-  * The current combination as keys (`LB + RB + Start`).
-  * **`Record new`** turns on the recording mode. The global combination is **suspended** for that time. Presses on the real gamepad add buttons (up to 4, repeats are ignored). Buttons `Clear`, `Cancel` and `Done` (active with 2 or more buttons). `Esc` on the keyboard equals `Cancel`. If nothing is pressed within 15 s, the recording is cancelled automatically.
-  * The new combination is **saved to the config at once**; a separate "Save" is not needed.
-* **Status bar:** on the left the app state with a colored dot: `Ready` (green), `Switching mode…` (blue), `Switched with warnings` (amber, until the next action), `Error: …` (red), `Initial setup required` (amber). On the right the Steam status: `Steam: not running` / `Steam: running` / `Steam: Big Picture`. The Steam status is polled every 3 s.
+### 4.2. Main screen
+* **Scene:** the PC monitor and the TV side by side. The screen that shows the picture now is lit; with `Extend` and `Duplicate` both are. With Steam Link the monitor stays lit in TV mode unless "Turn off the PC monitor" is on. If the mode is unknown, neither is lit. Under each screen: its name, the sound device and the volume (when "Change volume" is on). During a switch the border of the target screen pulses.
+* **Title:** `You're on PC` / `You're on TV` / `Mode unknown`; during a switch `Switching to TV` / `Switching back to PC`.
+* **Text slot under the title.** It has a fixed height so that the layout does not jump, and shows exactly one of:
+  1. during a switch: the current step, `step N of M` and a progress bar;
+  2. after a failed switch: an error; after a switch with warnings: a warning. Both have an `Open log` link and stay until the next switch;
+  3. otherwise: one sentence about what the main button will do, built from the settings.
+* **Main button:** `Play on TV` in PC mode, `Back to PC` in TV mode. If the mode is unknown, there are two buttons, `To PC` and `To TV`.
+* **`Reapply PC mode` / `Reapply TV mode`:** a link under the main button that applies the active profile again (to recover after manual changes).
+* During a switch the buttons and the tray items are blocked.
+* **Combination line** at the bottom:
+  * The current combination as keys and the hint `hold for 0.5 s to switch from the gamepad` with the real hold time. If no gamepad is connected: a red `Gamepad not connected` and the dimmed keys.
+  * **`Change`** turns on the recording mode in the same line. The global combination is **suspended** for that time. Presses on the real gamepad fill four slots (repeats are ignored). Buttons `Clear`, `Cancel` and `Done` (active with 2 or more buttons). `Esc` on the keyboard equals `Cancel`. If nothing is pressed within 15 s, the recording is cancelled automatically. Without a gamepad `Change` is disabled.
+  * The new combination is **saved to the config at once**.
 
-### 4.3. Settings: 4 tabs
+### 4.2a. First-run wizard
+Shown instead of the main screen while the app is not configured (§3.3). The step number and the total are shown. `Back` returns to the previous step, the choices are kept.
+
+* **HDMI cable:** connection method → screens and sound → combination → TV connection.
+* **Steam Link:** connection method → TV connection → combination.
+
+1. **"How is your TV connected?"** Two choices: HDMI cable (default) or Steam Link.
+2. **"Did we get this right?"** The monitor, the TV and a sound device for each are matched automatically: the TV is the display connected over HDMI with the largest physical size, the sound of the TV is the HDMI endpoint with the same name, the sound of the PC is the current default device. All four can be changed, `Swap` exchanges the roles. `Next` is disabled until everything is chosen.
+3. **"Which buttons should switch?"** Recording by the rules of §4.2, without the timeout. `Next` is disabled with fewer than 2 buttons.
+4. **TV connection:** the panel of the section of the same name (§4.3). It can be skipped.
+
+### 4.3. Settings: 5 sections
+Side navigation: `Play on TV`, `Back to PC`, `TV connection`, `App` and, at the bottom, `Log`. `Home` returns to the main screen, `Esc` does the same.
+
 **How changes work:**
-* When the settings are opened, a **draft** (a copy of the current configuration) is created. All controls change only the draft.
-* **`Save`** validates the draft. On an error the fields are highlighted and the tab with the first error opens. If everything is correct, the draft is written to the config and applied: tray, autostart, dashboard.
-* **`Cancel`**, the "Back" arrow and the gear **discard** the draft. If the draft had changes, an `info` toast "Changes not saved" is shown.
-* **Immediately**, outside the draft, only the results of pairing with the TV (key, token, ADB authorization) and the button combination are saved.
-* On the "Logs" tab the `Cancel / Save` footer is hidden.
+* There is no save button. Every valid change is written to the config and applied **at once**: tray, autostart, main screen. Displays and sound change only on the next switch.
+* A text field is checked when it loses the focus. An invalid value is highlighted with the error text under the field and is not stored: the config keeps the last valid value.
+* Rare parameters are in the **"Fine-tuning"** disclosure at the end of a section. It is closed by default, and its caption summarizes the current values.
+* The device lists refresh by themselves on the `WM_DISPLAYCHANGE` and `IMMNotificationClient` events. `Refresh list` is the last item of every device dropdown.
 
-#### Tab 1: "Screens and audio"
-* With Steam Link the cards below are replaced by a note that the screens and audio are not used.
-* **"Displays" card:** dropdowns **`PC monitor`** and **`TV display`** listing the connected monitors (EDID name, connector, native resolution). The same display cannot be chosen twice. The **`Refresh`** button queries both the displays and the audio devices again. The list also refreshes by itself on the `WM_DISPLAYCHANGE` and `IMMNotificationClient` events.
-* **Separate "TV mode" and "PC mode" cards:**
-  * **Screen mode** (segmented): `PC only`, `TV only`, `Extend`, `Duplicate`. They correspond to `SDC_TOPOLOGY_INTERNAL / EXTERNAL / EXTEND / CLONE` in the CCD API, but are applied to the monitors chosen in "Displays", not to the "internal"/"external" ones from the Windows point of view.
-  * **Resolution and refresh rate** (dropdown): `Keep` or one of the modes supported by the profile's target display (the TV display for the TV, the monitor for the PC).
-  * **HDR** (segmented): `Keep` / `On` / `Off`. If the display does not support HDR, the control is disabled.
-  * **TV only:** the toggle **"TV is the primary screen"**. Visible with the `Extend` or `Duplicate` topology. Needed so that Big Picture and games open on the TV.
-  * **Audio output device** (dropdown). Disconnected devices are shown with a gray dot, but can be selected.
-  * **The "Change volume" toggle** and a `0–100%` slider. If the toggle is off, the slider is disabled and labeled `Unchanged`.
-  * **TV only:** **"Pause after the screen mode change"**, a stepper `0.0–10.0 s`, step `0.5`, default `2.0`. Gives Windows time to bring up the HDMI audio device.
-* **"Audio: additional" card:** the toggle **"Also change the communications device"** (the `eCommunications` role, for Discord and calls), off by default. The `eConsole` and `eMultimedia` roles are always changed.
+#### "Play on TV"
+* **How the TV gets the picture** (segmented): `HDMI cable` (default) or `Steam Link` (§5.1a). With Steam Link the rows about displays and sound are hidden in both profile sections. If the TV is not connected, a row with the `Connect` button leads to "TV connection".
+* **TV** and **Sound** (dropdowns). The same display cannot be chosen twice. Disconnected devices can be selected.
+* **Turn off the PC monitor while playing** (Steam Link only, off by default).
+* **Start Steam if it's closed** (on by default) and **Open Big Picture** (on by default, hidden with Steam Link).
+* **Fine-tuning** (hidden with Steam Link):
+  * **Active screens** (segmented): `PC only`, `TV only`, `Extend`, `Duplicate`. They correspond to `SDC_TOPOLOGY_INTERNAL / EXTERNAL / EXTEND / CLONE` in the CCD API, but are applied to the chosen monitors, not to the "internal"/"external" ones from the Windows point of view.
+  * **TV is the main screen:** visible with `Extend` or `Duplicate`. Needed so that Big Picture and games open on the TV.
+  * **Resolution and refresh rate:** `Keep` or one of the modes supported by the display of the profile.
+  * **HDR** (segmented): `Keep` / `On` / `Off`. If the display does not support HDR, the control is disabled with the reason.
+  * **Change volume:** a toggle and a `0–100%` slider, visible when the toggle is on.
+  * **Pause before sound:** a stepper `0.0–10.0 s`, step `0.5`, default `2.0`. Gives Windows time to bring up the HDMI audio device.
 
-#### Tab 2: "Smart TV"
-* **The main toggle "Control the TV over the network"** (off by default). If it is off, the block is **hidden** and switching is done by Windows means only.
-* **"How to play on the TV"** (segmented, first in the block): `Picture over HDMI` (default) or `Steam Link` (§5.1a). With Steam Link the HDMI input and `Test: switch HDMI` are hidden, and the toggle **"Turn off the PC monitor"** appears (off by default).
-* **`Find TV`:** SSDP (`M-SEARCH`, 3 s) and mDNS (`_androidtvremote2._tcp`, `_googlecast._tcp`) at the same time, a common timeout of 4 s. Before the first search a hint "Press "Find TV"" is shown. Cards of the found TVs: name, IP, platform, an `online/offline` badge. A click on a card fills in the name, IP, platform and UUID, and the MAC is taken from the ARP table. If the MAC is not found, a hint "Enter the MAC manually: it is in the TV network settings" is shown.
-* **Manual input:** `IP address` (IPv4) and `MAC address` (`AA:BB:CC:DD:EE:FF` or with `-`). If the IP is changed manually, the card selection is cleared, the name becomes `TV <IP>` and the pairing status is reset (it is bound to the pair "platform + IP").
-* **IP change by DHCP:** if the TV does not answer at the saved IP, the app searches for it in the background by UUID (SSDP) or MAC (ARP), updates the IP itself and writes `WARN` to the log. The hint recommends reserving the IP for the TV on the router.
-* **The "Turn the TV on (Wake-on-LAN)" toggle** and the stepper **"Wait for the TV to boot"** `1.0–20.0 s`, step `0.5`, default `5.0`. This is the **maximum** wait: the app checks whether the TV answers every 500 ms and continues as soon as it has.
-* **Path to adb.exe** (Android TV): if no path is saved, the field is prefilled with the downloaded Platform-Tools copy. Path fields and their buttons have the same height.
-* **HDMI input:** a dropdown with an HDMI icon. The list is taken from the TV (the `HDMI n` inputs from `dumpsys tv_input`); until the TV has answered, it is `HDMI 1–4`. The saved input stays in the list even if the TV does not report it. The item text is vertically centered in the row. The input on which the TV is open right now is marked only with a green dot, without a caption. The state is read when the tab is opened and after the HDMI test. If the TV did not answer, there is no mark.
-* **The "Turn the TV off when returning to the PC" toggle** (off by default).
-* **Android TV (ADB) pairing:** the fields `Connection port` (default `5555`), `Pairing port` and `Pairing code` (6 digits). Hint: "Android 11+: enable "Wireless debugging" → "Pair device with pairing code". The pairing port and the code are shown in that window, the connection port is shown on the "Wireless debugging" screen. For old TVs with "Network debugging" leave the code empty and confirm the request on the TV screen". The button *"Connect over ADB"*. If a code is set, `adb pair <ip>:<pairPort> <code>` and then `adb connect <ip>:<connectPort>` are run, otherwise only `connect`. The final status is `Authorized`.
-* **Check buttons:** `Test: turn the TV on` (a Magic Packet and waiting for the TV to answer up to `bootWaitSec`) and `Test: switch HDMI`. The tests use the **draft**, saving the settings is not needed. The result is written to the log and shown as a toast (`success` / `error`).
+#### "Back to PC"
+* **Monitor** and **Sound** (hidden with Steam Link).
+* **Close Big Picture** (off by default).
+* **Turn the TV off** (off by default, disabled without a TV connection).
+* **Fine-tuning:** active screens, resolution, HDR and volume, as above (hidden with Steam Link).
 
-#### Tab 3: "General"
-* **Steam block:**
-  * `Path to steam.exe` and a `Browse…` button. If no path is saved, the field is prefilled with the installed Steam found through the registry. If the file at the path does not exist, the field is highlighted as an error on save.
-  * `Start Steam if it is not running` (on by default).
-  * `Open in Big Picture` (on by default; disabled with Steam Link, with the hint "Not used with Steam Link").
-  * `Close Big Picture when returning to the PC` (off by default).
-* **Application block:**
-  * `Start with Windows` (on by default) and `Start minimized` (on by default, disabled without autostart).
-  * `System tray icon` (on by default).
-  * `Minimize to tray on close` (on by default, disabled without the tray icon, §3.4).
-  * `Windows notifications` (on by default). Controls the system notifications about switches when the window is hidden or minimized. **Errors are always shown.** In-window toasts do not depend on this toggle.
-  * `Combination hold time`: `0.1–3.0 s`, step `0.1`, default `0.5`. Protects against accidental presses in games.
-  * `Gamepad`: a dropdown `Any connected` or a specific controller (§3.2).
+#### "TV connection"
+Optional with an HDMI cable, needed for Steam Link. One panel goes through the states:
+1. **Not connected:** what the connection gives and the `Find TV` button. `Enter address manually` opens the fields `IP address` (IPv4) and `MAC address` (`AA:BB:CC:DD:EE:FF` or with `-`).
+2. **Search:** SSDP (`M-SEARCH`, 3 s) and mDNS (`_androidtvremote2._tcp`, `_googlecast._tcp`) at the same time, a common timeout of 4 s.
+3. **Found TVs:** name and IP. Choosing one stores the name, IP and UUID, the MAC is taken from the ARP table. If the MAC is not found, a hint to enter it manually is shown.
+4. **Platform-Tools** (only if `adb.exe` is missing): the license link, `Download` and `Use my own adb.exe` (§7.1).
+5. **Pairing:** `Code` (6 digits), `Pairing port`, `Connection port` (default `5555`) and where to find them on the TV. `Connect` runs `adb pair <ip>:<pairPort> <code>` and then `adb connect <ip>:<connectPort>`. `My older TV has no code` runs only `connect`; the request is confirmed on the TV screen.
+6. **Connected:** the name, the IP and `Disconnect`, which forgets the pairing and turns the TV control off.
 
-#### Tab 4: "Logs"
-* A terminal view of the last **500** lines with auto-scroll down (if the user scrolled up, auto-scroll pauses until they return to the bottom). The text can be selected.
+When the TV is connected:
+* **Turn the TV on** (on by default): Wake-on-LAN and `KEYCODE_WAKEUP`.
+* **HDMI input** (hidden with Steam Link): the list is taken from the TV (the `HDMI n` inputs from `dumpsys tv_input`); until the TV has answered, it is `HDMI 1–4`. The saved input stays in the list even if the TV does not report it. The input that is open now is marked. The state is read when the section is opened and after the test.
+* **Test:** `Turn on TV` (a Magic Packet and waiting for the answer up to `bootWaitSec`) and `Open input` (hidden with Steam Link). The result is shown in the same row and written to the log.
+* With Steam Link the section shows whether the app is installed on the TV.
+* **Fine-tuning:** IP address, MAC address, connection port, path to `adb.exe` (empty means the downloaded copy), **How long to wait for power-on** `1.0–20.0 s`, step `0.5`, default `5.0`. This is the **maximum**: the app checks whether the TV answers every 500 ms and continues as soon as it has.
+* If the IP is changed manually, the name becomes `TV <IP>` and the pairing is reset (it is bound to the pair "platform + IP").
+* **IP change by DHCP:** if the TV does not answer at the saved IP, the app searches for it by UUID (SSDP) or MAC (ARP), updates the IP itself and writes `WARN` to the log.
+
+#### "App"
+* **Gamepad:** `Any connected` or a specific controller (§3.2).
+* **Button hold time:** `0.1–3.0 s`, step `0.1`, default `0.5`.
+* **Start with Windows** (on by default) and **Start without showing the window** (on by default, disabled without autostart).
+* **Tray icon** (on by default) and **Stay in the tray when the window is closed** (on by default, disabled without the tray icon, §3.4).
+* **Windows notifications** (on by default): the system notifications about switches when the window is hidden or minimized. **Errors are always shown.**
+* **Update automatically** (on by default), the version, `Check for updates` with the result in the same row, and `GitHub`, which opens `https://github.com/korshunoff-ru/TVGameMode` in the default browser (§4.5).
+* **Fine-tuning:** the path to `steam.exe` (prefilled with the installed Steam found through the registry; a missing file is an error) and **Switch call audio too** (the `eCommunications` role, off by default; the `eConsole` and `eMultimedia` roles are always changed).
+
+#### "Log"
+* The last **500** lines with auto-scroll down (if the user scrolled up, auto-scroll pauses until they return to the bottom). The text can be selected.
 * Line format: `[HH:MM:SS] [INFO|OK|WARN|ERR] Message`. The file additionally contains the date.
 * The file is rotated at a size of 5 MB or once a day, 7 files are kept.
 * Buttons: **`Copy`** (the whole visible log to the clipboard), **`Open folder`** (Explorer), **`Clear`** (clears the screen and truncates the current file, archives stay).
@@ -230,9 +246,16 @@ With Steam Link (§5.1a) only the button combination is required. Smart TV and S
 
 ### 4.4. Tray context menu
 * A header with the current mode and a colored dot (`Mode: TV (Mi TV)` / `Mode: PC` / `Mode: unknown` / `Not configured`).
-* Items with SVG icons: `PC mode`, `TV mode` (the active one has a check mark; both are disabled if the app is not configured or a switch is in progress), a separator, `Settings…`, `Exit`.
+* Items with SVG icons: `To PC`, `To TV` (the active one has a check mark; both are disabled if the app is not configured or a switch is in progress), a separator, `Settings…`, `Exit`.
 * `Exit` ends the process: unregisters the tray and stops the gamepad polling.
 * The menu follows the selected language and is redrawn when the language changes.
+
+### 4.5. Updates
+* The source is the releases of `github.com/korshunoff-ru/TVGameMode`. A pre-release is offered only if the installed version is a pre-release itself.
+* With "Update automatically" on, the app checks once at startup and then once a day, never during a switch. A newer version is downloaded in the background and installed on the **next start**. The running app is never restarted by itself.
+* `Check for updates` does the same at once, regardless of the toggle.
+* The downloaded archive is installed only if its SHA-256 matches the `.sha256` file of the release. A mismatch deletes the archive and writes `ERR`.
+* A network error is `WARN` in the log and a text in the row, without a notification. A failed update never prevents the installed version from starting.
 
 ---
 
@@ -263,16 +286,16 @@ The picture reaches the TV only when Steam is already there.
 6. The `displayDelaySec` pause.
 7. **Audio:** wait for the TV audio device to appear (3 attempts at 1 s intervals, plus a subscription to `OnDeviceAdded`/`OnDeviceStateChanged`), make it the default (`eConsole` + `eMultimedia`, and `eCommunications` if enabled). If the device never appeared, `WARN`. *(If "Change volume" is on)* set the volume level (`SetMasterVolumeLevelScalar`) and clear mute.
 8. *(If TV control is enabled and the TV answers)* The command to switch the input to the selected HDMI (timeout 3 s, 1 retry).
-9. **Finish:** `lastMode = tv` is saved to the config, the UI, the tray and the log are updated, and a notification is shown (by the rules of §4.3).
+9. **Finish:** `lastMode = tv` is saved to the config, the UI, the tray and the log are updated, and a notification is shown if the window is hidden (by the rules of §4.3).
 
 ### 5.1a. Playing through Steam Link
-With the Steam Link method, the screens and audio of the PC are not changed, so no display or audio device is required for the setup. Both cards of the main screen show them as `Unchanged`.
+With the Steam Link method, the screens and audio of the PC are not changed, so no display or audio device is required for the setup. The main screen does not promise to change them.
 
 * **To the TV:** steps 1 and 2 of §5.1, then Steam is started (without Big Picture) if it is closed and autostart is on, then the app `com.valvesoftware.steamlink` is opened on the TV and after 5 s `OK` is pressed to connect. The start of the stream is confirmed by `logs/streaming_log.txt` of Steam (a new "Streaming started to" line): without it for 8 s `OK` is pressed once more, then the switch ends with a warning and the PC monitor stays on. If the log cannot be read, `OK` is pressed once without the check. A missing or not opened app, or an unreachable TV, fails the switch. For a missing app the notification says to install Steam Link from Google Play.
 * **PC monitor** *(if "Turn off the PC monitor" is on)*: 5 s after the connect step the monitor is powered off (`SC_MONITORPOWER`), the display configuration is not changed. On the return it is woken first, before anything else. Mouse or keyboard input wakes it earlier.
 * **To the PC:** first, if Steam is running, `steam://stopstreaming`, so that the PC ends the stream at once instead of waiting for the lost TV. Then stop the Steam Link app on the TV (`am force-stop`), which ends the stream: an app left in the background keeps streaming the PC desktop. Then return the remembered source, then *(if "Close Big Picture" is on)* close Big Picture, then turn the TV off if enabled. Closing Big Picture earlier would show the PC desktop on the TV.
 * **Automatic return:** in TV mode the log is read every 2 s. When a stream that was seen ends ("Restoring default audio device") and no new one starts within 10 s, the app switches to the PC by itself.
-* The Smart TV tab shows whether Steam Link is installed on the TV.
+* The "TV connection" section shows whether Steam Link is installed on the TV.
 * The mode is taken from `lastMode`, because the displays do not show it.
 
 ### 5.2. Switching to the PC
@@ -301,8 +324,8 @@ With the Steam Link method, the screens and audio of the PC are not changed, so 
 | **The TV changed its IP (DHCP)** | A background search by UUID/MAC for up to 4 s. If found, the IP is updated in the config and `WARN` is written. If not, as in the previous row. |
 | **Pairing rejected on the TV or timed out (30 s)** | `ERR` in the log, an `error` toast, the status `Not paired` / `No token` / `Not authorized`. |
 | **Wrong ADB code or port** | Checked **before sending**: the code is exactly 6 digits (the field accepts only digits), ports `1–65535`, with a code set the pairing port is mandatory. The error highlights the field. If `adb pair` refused, `ERR` and the status `Not authorized`. |
-| **`adb.exe` is not installed** | On the first choice of Android TV, a panel with the Platform-Tools license and a "Download" button (§7.1). Without it pairing is unavailable. |
-| **`steam.exe` not found** | `ERR` in the log, an `error` toast with an "Open settings" button (the "General" tab). The switch is considered done with warnings. |
+| **`adb.exe` is not installed** | In "TV connection" after a TV is chosen, a panel with the Platform-Tools license and a "Download" button (§7.1). Without it pairing is unavailable. |
+| **`steam.exe` not found** | `ERR` in the log, an `error` toast with an "Open settings" button (the "App" section). The switch is considered done with warnings. |
 | **Manual change of the screen configuration (Win+P)** | The mode is determined again (§3.1), the UI and the tray are updated. `INFO` in the log. |
 | **`config.json` is corrupted** | Restored from `config.json.bak` with `WARN`. If it is corrupted or missing too, the app starts in the "First run" state, the corrupted file is renamed to `config.json.broken-<date>`, the app does not crash. |
 | **Repeated launch of the exe** | The window of the already running copy is activated (§3.6). |
@@ -315,7 +338,7 @@ With the Steam Link method, the screens and audio of the PC are not changed, so 
 ## 7. Android TV: protocol and limitations
 
 ### 7.1. Android TV / Google TV (ADB)
-* `adb.exe` is **not part of the distribution** (the Android SDK license). On the first choice of the platform the app offers to download Platform-Tools from `dl.google.com`, showing the license. A path to an already installed `adb.exe` can also be set.
+* `adb.exe` is **not part of the distribution** (the Android SDK license). After a TV is chosen the app offers to download Platform-Tools from `dl.google.com`, showing the license. A path to an already installed `adb.exe` can also be set.
 * Pairing (Android 11+): `adb pair <ip>:<pairPort> <code>`. **The pairing port differs from the connection port and changes every time the pairing window is opened.** Connection: `adb connect <ip>:<connectPort>`.
 * Input: the list of inputs is read with `adb shell dumpsys tv_input` (the `HDMI n` label and the input identifier). Switching: `adb shell am start -a android.intent.action.VIEW -d content://android.media.tv/passthrough/<URL-encoded input identifier>`. If the TV does not list the needed input, `adb shell input keyevent KEYCODE_TV_INPUT_HDMI_1` … `_4` (codes 243–246) is used: not all firmwares support it, for example Xiaomi Mi TV ignores it.
 * Current input: the input identifier from the open session in the `sessionStateMap` of the same `dumpsys tv_input`.
@@ -334,22 +357,23 @@ With the Steam Link method, the screens and audio of the PC are not changed, so 
 | Cold start until ready (window or tray) | ≤ 2 s |
 | Language switch (window redrawn) | ≤ 1 s, without restarting |
 | Scaling | 100–200%, Per-Monitor V2 |
-| Network traffic at idle | None (except the background TV search after an IP change) |
+| Network traffic at idle | None, except the TV search after an IP change and the update check once a day (§4.5) |
 | Telemetry | None |
 
 ---
 
 ## 9. Acceptance criteria
 
-1. A clean install, first run: the banner is shown, the buttons and the tray are blocked. After the displays, audio devices and the combination are chosen, the banner disappears and the buttons become active.
+1. A clean install, first run: the wizard is shown, the tray items are blocked. After its last step the main screen opens and switching works, without opening the settings.
 2. On a PC with a monitor (DP) and a TV (HDMI), the combination `LB + RB + Start` switches to TV mode: the monitor goes dark, the TV has the set resolution and HDR, the audio is on the TV with the volume from the profile, Steam is open in Big Picture **on the TV**. The same combination again returns everything, and Big Picture is closed before the screens change.
 3. The combination works while a fullscreen game has the focus. If it is held for less than `holdTime`, there is no switch.
 4. If the old version of the combination is pressed in the middle of recording a combination, there is no switch.
 5. A TV in network standby is woken over the network. If the TV is without power, the Windows and Steam switch is performed, and the log has an `ERR` saying the TV did not respond.
-6. "Cancel" in the settings fully rolls back all changes, including dropdowns, segments, steppers and sliders.
-7. A wrong IP, MAC or ADB code does not allow saving the settings, the field is highlighted.
+6. Every change in the settings survives a restart without a separate save.
+7. A wrong IP, MAC or ADB code is not stored: the field is highlighted, the config keeps the last valid value.
 8. A deleted or corrupted `config.json` does not crash the app (§6).
 9. It is impossible to turn the tray icon off and still keep "Minimize to tray on close".
 10. A repeated launch of the exe activates the window that is already open.
 11. The logs contain no client-key, tokens or pairing codes.
 12. On the first run the UI is in the Windows language (English when it is not available). Choosing a language in the header redraws the whole UI at once, without a restart, and the choice persists after a restart. Dropdown selections (for example the resolution) survive the language change.
+13. With "Update automatically" on, a newer release is installed on the next start. A damaged archive is not installed, and the app keeps working.

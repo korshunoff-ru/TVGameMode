@@ -438,7 +438,7 @@ The reference for look and behaviour is the mockup `docs/tv_game_mode.html`. Vie
 
 Look and behaviour: `docs/tv_game_mode_redesign.html`.
 
-- [ ] **T-80 Spec for the new interface**
+- [x] **T-80 Spec for the new interface**
   - **Why:** the spec is the only source of requirements and still describes the old screens.
   - **What:** rewrite §2, §3.3, §4 and §9 to match `docs/tv_game_mode_redesign.html`; bring auto-update into scope (§0, §3.7, §8). Settings are applied at once, without `Save / Cancel`.
   - **Spec:** §0, §2, §3, §4, §8, §9.

@@ -7,7 +7,7 @@ A Windows utility: a gamepad button combination switches the PC between **PC** a
 | Document | Purpose |
 | :--- | :--- |
 | `docs/tv_game_mode.md` | The specification. The only source of requirements. |
-| `docs/tv_game_mode.html` | Interactive UI mockup: look and behaviour. Do not port logic from its JS: it is a simulation. |
+| `docs/tv_game_mode_redesign.html` | Interactive UI mockup: look and behaviour. Do not port logic from its JS: it is a simulation. |
 | `docs/ROADMAP.md` | The order of work. The agent takes tasks only from there. |
 
 If the code and the spec disagree, the spec is right. If the spec is ambiguous, do not guess: write the question into the "Open questions" section of `docs/ROADMAP.md` and stop working on that task.
