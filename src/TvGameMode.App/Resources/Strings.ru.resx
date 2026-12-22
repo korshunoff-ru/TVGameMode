@@ -165,6 +165,12 @@
   <data name="TooltipClose" xml:space="preserve">
     <value>Закрыть</value>
   </data>
+  <data name="TooltipLanguage" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Как в системе</value>
+  </data>
   <data name="TopologyInternal" xml:space="preserve">
     <value>Только ПК</value>
   </data>
