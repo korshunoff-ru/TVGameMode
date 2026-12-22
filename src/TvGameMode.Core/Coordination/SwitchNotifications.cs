@@ -27,6 +27,6 @@ public static class SwitchNotifications
                 NotificationKind.Success,
                 target == Mode.Tv ? NotificationTopic.SwitchedToTv : NotificationTopic.SwitchedToPc),
             SwitchOutcome.CompletedWithWarnings => new Notification(NotificationKind.Warning, NotificationTopic.SwitchedWithWarnings),
-            _ => new Notification(NotificationKind.Error, NotificationTopic.SwitchFailed, result.Failures.FirstOrDefault()?.Kind.ToString()),
+            _ => new Notification(NotificationKind.Error, NotificationTopic.SwitchFailed, result.Failures.LastOrDefault()?.Kind.ToString()),
         };
 }

@@ -963,4 +963,7 @@
   <data name="UnusedWithSteamLink" xml:space="preserve">
     <value>Not used with Steam Link</value>
   </data>
+  <data name="ToastSteamLinkMissing" xml:space="preserve">
+    <value>Steam Link is not installed on the TV. Install it from Google Play.</value>
+  </data>
 </root>

@@ -1,6 +1,7 @@
 using TvGameMode.App.Resources;
 using TvGameMode.App.ViewModels.Dashboard;
 using TvGameMode.Core.Notifications;
+using TvGameMode.Core.Results;
 using TvGameMode.Core.Settings;
 using TvGameMode.Core.Validation;
 
@@ -14,11 +15,14 @@ public static class NotificationToasts
             NotificationTopic.SwitchedToPc => new(Kind(notification), Strings.ToastSwitchedToPc),
             NotificationTopic.SwitchedToTv => new(Kind(notification), Strings.ToastSwitchedToTv),
             NotificationTopic.SwitchedWithWarnings => new(Kind(notification), Strings.ToastSwitchedWithWarnings, Strings.ToastSeeLogs),
-            NotificationTopic.SwitchFailed => new(Kind(notification), Strings.ToastSwitchFailed, Strings.ToastModeUnchanged),
+            NotificationTopic.SwitchFailed => new(Kind(notification), Strings.ToastSwitchFailed, FailureText(notification.Detail)),
             NotificationTopic.SetupRequired => new(Kind(notification), Strings.ToastSetupRequired, MissingText(settings)),
             NotificationTopic.TvDidNotRespond => new(Kind(notification), Strings.ToastTvDidNotRespond, Strings.ToastHdmiSkipped),
             _ => new(Kind(notification), Strings.ToastSteamNotFound, Strings.ToastCheckSteamPath),
         };
+
+    private static string FailureText(string? failureKind) =>
+        failureKind == nameof(FailureKind.SteamLinkMissing) ? Strings.ToastSteamLinkMissing : Strings.ToastModeUnchanged;
 
     private static ToastKind Kind(Notification notification) =>
         notification.Kind switch

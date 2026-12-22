@@ -963,4 +963,7 @@
   <data name="UnusedWithSteamLink" xml:space="preserve">
     <value>Не используется со Steam Link</value>
   </data>
+  <data name="ToastSteamLinkMissing" xml:space="preserve">
+    <value>На ТВ не установлено приложение Steam Link. Установите его из Google Play.</value>
+  </data>
 </root>
