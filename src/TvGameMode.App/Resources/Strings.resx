@@ -933,6 +933,9 @@
   <data name="StepRestoreTvSource" xml:space="preserve">
     <value>Restoring the TV source</value>
   </data>
+  <data name="StepCloseSteamLink" xml:space="preserve">
+    <value>Closing Steam Link on the TV</value>
+  </data>
   <data name="StepOpenSteamLink" xml:space="preserve">
     <value>Opening Steam Link on the TV</value>
   </data>

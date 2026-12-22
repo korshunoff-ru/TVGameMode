@@ -933,6 +933,9 @@
   <data name="StepRestoreTvSource" xml:space="preserve">
     <value>Возвращаем источник на ТВ</value>
   </data>
+  <data name="StepCloseSteamLink" xml:space="preserve">
+    <value>Закрываем Steam Link на ТВ</value>
+  </data>
   <data name="StepOpenSteamLink" xml:space="preserve">
     <value>Открываем Steam Link на ТВ</value>
   </data>

@@ -18,4 +18,10 @@ public sealed class FakeTvSteamLink(CallLog? log = null) : ITvSteamLink
         log?.Record("tv.steamlink.connect");
         return Task.FromResult(StepResult.Success);
     }
+
+    public Task<StepResult> CloseAsync(CancellationToken cancellationToken)
+    {
+        log?.Record("tv.steamlink.close");
+        return Task.FromResult(StepResult.Success);
+    }
 }

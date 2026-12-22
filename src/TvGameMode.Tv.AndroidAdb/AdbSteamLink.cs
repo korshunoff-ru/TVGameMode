@@ -21,4 +21,12 @@ public sealed class AdbSteamLink(AdbConnection connection, AdbDevice device, Adb
 
     public Task<StepResult> ConnectAsync(CancellationToken cancellationToken) =>
         connection.SendKeyAsync(device, AdbKeyPress.Confirm, cancellationToken);
+
+    public async Task<StepResult> CloseAsync(CancellationToken cancellationToken)
+    {
+        var stopped = await connection.ShellAsync(device, ["am", "force-stop", Package], cancellationToken).ConfigureAwait(false);
+        return stopped.IsSuccess
+            ? StepResult.Success
+            : StepResult.Failed(stopped.Failure ?? new StepFailure(FailureKind.SteamLinkFailed, device.Ip.Value));
+    }
 }

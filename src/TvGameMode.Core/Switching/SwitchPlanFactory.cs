@@ -39,6 +39,7 @@ public sealed class SwitchPlanFactory(IEnumerable<ISwitchStep> steps)
 
     private static readonly SwitchStepId[] StreamingToPc =
     [
+        SwitchStepId.CloseSteamLink,
         SwitchStepId.RestoreTvSource,
         SwitchStepId.CloseBigPicture,
         SwitchStepId.TurnOffTv,

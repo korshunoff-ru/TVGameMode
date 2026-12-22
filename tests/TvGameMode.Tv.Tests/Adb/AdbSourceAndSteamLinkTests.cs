@@ -45,6 +45,17 @@ public sealed class AdbSourceAndSteamLinkTests
     }
 
     [Fact]
+    public async Task Steam_link_is_stopped_to_end_the_stream()
+    {
+        _fixture.Runner.Returns(0, Connected).Returns(0, string.Empty);
+
+        var result = await _fixture.CreateController().SteamLink.CloseAsync(CancellationToken.None);
+
+        result.IsSuccess.ShouldBeTrue();
+        _fixture.CommandLines()[^1].ShouldBe("-s 192.168.1.50:5555 shell am force-stop com.valvesoftware.steamlink");
+    }
+
+    [Fact]
     public async Task Missing_steam_link_is_reported_without_launching()
     {
         _fixture.Runner.Returns(0, Connected).Returns(1, string.Empty);
