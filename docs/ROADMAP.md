@@ -434,6 +434,75 @@ The reference for look and behaviour is the mockup `docs/tv_game_mode.html`. Vie
   - **Depends on:** T-70.
   - **Done when:** unit tests are green. Check on hardware: Steam Link opens on the TV and `OK` after 5 s starts the stream; switching back returns the previous source.
 
+## Stage 7 — New interface
+
+Look and behaviour: `docs/tv_game_mode_redesign.html`.
+
+- [ ] **T-80 Spec for the new interface**
+  - **Why:** the spec is the only source of requirements and still describes the old screens.
+  - **What:** rewrite §2, §3.3, §4 and §9 to match `docs/tv_game_mode_redesign.html`; bring auto-update into scope (§0, §3.7, §8). Settings are applied at once, without `Save / Cancel`.
+  - **Spec:** §0, §2, §3, §4, §8, §9.
+  - **Depends on:** —
+  - **Done when:** the spec and the mockup do not contradict each other.
+
+- [ ] **T-81 Main screen**
+  - **Why:** the window is opened for one action, and it shows eleven rows of parameters.
+  - **What:** the monitor and TV scene, one main button, one text slot for the promise, progress and result, the combination line; the header with the compact language selector; the status bar is removed.
+  - **Spec:** §4.1, §4.2.
+  - **Depends on:** T-80
+  - **Done when:** ViewModel tests for every state (PC, TV, unknown, switching, warning, error, no gamepad) are green; the screen was compared with the mockup.
+
+- [ ] **T-82 Settings shell: side navigation and saving at once**
+  - **Why:** the settings are grouped by technology and need a separate save.
+  - **What:** five sections (Play on TV, Back to PC, TV connection, App, Log); every valid change is stored at once, an invalid field keeps the last valid value and shows an error.
+  - **Spec:** §4.3.
+  - **Depends on:** T-80
+  - **Done when:** tests: a valid change is stored without a button, an invalid one is not.
+
+- [ ] **T-83 Sections "Play on TV" and "Back to PC"**
+  - **Why:** the user thinks in actions, not in subsystems.
+  - **What:** the setting row and the "Fine-tuning" disclosure as reusable controls; all profile, Steam and Steam Link settings by section.
+  - **Spec:** §4.3.
+  - **Depends on:** T-82
+  - **Done when:** every profile setting of the old tabs is reachable; tests are green.
+
+- [ ] **T-84 Section "TV connection"**
+  - **Why:** pairing shows every field at once.
+  - **What:** search, choice, Platform-Tools, pairing and the connected state as consecutive states of one panel; checks show the result in the row.
+  - **Spec:** §4.3, §7.1.
+  - **Depends on:** T-82
+  - **Done when:** ViewModel tests for every transition; checked on the Mi TV.
+
+- [ ] **T-85 First-run wizard**
+  - **Why:** a banner with a list of missing fields leaves the user to search for them.
+  - **What:** steps: connection method, screens and sound with automatic matching, combination, TV connection (can be skipped).
+  - **Spec:** §3.3, §4.2.
+  - **Depends on:** T-83, T-84
+  - **Done when:** a clean config leads to a working setup without opening the settings; tests for both methods.
+
+- [ ] **T-86 Section "App" and the GitHub link**
+  - **Why:** a user requirement.
+  - **What:** gamepad, hold time, autostart, tray, notifications, version, the link to the project page; Steam path and call audio in "Fine-tuning".
+  - **Spec:** §4.3.
+  - **Depends on:** T-82
+  - **Done when:** the link opens the repository in the default browser; tests are green.
+
+- [ ] **T-87 Auto-update**
+  - **Why:** a user requirement: new versions arrive without visiting the site.
+  - **What:** the `Update automatically` toggle and `Check for updates`; the latest GitHub release, a download with a mandatory SHA-256 check, installation on the next start; separate handling of the portable and installed builds; a failure never prevents the app from starting.
+  - **Spec:** §0, §3.7, §4.3, §8.
+  - **Depends on:** T-86, T-60
+  - **Done when:** tests on a fake release feed: newer, same, damaged archive, no network; an update of the portable build was checked by hand.
+
+- [ ] **T-88 Tray menu, screenshots and cleanup**
+  - **Why:** the remaining parts must match the new design.
+  - **What:** tray texts, new README screenshots, removal of unused views, styles and strings, the old mockup is replaced by the new one.
+  - **Spec:** §4.4.
+  - **Depends on:** T-81, T-83, T-84, T-85, T-86
+  - **Done when:** no unused resources; the README shows the new interface.
+
+---
+
 ## Open questions
 
 This is where the agent writes the ambiguities of the spec and the decisions that need the user. Format: `- [ ] Q-NN (task T-xx): question — options — recommendation`.
