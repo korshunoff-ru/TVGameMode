@@ -133,6 +133,10 @@ The project documents are written in Russian.
 | [`docs/edge-cases.md`](docs/edge-cases.md) | edge cases and how they are handled |
 | [`CLAUDE.md`](CLAUDE.md) | coding rules and working agreement for the project |
 
+## License
+
+[MIT](LICENSE)
+
 ## Contributing
 
 The code rules are strict: no comments, methods up to 20 lines, classes up to 200, `TreatWarningsAsErrors`. They are described in `CLAUDE.md`. Before opening a pull request run the three commands from "Building from source": CI checks the same things.
