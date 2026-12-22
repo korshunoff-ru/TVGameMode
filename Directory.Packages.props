@@ -11,7 +11,7 @@
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Windows.CsWin32" Version="0.3.382" />
     <PackageVersion Include="NAudio.Wasapi" Version="2.4.0" />
     <PackageVersion Include="ppy.SDL3-CS" Version="2026.1217.0" />
