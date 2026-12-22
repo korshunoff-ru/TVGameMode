@@ -71,10 +71,7 @@ public sealed class SetupWizardViewModelTests : IDisposable
     {
         await StartCleanAsync();
         Next();
-        _fixture.Devices.PcMonitorId = "pc-monitor";
-        _fixture.Devices.TvMonitorId = "tv-monitor";
-        _fixture.Devices.PcProfile.AudioId = "pc-audio";
-        _fixture.Devices.TvProfile.AudioId = "tv-audio";
+        ChooseDevices();
         Next();
         PressCombo();
         Next();
@@ -120,6 +117,24 @@ public sealed class SetupWizardViewModelTests : IDisposable
         Wizard.IsStep.ShouldBeFalse();
         Wizard.Finish.Buttons.ShouldBe(["X", "Y"]);
         Wizard.Finish.TvText.ShouldBe(Strings.FinishTvManual);
+    }
+
+    [Fact]
+    public async Task Steam_link_can_be_chosen_in_the_settings_right_after_the_hdmi_setup()
+    {
+        await StartCleanAsync();
+        Next();
+        ChooseDevices();
+        Next();
+        PressCombo();
+        Next();
+        Next();
+        Wizard.CompleteCommand.Execute(null);
+        Wizard.NextCommand.CanExecuteChanged += (_, _) => Wizard.NextCommand.CanExecute(null);
+
+        _fixture.PlayOnTv.UseSteamLink = true;
+
+        Stored.SmartTv.UseSteamLink.ShouldBeTrue();
     }
 
     [Fact]
@@ -218,6 +233,14 @@ public sealed class SetupWizardViewModelTests : IDisposable
     {
         Wizard.NextCommand.CanExecute(null).ShouldBeTrue();
         Wizard.NextCommand.Execute(null);
+    }
+
+    private void ChooseDevices()
+    {
+        _fixture.Devices.PcMonitorId = "pc-monitor";
+        _fixture.Devices.TvMonitorId = "tv-monitor";
+        _fixture.Devices.PcProfile.AudioId = "pc-audio";
+        _fixture.Devices.TvProfile.AudioId = "tv-audio";
     }
 
     private void PressCombo()

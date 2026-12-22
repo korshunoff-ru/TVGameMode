@@ -556,6 +556,13 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Done when:** tests for every item; the notice window has no logic to test.
   - **Not checked by hand:** the notice in a real session, a real update through the button (there is no newer release yet).
 
+- [x] **T-94 Steam Link chosen after the HDMI wizard is not saved**
+  - **Why:** a user report: the choice in "Play on TV" returned to HDMI after leaving the settings. The finished wizard stayed on the fourth step, the Steam Link path has only three, and the exception interrupted saving.
+  - **What:** the wizard step never goes beyond the steps of the chosen path.
+  - **Spec:** §4.2a, §4.3.
+  - **Depends on:** T-85
+  - **Done when:** a test: Steam Link chosen in the settings right after the HDMI wizard is stored.
+
 ---
 
 ## Open questions

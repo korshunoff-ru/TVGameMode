@@ -49,7 +49,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject, ILanguageAw
 
     public bool IsNeeded => !SettingsCompleteness.IsComplete(_session.Current);
 
-    public SetupStep Step => Steps[_index];
+    public SetupStep Step => Steps[Math.Min(_index, Steps.Count - 1)];
 
     public string StepText => string.Format(CultureInfo.CurrentCulture, Strings.WizardStep, _index + 1, Steps.Count);
 
