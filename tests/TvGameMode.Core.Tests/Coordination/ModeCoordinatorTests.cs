@@ -82,7 +82,7 @@ public sealed class ModeCoordinatorTests
 
         Coordinator.State.ActiveMode.ShouldBe(Mode.Pc);
         Coordinator.State.Status.ShouldBe(StatusKind.Error);
-        _fixture.Store.UpdateCount.ShouldBe(0);
+        _fixture.Store.Current.LastMode.ShouldBeNull();
     }
 
     [Fact]

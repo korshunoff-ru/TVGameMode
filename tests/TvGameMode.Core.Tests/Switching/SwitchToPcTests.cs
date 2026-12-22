@@ -112,4 +112,15 @@ public sealed class SwitchToPcTests
         result.Failures.ShouldContain(failure => failure.Kind == FailureKind.TvPowerOffFailed);
         _fixture.Tv.PowerControl.TurnOffCount.ShouldBe(1);
     }
+
+    [Fact]
+    public async Task Switching_to_pc_returns_the_tv_to_the_remembered_source()
+    {
+        _fixture.Settings = _fixture.Settings with { PreviousTvSource = Core.Tv.TvSource.Hdmi(3) };
+
+        await _fixture.RunAsync(Mode.Pc);
+
+        _fixture.Tv.SourceControl.Restored.ShouldBe([Core.Tv.TvSource.Hdmi(3)]);
+        _fixture.Store.Current.PreviousTvSource.ShouldBeNull();
+    }
 }

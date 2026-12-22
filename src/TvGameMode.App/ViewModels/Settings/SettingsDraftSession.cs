@@ -62,7 +62,13 @@ public sealed class SettingsDraftSession
         Issues.FirstOrDefault(issue => issue.Field == field) is { } found ? SettingsErrorTexts.Of(found) : null;
 
     public AppSettings ApplyTo(AppSettings live) =>
-        Current with { Combo = live.Combo, Pairings = live.Pairings, LastMode = live.LastMode };
+        Current with
+        {
+            Combo = live.Combo,
+            Pairings = live.Pairings,
+            LastMode = live.LastMode,
+            PreviousTvSource = live.PreviousTvSource,
+        };
 
     private static AppSettings ConsistentShell(AppSettings settings) =>
         settings with { App = settings.App with { CloseToTray = settings.App.CloseToTray && settings.App.TrayIcon } };
@@ -76,5 +82,11 @@ public sealed class SettingsDraftSession
         };
 
     private AppSettings KeepSavedImmediately(AppSettings settings) =>
-        settings with { Combo = _original.Combo, Pairings = _original.Pairings, LastMode = _original.LastMode };
+        settings with
+        {
+            Combo = _original.Combo,
+            Pairings = _original.Pairings,
+            LastMode = _original.LastMode,
+            PreviousTvSource = _original.PreviousTvSource,
+        };
 }

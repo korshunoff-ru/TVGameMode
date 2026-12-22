@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace TvGameMode.Tv.WebOs;
 
-public sealed record WebOsMessage(string Type, string? Id, string? ClientKey, string? PairingType, bool? ReturnValue)
+public sealed record WebOsMessage(string Type, string? Id, string? ClientKey, string? PairingType, bool? ReturnValue, string? AppId)
 {
     public static WebOsMessage? Parse(string text)
     {
@@ -28,6 +28,7 @@ public sealed record WebOsMessage(string Type, string? Id, string? ClientKey, st
             root["id"]?.GetValue<string>(),
             payload?["client-key"]?.GetValue<string>(),
             payload?["pairingType"]?.GetValue<string>(),
-            payload?["returnValue"]?.GetValue<bool>());
+            payload?["returnValue"]?.GetValue<bool>(),
+            payload?["appId"]?.GetValue<string>());
     }
 }

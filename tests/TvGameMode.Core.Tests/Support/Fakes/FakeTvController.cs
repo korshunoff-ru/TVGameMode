@@ -21,6 +21,10 @@ public sealed class FakeTvController(CallLog? log = null) : ITvController
 
     public ITvInputReader ActiveInput => InputReader;
 
+    public FakeTvSourceControl SourceControl { get; } = new(log);
+
+    public ITvSourceControl Source => SourceControl;
+
     public ITvPower Power => PowerControl;
 
     public ITvWakeUp WakeUp => WakeUpControl;

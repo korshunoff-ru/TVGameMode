@@ -9,7 +9,7 @@ public static class WebOsMessages
     private const string ManifestAppVersion = "1.0";
     private const int ManifestVersion = 1;
 
-    private static readonly string[] Permissions = ["LAUNCH", "CONTROL_POWER", "CONTROL_INPUT_TV", "READ_INSTALLED_APPS"];
+    private static readonly string[] Permissions = ["LAUNCH", "CONTROL_POWER", "CONTROL_INPUT_TV", "READ_INSTALLED_APPS", "READ_RUNNING_APPS"];
 
     public static string Register(Secret? clientKey)
     {

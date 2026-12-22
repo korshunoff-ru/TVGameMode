@@ -61,6 +61,7 @@ public static class UiRegistration
         services
             .AddSingleton<DeviceCatalog>()
             .AddSingleton<SettingsDraftSession>()
+            .AddSingleton<InstalledPathsFiller>()
             .AddSingleton<SettingsSaveService>()
             .AddSingleton<ProfileEditorFactory>()
             .AddSingleton<IFilePicker, WpfFilePicker>()

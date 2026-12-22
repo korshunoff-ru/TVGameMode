@@ -19,12 +19,13 @@ public sealed class SwitchToTvTests
         [
             "tv.probe",
             "tv.wakeup",
-            "tv.input",
+            "tv.source.capture",
+            "steam.launch",
             "display.snapshot",
             "display.apply",
             "audio.default",
             "audio.volume",
-            "steam.launch",
+            "tv.input",
         ]);
     }
 
@@ -162,8 +163,8 @@ public sealed class SwitchToTvTests
         _fixture.Tv.InputSwitcher.NeverResponds = true;
         var run = _fixture.RunAsync(Mode.Tv);
 
-        await _fixture.Time.AdvanceWhenTimerCreatedAsync(3, TimeSpan.FromSeconds(3));
         await _fixture.Time.AdvanceWhenTimerCreatedAsync(4, TimeSpan.FromSeconds(3));
+        await _fixture.Time.AdvanceWhenTimerCreatedAsync(5, TimeSpan.FromSeconds(3));
         var result = await run;
 
         result.Outcome.ShouldBe(SwitchOutcome.CompletedWithWarnings);
@@ -187,5 +188,50 @@ public sealed class SwitchToTvTests
 
         result.Outcome.ShouldBe(SwitchOutcome.Success);
         _fixture.Audio.DefaultsSet.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_moves_the_picture_only_after_big_picture_is_open()
+    {
+        _fixture.Steam.IsBigPictureOpening = false;
+        var run = _fixture.RunAsync(Mode.Tv);
+        await _fixture.Time.WaitForTimersAsync(4);
+
+        _fixture.Display.Applied.ShouldBeEmpty();
+        _fixture.Steam.State = Core.Steam.SteamState.BigPicture;
+        _fixture.Time.Advance(TimeSpan.FromMilliseconds(500));
+        var result = await run;
+
+        result.Outcome.ShouldBe(SwitchOutcome.Success);
+        _fixture.Display.Applied.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_with_extended_screens_opens_steam_after_the_picture()
+    {
+        _fixture.Settings = _fixture.Settings with { TvProfile = _fixture.Settings.TvProfile with { Topology = Topology.Extend } };
+
+        await _fixture.RunAsync(Mode.Tv);
+
+        var entries = _fixture.Log.Entries.ToList();
+        entries.IndexOf("steam.launch").ShouldBeGreaterThan(entries.IndexOf("display.apply"));
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_remembers_what_the_tv_was_showing()
+    {
+        await _fixture.RunAsync(Mode.Tv);
+
+        _fixture.Store.Current.PreviousTvSource.ShouldBe(Core.Tv.TvSource.App("netflix"));
+    }
+
+    [Fact]
+    public async Task Repeated_switch_to_tv_keeps_the_remembered_source()
+    {
+        _fixture.Settings = _fixture.Settings with { LastMode = Mode.Tv, PreviousTvSource = Core.Tv.TvSource.Hdmi(1) };
+
+        await _fixture.RunAsync(Mode.Tv);
+
+        _fixture.Store.Current.PreviousTvSource.ShouldBe(Core.Tv.TvSource.Hdmi(1));
     }
 }

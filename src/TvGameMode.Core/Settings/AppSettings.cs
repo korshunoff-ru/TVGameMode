@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using TvGameMode.Core.Domain;
 using TvGameMode.Core.Security;
+using TvGameMode.Core.Tv;
 
 namespace TvGameMode.Core.Settings;
 
@@ -9,6 +10,8 @@ public sealed record AppSettings
     public int SchemaVersion { get; init; } = Defaults.SchemaVersion;
 
     public Mode? LastMode { get; init; }
+
+    public TvSource? PreviousTvSource { get; init; }
 
     public DisplayAssignment Displays { get; init; } = new();
 

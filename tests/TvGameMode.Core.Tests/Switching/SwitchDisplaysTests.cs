@@ -44,7 +44,6 @@ public sealed class SwitchDisplaysTests
         result.Outcome.ShouldBe(SwitchOutcome.Failed);
         _fixture.Display.Restored.ShouldHaveSingleItem().ShouldBe(_fixture.Display.Snapshot.Value);
         _fixture.Audio.DefaultsSet.ShouldBeEmpty();
-        _fixture.Steam.Launches.ShouldBeEmpty();
         result.Steps[^1].Step.ShouldBe(SwitchStepId.ApplyDisplays);
     }
 

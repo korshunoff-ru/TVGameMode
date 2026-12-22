@@ -198,6 +198,7 @@ Smart TV and Steam are optional. While the app is not configured, switching from
 * **Manual input:** `IP address` (IPv4) and `MAC address` (`AA:BB:CC:DD:EE:FF` or with `-`). If the IP is changed manually, the card selection is cleared, the name becomes `TV <IP>` and the pairing status is reset (it is bound to the pair "platform + IP").
 * **IP change by DHCP:** if the TV does not answer at the saved IP, the app searches for it in the background by UUID (SSDP) or MAC (ARP), updates the IP itself and writes `WARN` to the log. The hint recommends reserving the IP for the TV on the router.
 * **The "Turn the TV on (Wake-on-LAN)" toggle** and the stepper **"Wait for the TV to boot"** `1.0–20.0 s`, step `0.5`, default `5.0`. This is the **maximum** wait: the app checks whether the TV answers every 500 ms and continues as soon as it has.
+* **Path to adb.exe** (Android TV): if no path is saved, the field is prefilled with the downloaded Platform-Tools copy. Path fields and their buttons have the same height.
 * **HDMI input:** a dropdown with an HDMI icon. For Android TV the list is taken from the TV (the `HDMI n` inputs from `dumpsys tv_input`); for webOS and Tizen, or until the TV has answered, it is `HDMI 1–4`. The saved input stays in the list even if the TV does not report it. The item text is vertically centered in the row. The input on which the TV is open right now is marked only with a green dot, without a caption. The state is read when the tab is opened and after the HDMI test. If the platform cannot report the input (webOS, Tizen) or the TV did not answer, there is no mark.
 * **The "Turn the TV off when returning to the PC" toggle** (off by default).
 * **Platform** (segmented):
@@ -208,7 +209,7 @@ Smart TV and Steam are optional. While the app is not configured, switching from
 
 #### Tab 3: "General"
 * **Steam block:**
-  * `Path to steam.exe` and a `Browse…` button. If the field is empty, the path is taken from the registry. If the file at the path does not exist, the field is highlighted as an error on save.
+  * `Path to steam.exe` and a `Browse…` button. If no path is saved, the field is prefilled with the installed Steam found through the registry. If the file at the path does not exist, the field is highlighted as an error on save.
   * `Start Steam if it is not running` (on by default).
   * `Open in Big Picture` (on by default).
   * `Close Big Picture when returning to the PC` (off by default).
@@ -242,31 +243,37 @@ Smart TV and Steam are optional. While the app is not configured, switching from
 * Steps run sequentially on a background thread, the UI is updated through the `Dispatcher`.
 * **There is one critical step: applying the display configuration.** If it fails, the pipeline is aborted, the app tries to restore the configuration snapshot taken before the switch, and the mode stays as it was (`ERR`, an `error` toast, a red status).
 * The other steps are **not critical**: an error is written as `WARN`/`ERR`, the pipeline continues, and the final status is `Switched with warnings`.
-* Every network step has its own timeout; the whole pipeline cannot last longer than `bootWaitSec + displayDelaySec + 20 s`.
+* Every network step has its own timeout; the whole pipeline cannot last longer than `bootWaitSec + displayDelaySec + 50 s`.
 
 ### 5.1. Switching to the TV
-1. *(If TV control is enabled)* **Check whether the TV answers:** a TCP connection to the platform control port (webOS `3001`, Tizen `8002`, ADB `connectPort`), timeout 1 s.
+The picture reaches the TV only when Steam is already there.
+
+1. *(If TV control is enabled)* **Check whether the TV answers:** a TCP connection to the platform control port, timeout 1 s.
    * Not answering and WoL is on: send a Magic Packet (3 packets with a 100 ms interval to `255.255.255.255:9` and to the subnet broadcast address) and check for an answer every 500 ms up to `bootWaitSec`.
-   * Still not answering: `ERR` in the log, a `warn` toast "The TV did not respond — HDMI input not switched", **step 2 is skipped**.
-2. *(If TV control is enabled and the TV answers)* The command to switch the input to the selected HDMI (timeout 3 s, 1 retry).
-3. **A snapshot of the current display configuration**, then applying the TV profile: topology, resolution and refresh rate, primary display, HDR. If `SetDisplayConfig` returned an error, the fallback `DisplaySwitch.exe /<topology>` is used (without resolution and HDR, with `WARN`). If that did not help either, it is a critical error (see the general rules).
-4. The `displayDelaySec` pause.
-5. **Audio:** wait for the TV audio device to appear (3 attempts at 1 s intervals, plus a subscription to `OnDeviceAdded`/`OnDeviceStateChanged`), make it the default (`eConsole` + `eMultimedia`, and `eCommunications` if enabled). If the device never appeared, `WARN` and go to step 7.
-6. *(If "Change volume" is on)* set the volume level (`SetMasterVolumeLevelScalar`) and clear mute.
-7. **Steam:**
+   * Still not answering: `ERR` in the log, a `warn` toast "The TV did not respond — HDMI input not switched", the TV steps below are skipped.
+2. *(If TV control is enabled and the TV answers)* **Remember what the TV is showing:** the HDMI input or the app in the foreground. It is saved to the config and is not overwritten by a repeated switch to the TV.
+3. *(If the TV display is not connected yet)* Switch the TV to the selected HDMI, so that Windows sees the display.
+4. **Steam** (skipped if the required display is not connected):
    * Not running, autostart on: start `steam.exe -bigpicture` (or without the flag if Big Picture is off).
    * Not running, autostart off: `INFO` in the log, do nothing.
    * Running, Big Picture on: `steam://open/bigpicture`.
+   * If Big Picture is expected, wait for its window up to 30 s, then `WARN` and continue.
    * A missing `steam.exe` gives `ERR` (see §6).
-8. **Finish:** `lastMode = tv` is saved to the config, the UI, the tray and the log are updated, and a notification is shown (by the rules of §4.3).
+   * With the `Extend` topology this step runs after step 7, so that Big Picture opens on the TV.
+5. **A snapshot of the current display configuration**, then applying the TV profile: topology, resolution and refresh rate, primary display, HDR. If `SetDisplayConfig` returned an error, the fallback `DisplaySwitch.exe /<topology>` is used (without resolution and HDR, with `WARN`). If that did not help either, it is a critical error (see the general rules).
+6. The `displayDelaySec` pause.
+7. **Audio:** wait for the TV audio device to appear (3 attempts at 1 s intervals, plus a subscription to `OnDeviceAdded`/`OnDeviceStateChanged`), make it the default (`eConsole` + `eMultimedia`, and `eCommunications` if enabled). If the device never appeared, `WARN`. *(If "Change volume" is on)* set the volume level (`SetMasterVolumeLevelScalar`) and clear mute.
+8. *(If TV control is enabled and the TV answers)* The command to switch the input to the selected HDMI (timeout 3 s, 1 retry).
+9. **Finish:** `lastMode = tv` is saved to the config, the UI, the tray and the log are updated, and a notification is shown (by the rules of §4.3).
 
 ### 5.2. Switching to the PC
 1. *(If "Close Big Picture" is on and Big Picture is open)* `steam://close/bigpicture`. **Done first**, while the TV is still active, so that the Big Picture window does not stay on a turned-off screen.
-2. A snapshot of the current display configuration and applying the PC profile (the same rules as in step 3 of §5.1).
-3. **Audio** of the PC audio device (3 attempts at 1 s if the device is disconnected, for example a USB headset is not plugged in).
-4. *(If "Change volume" is on)* set the volume.
-5. *(If TV control is enabled and "Turn the TV off when returning to the PC" is on)* turn the TV off (webOS `ssap://system/turnOff`, Tizen `KEY_POWER`, Android `KEYCODE_SLEEP`). Timeout 3 s, an error gives `WARN`.
-6. **Finish:** `lastMode = pc`, UI, tray, log, notification.
+2. *(If TV control is enabled and a source was remembered)* Return the TV to it (timeout 3 s, 1 retry, an error gives `WARN`).
+3. A snapshot of the current display configuration and applying the PC profile (the same rules as in step 5 of §5.1).
+4. **Audio** of the PC audio device (3 attempts at 1 s if the device is disconnected, for example a USB headset is not plugged in).
+5. *(If "Change volume" is on)* set the volume.
+6. *(If TV control is enabled and "Turn the TV off when returning to the PC" is on)* turn the TV off (webOS `ssap://system/turnOff`, Tizen `KEY_POWER`, Android `KEYCODE_SLEEP`). Timeout 3 s, an error gives `WARN`.
+7. **Finish:** `lastMode = pc`, UI, tray, log, notification.
 
 ---
 

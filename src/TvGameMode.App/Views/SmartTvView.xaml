@@ -261,7 +261,7 @@
                 </Grid.ColumnDefinitions>
                 <c:ValidatedTextBox FontFamily="{StaticResource MonoFont}" FontSize="12"
                                     Text="{Binding AdbPath, UpdateSourceTrigger=PropertyChanged}" ErrorText="{Binding AdbPathError}" />
-                <Button Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top" Height="34" Padding="14,0"
+                <Button Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top" Height="{StaticResource FieldHeight}" Padding="14,0"
                         Command="{Binding BrowseAdbCommand}" Content="{DynamicResource Str_SmartTvAdbBrowse}"
                         Style="{StaticResource SecondaryButtonStyle}" />
               </Grid>

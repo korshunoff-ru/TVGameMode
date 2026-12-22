@@ -600,9 +600,6 @@
   <data name="GeneralSteamPathLabel" xml:space="preserve">
     <value>Path to steam.exe</value>
   </data>
-  <data name="GeneralSteamPathHint" xml:space="preserve">
-    <value>(empty — find via the registry)</value>
-  </data>
   <data name="GeneralBrowse" xml:space="preserve">
     <value>Browse…</value>
   </data>
@@ -670,7 +667,7 @@
     <value>adb.exe not found</value>
   </data>
   <data name="SmartTvAdbPathLabel" xml:space="preserve">
-    <value>Path to adb.exe (empty: the downloaded Platform-Tools copy)</value>
+    <value>Path to adb.exe</value>
   </data>
   <data name="SmartTvAdbBrowse" xml:space="preserve">
     <value>Choose adb.exe…</value>
@@ -995,5 +992,11 @@
   </data>
   <data name="ToastHdmiOkBody" xml:space="preserve">
     <value>The input was switched to HDMI {0}.</value>
+  </data>
+  <data name="StepCaptureTvSource" xml:space="preserve">
+    <value>Saving the TV source</value>
+  </data>
+  <data name="StepRestoreTvSource" xml:space="preserve">
+    <value>Restoring the TV source</value>
   </data>
 </root>

@@ -8,6 +8,8 @@ public sealed class AdbToolchain(PlatformToolsInstaller installer, AdbPaths path
 {
     public Uri LicenseAddress { get; } = new(PlatformToolsSource.LicenseUrl);
 
+    public string? FindDownloaded() => files.Exists(paths.Executable) ? paths.Executable : null;
+
     public bool IsInstalled(string? customExecutable) =>
         files.Exists(string.IsNullOrWhiteSpace(customExecutable) ? paths.Executable : customExecutable);
 

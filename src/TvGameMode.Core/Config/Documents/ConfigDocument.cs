@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using TvGameMode.Core.Domain;
 using TvGameMode.Core.Settings;
+using TvGameMode.Core.Tv;
 
 namespace TvGameMode.Core.Config.Documents;
 
@@ -10,6 +11,8 @@ public sealed record ConfigDocument
 
     [JsonConverter(typeof(CamelCaseEnumConverter<Mode>))]
     public Mode? LastMode { get; init; }
+
+    public TvSource? PreviousTvSource { get; init; }
 
     public DisplaysDocument? Displays { get; init; }
 

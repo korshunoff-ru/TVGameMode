@@ -9,11 +9,12 @@ public sealed class SettingsSaveService(
     SettingsValidator validator,
     IObservableSettingsStore store,
     ModeCoordinator coordinator,
-    IAutostartService autostart)
+    IAutostartService autostart,
+    InstalledPathsFiller installedPaths)
 {
     public IReadOnlyList<SettingsIssue> MissingNow => SettingsCompleteness.FindMissing(store.Current);
 
-    public void Begin(SettingsDraftSession session) => session.Begin(store.Current);
+    public void Begin(SettingsDraftSession session) => session.Begin(installedPaths.Fill(store.Current));
 
     public async Task<SaveResult> SaveAsync(SettingsDraftSession session, CancellationToken cancellationToken)
     {

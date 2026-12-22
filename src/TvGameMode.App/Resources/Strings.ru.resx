@@ -600,9 +600,6 @@
   <data name="GeneralSteamPathLabel" xml:space="preserve">
     <value>Путь к steam.exe</value>
   </data>
-  <data name="GeneralSteamPathHint" xml:space="preserve">
-    <value>(пусто — найти через реестр)</value>
-  </data>
   <data name="GeneralBrowse" xml:space="preserve">
     <value>Обзор…</value>
   </data>
@@ -670,7 +667,7 @@
     <value>Файл adb.exe не найден</value>
   </data>
   <data name="SmartTvAdbPathLabel" xml:space="preserve">
-    <value>Путь к adb.exe (пусто: скачанная копия Platform-Tools)</value>
+    <value>Путь к adb.exe</value>
   </data>
   <data name="SmartTvAdbBrowse" xml:space="preserve">
     <value>Указать adb.exe…</value>
@@ -995,5 +992,11 @@
   </data>
   <data name="ToastHdmiOkBody" xml:space="preserve">
     <value>Вход переключён на HDMI {0}.</value>
+  </data>
+  <data name="StepCaptureTvSource" xml:space="preserve">
+    <value>Запоминаем источник на ТВ</value>
+  </data>
+  <data name="StepRestoreTvSource" xml:space="preserve">
+    <value>Возвращаем источник на ТВ</value>
   </data>
 </root>

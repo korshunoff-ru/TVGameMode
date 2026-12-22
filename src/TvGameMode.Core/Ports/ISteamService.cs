@@ -5,6 +5,8 @@ namespace TvGameMode.Core.Ports;
 
 public interface ISteamService
 {
+    string? FindExecutable();
+
     Task<SteamState> GetStateAsync(CancellationToken cancellationToken);
 
     Task<StepResult> LaunchAsync(SteamLaunchRequest request, CancellationToken cancellationToken);

@@ -446,6 +446,13 @@ The reference for look and behaviour is the mockup `docs/tv_game_mode.html`. Vie
 
 ---
 
+- [x] **T-70 Steam before the picture, returning the TV source, prefilled paths**
+  - **Why:** the TV must show Steam, not the desktop, and return to what it showed before.
+  - **What:** the pipeline order of §5.1 and §5.2; `ITvSourceControl`; `steam.exe` and `adb.exe` fields are prefilled and as tall as their buttons.
+  - **Spec:** §4.3, §5.
+  - **Depends on:** T-50.
+  - **Done when:** unit tests are green. Check on hardware: switch to the TV from an app and from another HDMI input, switch back, the TV returns to it.
+
 ## Open questions
 
 This is where the agent writes the ambiguities of the spec and the decisions that need the user. Format: `- [ ] Q-NN (task T-xx): question — options — recommendation`.

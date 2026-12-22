@@ -11,6 +11,7 @@ internal static class SettingsDocumentMapper
         new()
         {
             LastMode = document.LastMode,
+            PreviousTvSource = document.PreviousTvSource,
             Displays = SelectionMapper.ReadDisplays(document.Displays),
             PcProfile = ProfileMapper.Read(document.Profiles?.Pc, Defaults.PcTopology),
             TvProfile = ProfileMapper.Read(document.Profiles?.Tv, Defaults.TvTopology),
@@ -26,6 +27,7 @@ internal static class SettingsDocumentMapper
         new()
         {
             LastMode = settings.LastMode,
+            PreviousTvSource = settings.PreviousTvSource,
             Displays = SelectionMapper.WriteDisplays(settings.Displays),
             Profiles = new ProfilesDocument
             {

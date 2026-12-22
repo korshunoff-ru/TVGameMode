@@ -102,13 +102,16 @@ public sealed class SwitchFixture
             new EnsureTvAwakeStep(Reachability, WakeOnLan, resolver),
             new RelocateTvStep(new TvRelocation(Relocator, Store), Reachability, resolver),
             new WakeTvStep(resolver, runner),
-            new SwitchTvInputStep(resolver, runner, revoker),
+            new CaptureTvSourceStep(resolver, runner, Store),
+            new ConnectTvDisplayStep(new TvInputCommand(resolver, runner, revoker), Display),
+            new SwitchTvInputStep(new TvInputCommand(resolver, runner, revoker)),
+            new RestoreTvSourceStep(resolver, runner, Store),
             new CloseBigPictureStep(Steam),
             new ApplyDisplaysStep(Display),
             new DisplayDelayStep(Time),
             new SwitchAudioStep(Audio, Time),
             new SetVolumeStep(Audio),
-            new StartSteamStep(Steam),
+            new StartSteamStep(Steam, Display, Time),
             new TurnOffTvStep(resolver, runner, revoker),
         ];
     }

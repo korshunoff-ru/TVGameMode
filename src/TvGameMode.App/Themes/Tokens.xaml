@@ -133,4 +133,5 @@
       </Setter.Value>
     </Setter>
   </Style>
+  <sys:Double x:Key="FieldHeight">40</sys:Double>
 </ResourceDictionary>

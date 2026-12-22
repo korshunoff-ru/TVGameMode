@@ -37,6 +37,8 @@ public sealed partial class AdbToolsViewModel : ObservableObject
         {
             var result = await _toolchain.InstallAsync(cancellationToken);
             _reporter.AdbInstallFinished(result);
+            if (result.IsSuccess && _toolchain.FindDownloaded() is { } path)
+                _draft.SetAdbPath(path);
         }
         finally
         {

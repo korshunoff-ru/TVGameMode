@@ -53,7 +53,7 @@ public sealed class ShellFixture : IDisposable
         RefreshDevices();
         Session = new SettingsDraftSession();
         Validator = CreateValidator();
-        Saver = new SettingsSaveService(Validator, Coordinator.Store, Coordinator.Coordinator, Autostart);
+        Saver = new SettingsSaveService(Validator, Coordinator.Store, Coordinator.Coordinator, Autostart, new InstalledPathsFiller(Coordinator.Switch.Steam, Toolchain));
         ScreensAndAudio = new ScreensAndAudioViewModel(Session, Catalog, new ProfileEditorFactory(Session, Catalog), Toasts);
         General = new GeneralSettingsViewModel(Session, Gamepad, Picker, Ui);
         Draft = new TvDraft(Session, Validator, Coordinator.Store);

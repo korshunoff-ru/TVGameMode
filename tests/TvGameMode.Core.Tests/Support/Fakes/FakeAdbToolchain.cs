@@ -15,6 +15,10 @@ public sealed class FakeAdbToolchain : IAdbToolchain
 
     public int InstallCount { get; private set; }
 
+    public string? DownloadedPath { get; set; }
+
+    public string? FindDownloaded() => IsDefaultInstalled ? DownloadedPath : null;
+
     public bool IsInstalled(string? customExecutable) =>
         string.IsNullOrWhiteSpace(customExecutable) ? IsDefaultInstalled : InstalledPaths.Contains(customExecutable);
 

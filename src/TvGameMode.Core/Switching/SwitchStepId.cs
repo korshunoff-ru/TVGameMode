@@ -5,6 +5,8 @@ public enum SwitchStepId
     EnsureTvAwake,
     RelocateTv,
     WakeTv,
+    CaptureTvSource,
+    ConnectTvDisplay,
     SwitchTvInput,
     CloseBigPicture,
     ApplyDisplays,
@@ -12,5 +14,6 @@ public enum SwitchStepId
     SwitchAudio,
     SetVolume,
     StartSteam,
+    RestoreTvSource,
     TurnOffTv,
 }

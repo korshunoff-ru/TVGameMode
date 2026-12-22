@@ -47,14 +47,15 @@ public sealed class SwitchPipelineBehaviorTests
             SwitchStepId.EnsureTvAwake,
             SwitchStepId.RelocateTv,
             SwitchStepId.WakeTv,
-            SwitchStepId.SwitchTvInput,
+            SwitchStepId.CaptureTvSource,
+            SwitchStepId.StartSteam,
             SwitchStepId.ApplyDisplays,
             SwitchStepId.SwitchAudio,
             SwitchStepId.SetVolume,
-            SwitchStepId.StartSteam,
+            SwitchStepId.SwitchTvInput,
         ]);
-        progress.Reports.Select(report => report.Number).ShouldBe([1, 2, 3, 4, 5, 6, 7, 8]);
-        progress.Reports.ShouldAllBe(report => report.Total == 8);
+        progress.Reports.Select(report => report.Number).ShouldBe([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        progress.Reports.ShouldAllBe(report => report.Total == 9);
     }
 
     [Fact]
@@ -80,7 +81,7 @@ public sealed class SwitchPipelineBehaviorTests
         var run = _fixture.RunAsync(Mode.Tv);
         await WaitForCallAsync("display.apply");
 
-        _fixture.Time.Advance(TimeSpan.FromSeconds(24));
+        _fixture.Time.Advance(TimeSpan.FromSeconds(54));
         run.IsCompleted.ShouldBeFalse();
         _fixture.Time.Advance(TimeSpan.FromSeconds(1));
         var result = await run;
@@ -103,7 +104,7 @@ public sealed class SwitchPipelineBehaviorTests
         var run = _fixture.RunAsync(Mode.Tv);
         await WaitForCallAsync("display.apply");
 
-        _fixture.Time.Advance(TimeSpan.FromSeconds(33));
+        _fixture.Time.Advance(TimeSpan.FromSeconds(63));
         run.IsCompleted.ShouldBeFalse();
         _fixture.Time.Advance(TimeSpan.FromSeconds(1));
 
@@ -114,10 +115,11 @@ public sealed class SwitchPipelineBehaviorTests
     public async Task Timeout_after_displays_were_applied_completes_with_warnings()
     {
         _fixture.Steam.GetStateGate = new TaskCompletionSource();
+        _fixture.Settings = _fixture.Settings with { TvProfile = _fixture.Settings.TvProfile with { Topology = Core.Domain.Topology.Extend } };
         var run = _fixture.RunAsync(Mode.Tv);
         await WaitForCallAsync("audio.volume");
 
-        _fixture.Time.Advance(TimeSpan.FromSeconds(25));
+        _fixture.Time.Advance(TimeSpan.FromSeconds(55));
         var result = await run;
 
         result.Outcome.ShouldBe(SwitchOutcome.CompletedWithWarnings);

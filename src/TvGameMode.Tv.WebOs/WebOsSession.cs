@@ -20,11 +20,11 @@ public sealed class WebOsSession(ITvWebSocket socket) : IAsyncDisposable
     public Task<WebOsRegistration> AwaitApprovalAsync(CancellationToken cancellationToken) =>
         AwaitRegistrationAsync(stopAtPrompt: false, cancellationToken);
 
-    public async Task<WebOsReply> RequestAsync(WebOsCommand command, CancellationToken cancellationToken)
+    public async Task<WebOsResponse> RequestAsync(WebOsCommand command, CancellationToken cancellationToken)
     {
         var id = $"{WebOsProtocol.RequestIdPrefix}{++_requestCounter}";
         if (!await socket.TrySendAsync(WebOsMessages.Request(id, command), cancellationToken).ConfigureAwait(false))
-            return WebOsReply.Closed;
+            return new WebOsResponse(WebOsReply.Closed);
 
         return await AwaitReplyAsync(id, cancellationToken).ConfigureAwait(false);
     }
@@ -43,15 +43,15 @@ public sealed class WebOsSession(ITvWebSocket socket) : IAsyncDisposable
         return WebOsRegistration.Closed;
     }
 
-    private async Task<WebOsReply> AwaitReplyAsync(string id, CancellationToken cancellationToken)
+    private async Task<WebOsResponse> AwaitReplyAsync(string id, CancellationToken cancellationToken)
     {
         while (await socket.ReceiveAsync(cancellationToken).ConfigureAwait(false) is { } text)
         {
             if (WebOsMessage.Parse(text) is { } message && message.Id == id && ReplyTo(message) is { } reply)
-                return reply;
+                return new WebOsResponse(reply, message.AppId);
         }
 
-        return WebOsReply.Closed;
+        return new WebOsResponse(WebOsReply.Closed);
     }
 
     private static WebOsRegistration? Interpret(WebOsMessage message, bool stopAtPrompt) =>

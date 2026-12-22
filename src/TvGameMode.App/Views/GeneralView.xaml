@@ -12,10 +12,7 @@
     <Border Padding="16" Margin="0,0,0,16" Style="{StaticResource CardStyle}">
       <StackPanel>
         <TextBlock Margin="0,0,0,12" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Text="{DynamicResource Str_GeneralSteamTitle}" />
-        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}">
-          <Run Text="{DynamicResource Str_GeneralSteamPathLabel}" />
-          <Run Foreground="{StaticResource TextSubtleBrush}" Text="{DynamicResource Str_GeneralSteamPathHint}" />
-        </TextBlock>
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_GeneralSteamPathLabel}" />
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
@@ -24,7 +21,7 @@
           <c:ValidatedTextBox FontFamily="{StaticResource MonoFont}" FontSize="12"
                               Text="{Binding SteamPath, UpdateSourceTrigger=PropertyChanged}"
                               ErrorText="{Binding SteamPathError}" />
-          <Button Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top" Height="34"
+          <Button Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top" Height="{StaticResource FieldHeight}"
                   Command="{Binding BrowseCommand}" Content="{DynamicResource Str_GeneralBrowse}"
                   Style="{StaticResource SecondaryButtonStyle}" Padding="14,0" />
         </Grid>

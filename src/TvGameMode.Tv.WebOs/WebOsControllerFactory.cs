@@ -17,6 +17,7 @@ public sealed class WebOsControllerFactory(ITvWebSocketConnector connector, Time
             WebOsProtocol.ControlPort,
             new WebOsInputSwitcher(executor, target),
             new NoInputReader(),
+            new WebOsSourceControl(executor, target),
             new WebOsPower(executor, target),
             new NoWakeUp(),
             new WebOsPairing(connector, time));

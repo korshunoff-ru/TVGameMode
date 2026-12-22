@@ -8,11 +8,17 @@ public sealed class FakeSteamService(CallLog? log = null) : ISteamService
 {
     public SteamState State { get; set; } = SteamState.NotRunning;
 
+    public string? ExecutablePath { get; set; }
+
+    public string? FindExecutable() => ExecutablePath;
+
     public StepResult LaunchResult { get; set; } = StepResult.Success;
 
     public StepResult OpenBigPictureResult { get; set; } = StepResult.Success;
 
     public StepResult CloseBigPictureResult { get; set; } = StepResult.Success;
+
+    public bool IsBigPictureOpening { get; set; } = true;
 
     public Exception? ExceptionOnGetState { get; set; }
 
@@ -39,6 +45,7 @@ public sealed class FakeSteamService(CallLog? log = null) : ISteamService
     {
         log?.Record("steam.launch");
         Launches.Add(request);
+        OpenBigPictureWhen(LaunchResult.IsSuccess && request.InBigPicture);
         return Task.FromResult(LaunchResult);
     }
 
@@ -46,6 +53,7 @@ public sealed class FakeSteamService(CallLog? log = null) : ISteamService
     {
         log?.Record("steam.open-bp");
         OpenBigPictureCount++;
+        OpenBigPictureWhen(OpenBigPictureResult.IsSuccess);
         return Task.FromResult(OpenBigPictureResult);
     }
 
@@ -54,5 +62,11 @@ public sealed class FakeSteamService(CallLog? log = null) : ISteamService
         log?.Record("steam.close-bp");
         CloseBigPictureCount++;
         return Task.FromResult(CloseBigPictureResult);
+    }
+
+    private void OpenBigPictureWhen(bool isAccepted)
+    {
+        if (isAccepted && IsBigPictureOpening)
+            State = SteamState.BigPicture;
     }
 }

@@ -10,6 +10,8 @@ public interface ITvController
 
     ITvInputReader ActiveInput { get; }
 
+    ITvSourceControl Source { get; }
+
     ITvPower Power { get; }
 
     ITvWakeUp WakeUp { get; }

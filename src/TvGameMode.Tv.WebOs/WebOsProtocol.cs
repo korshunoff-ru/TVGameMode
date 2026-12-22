@@ -9,6 +9,8 @@ public static class WebOsProtocol
     public const string RequestIdPrefix = "cmd_";
     public const string SwitchInputUri = "ssap://tv/switchInput";
     public const string TurnOffUri = "ssap://system/turnOff";
+    public const string ForegroundAppUri = "ssap://com.webos.applicationManager/getForegroundAppInfo";
+    public const string LaunchUri = "ssap://system.launcher/launch";
     public const string HdmiInputPrefix = "HDMI_";
     public const string RegisterType = "register";
     public const string RequestType = "request";
