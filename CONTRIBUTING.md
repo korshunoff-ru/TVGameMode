@@ -22,4 +22,4 @@ The language then appears in the header selector by itself, named in its own lan
 
 ## Reporting TV problems
 
-webOS and Tizen are implemented but not verified on real TVs. If something fails, open a bug report with the TV model, firmware and the log (Settings → Logs → Copy).
+Smart TV control supports Android TV only. If something fails, open a bug report with the TV model, firmware and the log (Settings → Logs → Copy).

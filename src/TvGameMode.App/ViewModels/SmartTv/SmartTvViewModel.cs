@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TvGameMode.App.Resources;
 using TvGameMode.App.ViewModels.Common;
-using TvGameMode.Core.Domain;
 using TvGameMode.Core.Tv;
 using TvGameMode.Core.Validation;
 
@@ -11,13 +10,6 @@ namespace TvGameMode.App.ViewModels.SmartTv;
 
 public sealed partial class SmartTvViewModel : ObservableObject
 {
-    private readonly CultureCached<IReadOnlyList<ChoiceItem<TvPlatform>>> _platformOptions = new(() =>
-    [
-        new(TvPlatform.Webos, Strings.PlatformWebOs),
-        new(TvPlatform.Android, Strings.PlatformAndroid),
-        new(TvPlatform.Tizen, Strings.PlatformTizen),
-    ]);
-
     private readonly TvDraft _draft;
     private readonly TvInputProbe _inputProbe;
     private IReadOnlyList<DeviceOption> _hdmiOptions;
@@ -42,8 +34,6 @@ public sealed partial class SmartTvViewModel : ObservableObject
     public TvTestsViewModel Tests { get; }
 
     public AdbToolsViewModel AdbTools { get; }
-
-    public IReadOnlyList<ChoiceItem<TvPlatform>> PlatformOptions => _platformOptions.Value;
 
     public IReadOnlyList<DeviceOption> HdmiOptions
     {
@@ -106,11 +96,5 @@ public sealed partial class SmartTvViewModel : ObservableObject
     {
         get => _draft.Tv.TurnOffOnPc;
         set => _draft.Edit(tv => tv with { TurnOffOnPc = value });
-    }
-
-    public TvPlatform Platform
-    {
-        get => _draft.Tv.Platform;
-        set => _draft.Edit(tv => tv with { Platform = value });
     }
 }

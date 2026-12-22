@@ -7,7 +7,7 @@ public sealed class AdbPairingRule : ISettingsRule
     public IReadOnlyList<SettingsIssue> Check(SettingsDraft draft)
     {
         var tv = draft.Settings.SmartTv;
-        if (!tv.IsEnabled || tv.Platform != TvPlatform.Android)
+        if (!tv.IsEnabled)
             return [];
 
         var input = draft.SmartTvInput;

@@ -21,7 +21,7 @@ public sealed class TvReporter(IToastService toasts, ILogger<TvReporter> logger)
     }
 
     public void TvSelected(DiscoveredTv tv) =>
-        logger.LogInformation("Selected TV {TvName} at {TvIp} ({Platform})", tv.Name, tv.Ip.Value, tv.Platform);
+        logger.LogInformation("Selected TV {TvName} at {TvIp}", tv.Name, tv.Ip.Value);
 
     public void MacNotFound(IpAddressV4 ip)
     {
@@ -36,22 +36,17 @@ public sealed class TvReporter(IToastService toasts, ILogger<TvReporter> logger)
         toasts.Show(InvalidInputToast(field));
     }
 
-    public void PairingStarted(TvPlatform platform, IpAddressV4 ip)
+    public void PairingStarted(IpAddressV4 ip) => logger.LogInformation("Requesting ADB pairing with {TvIp}", ip.Value);
+
+    public void PairingSucceeded(IpAddressV4 ip)
     {
-        logger.LogInformation("Requesting {Platform} pairing with {TvIp}", platform, ip.Value);
-        if (platform != TvPlatform.Android)
-            toasts.Show(new ToastMessage(ToastKind.Info, Strings.ToastPairingWaitTitle, Strings.ToastPairingWaitBody));
+        logger.LogSuccess("Paired with the TV at {TvIp}", ip.Value);
+        toasts.Show(new ToastMessage(ToastKind.Success, Strings.ToastPairedTitle, Format(Strings.ToastPairedBody, Strings.PairingAndroidPaired)));
     }
 
-    public void PairingSucceeded(TvPlatform platform, IpAddressV4 ip)
+    public void PairingFailed(StepFailure failure)
     {
-        logger.LogSuccess("Paired with {Platform} TV at {TvIp}", platform, ip.Value);
-        toasts.Show(new ToastMessage(ToastKind.Success, Strings.ToastPairedTitle, Format(Strings.ToastPairedBody, PairingTexts.For(platform).PairedStatus)));
-    }
-
-    public void PairingFailed(TvPlatform platform, StepFailure failure)
-    {
-        logger.LogError("Pairing with {Platform} TV failed: {FailureKind}", platform, failure.Kind);
+        logger.LogError("Pairing with the TV failed: {FailureKind}", failure.Kind);
         toasts.Show(TvFailureTexts.Of(failure, ToastKind.Error));
     }
 

@@ -36,8 +36,6 @@ src/
   TvGameMode.Platform.Steam/       process, registry, URI
   TvGameMode.Platform.Shell/       autostart, single instance, notifications, DPAPI
   TvGameMode.Tv.Network/           WoL, reachability check, SSDP/mDNS, ARP
-  TvGameMode.Tv.WebOs/
-  TvGameMode.Tv.Tizen/
   TvGameMode.Tv.AndroidAdb/
 tests/
   TvGameMode.Core.Tests/
@@ -81,7 +79,7 @@ The reasons behind the design (for example, why Big Picture is closed before the
 ### Principles
 
 * **SRP.** A class has one reason to change. `SwitchPipeline` arranges the steps and knows nothing about CCD. `CcdDisplayConfigurator` applies a configuration and knows nothing about profiles.
-* **OCP.** A new TV platform means new implementations of `ITvInputSwitcher` / `ITvPower` / `ITvPairing` and a registration in `ITvControllerFactory`. Existing classes do not change: no `switch (platform)` in business logic.
+* **OCP.** A new TV command means a new narrow port implemented in `Tv.AndroidAdb` and exposed by `ITvController`. Existing classes do not change.
 * **LSP.** Any implementation of a port is interchangeable and honours its contract (timeouts, cancellation, result type).
 * **ISP.** Narrow interfaces: `ITvPower`, `ITvInputSwitcher`, `ITvPairing`, not one `ITvEverything`.
 * **DIP.** `Core` depends only on abstractions. Concrete classes are created only in the `App` DI container.
@@ -196,7 +194,7 @@ public sealed class SwitchAudioStep(IAudioService audio, TimeProvider time) : IS
 * The Arrange / Act / Assert structure is separated by blank lines, without comments.
 * One behaviour scenario per test. No `Thread.Sleep`: time is controlled through `FakeTimeProvider`.
 * Hardware adapters (`Platform.*`) are not covered by unit tests. They are checked manually through `tools/TvGameMode.Sandbox`, and the check scenario is written into the task description in `docs/ROADMAP.md`.
-* TV protocol clients (`Tv.*`) are tested on recorded messages (fake WebSocket/UDP), without a real TV.
+* TV protocol clients (`Tv.*`) are tested on recorded messages (fake process runner and UDP), without a real TV.
 
 ## How the agent works
 

@@ -13,9 +13,6 @@ public static class SwitchNotifications
         if (result.Failures.Any(failure => failure.Kind == FailureKind.TvUnreachable))
             notifications.Add(new Notification(NotificationKind.Warning, NotificationTopic.TvDidNotRespond));
 
-        if (result.Failures.Any(failure => failure.Kind == FailureKind.PairingKeyInvalid))
-            notifications.Add(new Notification(NotificationKind.Warning, NotificationTopic.TvPairingLost));
-
         if (result.Failures.Any(failure => failure.Kind == FailureKind.SteamNotFound))
             notifications.Add(new Notification(NotificationKind.Error, NotificationTopic.SteamNotFound));
 

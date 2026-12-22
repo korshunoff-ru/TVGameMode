@@ -20,8 +20,8 @@ public sealed class SsdpScanner(IDatagramExchange exchange, ITextHttpClient http
         var candidates = new Dictionary<string, SsdpCandidate>();
         await foreach (var datagram in exchange.ExchangeAsync(SsdpSearchRequest.Create(), Window, cancellationToken).ConfigureAwait(false))
         {
-            if (SsdpResponseParser.Parse(datagram) is { } response && SsdpTvClassifier.Classify(response) is { } platform)
-                candidates.TryAdd(response.Source.Value, SsdpCandidate.From(response, platform));
+            if (SsdpResponseParser.Parse(datagram) is { } response && SsdpTvClassifier.IsAndroidTv(response))
+                candidates.TryAdd(response.Source.Value, SsdpCandidate.From(response));
         }
 
         return [.. candidates.Values];
@@ -30,7 +30,7 @@ public sealed class SsdpScanner(IDatagramExchange exchange, ITextHttpClient http
     private async Task<DiscoveredTv> DescribeAsync(SsdpCandidate candidate, CancellationToken cancellationToken)
     {
         var name = await FriendlyNameAsync(candidate, cancellationToken).ConfigureAwait(false);
-        return new DiscoveredTv(name, candidate.Ip, candidate.Platform, candidate.Uuid, IsOnline: true);
+        return new DiscoveredTv(name, candidate.Ip, candidate.Uuid, IsOnline: true);
     }
 
     private async Task<string?> FriendlyNameAsync(SsdpCandidate candidate, CancellationToken cancellationToken)

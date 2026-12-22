@@ -7,8 +7,6 @@ using TvGameMode.Platform.Shell;
 using TvGameMode.Platform.Steam;
 using TvGameMode.Tv.AndroidAdb;
 using TvGameMode.Tv.Network;
-using TvGameMode.Tv.Tizen;
-using TvGameMode.Tv.WebOs;
 
 namespace TvGameMode.App.Composition;
 
@@ -30,7 +28,5 @@ public static class PlatformRegistration
     private static IServiceCollection AddTvAdapters(this IServiceCollection services, AppDirectories directories) =>
         services
             .AddNetworkTv()
-            .AddWebOsTv()
-            .AddTizenTv()
             .AddAndroidTv(directories.Data);
 }

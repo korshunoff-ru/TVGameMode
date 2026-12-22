@@ -105,13 +105,13 @@ public sealed class SmartTvViewModelTests : IDisposable
     {
         _fixture.SmartTv.Ip = "192.168.1.42";
 
-        _fixture.Session.Current.SmartTv.Name.ShouldBe("LG OLED C3");
+        _fixture.Session.Current.SmartTv.Name.ShouldBe("Mi TV 4S");
     }
 
     [Fact]
     public async Task Changing_the_ip_resets_the_pairing_status_and_returning_restores_it()
     {
-        await StorePairingAsync(TvPlatform.Webos, "192.168.1.42");
+        await StorePairingAsync("192.168.1.42");
         _fixture.SmartTv.Pairing.IsPaired.ShouldBeTrue();
 
         _fixture.SmartTv.Ip = "192.168.1.50";
@@ -119,29 +119,6 @@ public sealed class SmartTvViewModelTests : IDisposable
 
         _fixture.SmartTv.Ip = "192.168.1.42";
         _fixture.SmartTv.Pairing.IsPaired.ShouldBeTrue();
-    }
-
-    [Fact]
-    public async Task Pairing_is_kept_per_platform()
-    {
-        await StorePairingAsync(TvPlatform.Webos, "192.168.1.42");
-
-        _fixture.SmartTv.Platform = TvPlatform.Tizen;
-
-        _fixture.SmartTv.Pairing.IsPaired.ShouldBeFalse();
-        _fixture.SmartTv.Pairing.StatusText.ShouldBe(Strings.PairingTizenUnpaired);
-    }
-
-    [Fact]
-    public void Android_platform_shows_the_adb_fields_and_texts()
-    {
-        _fixture.SmartTv.Pairing.IsAndroid.ShouldBeFalse();
-
-        _fixture.SmartTv.Platform = TvPlatform.Android;
-
-        _fixture.SmartTv.Pairing.IsAndroid.ShouldBeTrue();
-        _fixture.SmartTv.Pairing.Texts.Action.ShouldBe(Strings.PairingAndroidAction);
-        _fixture.SmartTv.Pairing.AdbConnectPort.ShouldBe("5555");
     }
 
     [Fact]
@@ -198,11 +175,11 @@ public sealed class SmartTvViewModelTests : IDisposable
         _fixture.Session.Current.SmartTv.Adb.ConnectPort.Value.ShouldBe(40000);
     }
 
-    private async Task StorePairingAsync(TvPlatform platform, string ip) =>
+    private async Task StorePairingAsync(string ip) =>
         await _fixture.Coordinator.Store.UpdateAsync(
             settings => settings with
             {
-                Pairings = settings.Pairings.SetItem(new PairingKey(platform, SettingsFactory.Ip(ip)), new Secret("key")),
+                Pairings = settings.Pairings.SetItem(new PairingKey(SettingsFactory.Ip(ip)), new Secret("key")),
             },
             CancellationToken.None);
 }

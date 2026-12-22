@@ -22,7 +22,7 @@ public sealed class TvDraft(SettingsDraftSession session, SettingsValidator vali
 
     public AppSettings Settings => session.Current with { Pairings = store.Current.Pairings };
 
-    public bool IsPaired => Tv.Ip is { } ip && store.Current.Pairings.ContainsKey(new PairingKey(Tv.Platform, ip));
+    public bool IsPaired => Tv.Ip is { } ip && store.Current.Pairings.ContainsKey(new PairingKey(ip));
 
     public string? ErrorOf(SettingsField field) => session.ErrorOf(field);
 
@@ -104,5 +104,5 @@ public sealed class TvDraft(SettingsDraftSession session, SettingsValidator vali
         Port.TryParse(text, out var port) ? tv with { Adb = tv.Adb with { ConnectPort = port } } : tv;
 
     private static SmartTvSettings Selected(SmartTvSettings tv, DiscoveredTv found, MacAddress? mac) =>
-        tv with { Name = found.Name, Ip = found.Ip, Platform = found.Platform, Uuid = found.Uuid, Mac = mac };
+        tv with { Name = found.Name, Ip = found.Ip, Uuid = found.Uuid, Mac = mac };
 }

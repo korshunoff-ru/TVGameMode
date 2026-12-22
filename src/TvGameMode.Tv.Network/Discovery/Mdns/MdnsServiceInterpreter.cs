@@ -31,7 +31,7 @@ public static class MdnsServiceInterpreter
             .SelectMany(record => record.Data.Text)
             .ToLookup(entry => entry.Key, entry => entry.Value, StringComparer.OrdinalIgnoreCase);
         var name = text[FriendlyNameKey].FirstOrDefault() ?? InstanceLabel(instance);
-        return new DiscoveredTv(name, AddressOf(records, source), TvPlatform.Android, text[UuidKey].FirstOrDefault(), IsOnline: true);
+        return new DiscoveredTv(name, AddressOf(records, source), text[UuidKey].FirstOrDefault(), IsOnline: true);
     }
 
     private static IpAddressV4 AddressOf(IReadOnlyList<DnsRecord> records, IpAddressV4 fallback) =>

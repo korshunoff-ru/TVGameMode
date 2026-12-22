@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-using TvGameMode.Core.Domain;
 using TvGameMode.Core.Settings;
 
 namespace TvGameMode.Core.Config.Documents;
@@ -7,9 +5,6 @@ namespace TvGameMode.Core.Config.Documents;
 public sealed record SmartTvDocument
 {
     public bool Enabled { get; init; } = Defaults.SmartTvEnabled;
-
-    [JsonConverter(typeof(CamelCaseEnumConverter<TvPlatform>))]
-    public TvPlatform Platform { get; init; } = Defaults.Platform;
 
     public string? Name { get; init; }
 

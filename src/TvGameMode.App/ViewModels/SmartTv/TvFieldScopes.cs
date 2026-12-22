@@ -1,4 +1,3 @@
-using TvGameMode.Core.Domain;
 using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.ViewModels.SmartTv;
@@ -17,6 +16,4 @@ public static class TvFieldScopes
         SettingsField.AdbPairingCode,
         SettingsField.AdbPath,
     };
-
-    public static IReadOnlySet<SettingsField> PairingOf(TvPlatform platform) => platform == TvPlatform.Android ? Adb : Address;
 }

@@ -12,4 +12,4 @@ Describe what you found, how to reproduce it and which version is affected. You 
 
 ## What the app handles
 
-The app stores TV pairing secrets (webOS client-key, Tizen token) encrypted with DPAPI for the current Windows user, and never writes them to the log. It makes network requests only to the TV you configure and, on demand, to `dl.google.com` to download Android Platform-Tools. It has no telemetry.
+The app stores the TV authorization mark encrypted with DPAPI for the current Windows user, and never writes the ADB pairing code to the log. It makes network requests only to the TV you configure and, on demand, to `dl.google.com` to download Android Platform-Tools. It has no telemetry.

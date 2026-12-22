@@ -1,4 +1,3 @@
-using TvGameMode.Core.Domain;
 using TvGameMode.Tv.Network.Discovery;
 using TvGameMode.Tv.Network.Discovery.Ssdp;
 using TvGameMode.Tv.Tests.Support;
@@ -19,28 +18,12 @@ public sealed class SsdpTests
     }
 
     [Fact]
-    public void Lg_response_is_classified_as_webos_with_uuid()
-    {
-        var response = SsdpResponseParser.Parse(FakeDatagramExchange.From("192.168.1.50", RecordedSsdp.LgResponse));
-
-        SsdpTvClassifier.Classify(response!).ShouldBe(TvPlatform.Webos);
-        SsdpCandidate.From(response!, TvPlatform.Webos).Uuid.ShouldBe("a9c3c1c2-0f4b-4a2e-8a56-1d2c3e4f5a6b");
-    }
-
-    [Fact]
-    public void Samsung_response_is_classified_as_tizen()
-    {
-        var response = SsdpResponseParser.Parse(FakeDatagramExchange.From("192.168.1.60", RecordedSsdp.SamsungResponse));
-
-        SsdpTvClassifier.Classify(response!).ShouldBe(TvPlatform.Tizen);
-    }
-
-    [Fact]
     public void Android_tv_chromecast_response_is_classified_as_android()
     {
         var response = SsdpResponseParser.Parse(FakeDatagramExchange.From("192.168.31.190", RecordedSsdp.ChromecastAndroidTvResponse));
 
-        SsdpTvClassifier.Classify(response!).ShouldBe(TvPlatform.Android);
+        SsdpTvClassifier.IsAndroidTv(response!).ShouldBeTrue();
+        SsdpCandidate.From(response!).Uuid.ShouldBe("0e7a1b2c-3d4e-4f50-8a61-72b3c4d5e6f7");
     }
 
     [Fact]
@@ -48,7 +31,7 @@ public sealed class SsdpTests
     {
         var response = SsdpResponseParser.Parse(FakeDatagramExchange.From("192.168.1.1", RecordedSsdp.RouterResponse));
 
-        SsdpTvClassifier.Classify(response!).ShouldBeNull();
+        SsdpTvClassifier.IsAndroidTv(response!).ShouldBeFalse();
     }
 
     [Fact]
@@ -60,28 +43,22 @@ public sealed class SsdpTests
     [Fact]
     public async Task Scanner_returns_each_tv_once_with_name_from_its_description()
     {
-        _http.Responses[RecordedSsdp.LgLocation] = RecordedSsdp.LgDescription;
-        _http.Responses[RecordedSsdp.SamsungLocation] = RecordedSsdp.SamsungDescription;
+        _http.Responses[RecordedSsdp.AndroidTvLocation] = RecordedSsdp.AndroidTvDescription;
         var exchange = new FakeDatagramExchange(
             FakeDatagramExchange.From("192.168.1.1", RecordedSsdp.RouterResponse),
-            FakeDatagramExchange.From("192.168.1.50", RecordedSsdp.LgResponse),
-            FakeDatagramExchange.From("192.168.1.50", RecordedSsdp.LgResponse),
-            FakeDatagramExchange.From("192.168.1.60", RecordedSsdp.SamsungResponse));
+            FakeDatagramExchange.From("192.168.31.190", RecordedSsdp.ChromecastAndroidTvResponse),
+            FakeDatagramExchange.From("192.168.31.190", RecordedSsdp.ChromecastAndroidTvResponse));
 
         var found = await new SsdpScanner(exchange, _http).ScanAsync(CancellationToken.None);
 
-        found.Select(tv => (tv.Name, tv.Ip.Value, tv.Platform)).ShouldBe(
-        [
-            ("[LG] webOS TV OLED55C1", "192.168.1.50", TvPlatform.Webos),
-            ("[TV] Samsung Q60 Series (55)", "192.168.1.60", TvPlatform.Tizen),
-        ]);
-        found.ShouldAllBe(tv => tv.IsOnline);
+        var tv = found.ShouldHaveSingleItem();
+        (tv.Name, tv.Ip.Value, tv.IsOnline).ShouldBe(("Living room TV", "192.168.31.190", true));
     }
 
     [Fact]
     public async Task Scanner_leaves_the_name_empty_when_the_description_is_unavailable()
     {
-        var exchange = new FakeDatagramExchange(FakeDatagramExchange.From("192.168.1.50", RecordedSsdp.LgResponse));
+        var exchange = new FakeDatagramExchange(FakeDatagramExchange.From("192.168.31.190", RecordedSsdp.ChromecastAndroidTvResponse));
 
         var found = await new SsdpScanner(exchange, _http).ScanAsync(CancellationToken.None);
 

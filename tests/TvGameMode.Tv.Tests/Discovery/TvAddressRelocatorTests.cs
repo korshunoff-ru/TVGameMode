@@ -26,8 +26,8 @@ public sealed class TvAddressRelocatorTests
 
         relocated.ShouldBeTrue();
         _settings.SmartTv.Ip.ShouldBe(Ips.Parse("192.168.1.77"));
-        _settings.Pairings[new PairingKey(TvPlatform.Webos, Ips.Parse("192.168.1.77"))].Value.ShouldBe("client-key");
-        _settings.Pairings.ContainsKey(new PairingKey(TvPlatform.Webos, Ips.Tv)).ShouldBeFalse();
+        _settings.Pairings[new PairingKey(Ips.Parse("192.168.1.77"))].Value.ShouldBe("client-key");
+        _settings.Pairings.ContainsKey(new PairingKey(Ips.Tv)).ShouldBeFalse();
         _logger.Entries.ShouldContain(entry => entry.Level == LogLevel.Warning && entry.Message.Contains("192.168.1.77"));
     }
 
@@ -66,7 +66,7 @@ public sealed class TvAddressRelocatorTests
     private async Task<bool> RelocateToAsync(IpAddressV4 foundIp)
     {
         _discovery.FindAsync(Arg.Any<TvIdentity>(), Arg.Any<CancellationToken>())
-            .Returns(new DiscoveredTv("TV", foundIp, TvPlatform.Webos, Uuid, true));
+            .Returns(new DiscoveredTv("TV", foundIp, Uuid, true));
         ConfigureStore();
         return await new TvAddressRelocator(_discovery, _store, _logger).TryRelocateAsync(CancellationToken.None);
     }
@@ -88,12 +88,11 @@ public sealed class TvAddressRelocatorTests
             SmartTv = new SmartTvSettings
             {
                 IsEnabled = true,
-                Platform = TvPlatform.Webos,
                 Name = "Living room",
                 Ip = Ips.Tv,
                 Uuid = Uuid,
             },
             Pairings = System.Collections.Immutable.ImmutableDictionary<PairingKey, Secret>.Empty
-                .Add(new PairingKey(TvPlatform.Webos, Ips.Tv), new Secret("client-key")),
+                .Add(new PairingKey(Ips.Tv), new Secret("client-key")),
         };
 }

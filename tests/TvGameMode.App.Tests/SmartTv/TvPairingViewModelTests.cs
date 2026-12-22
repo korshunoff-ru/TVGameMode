@@ -1,7 +1,6 @@
 using TvGameMode.App.Resources;
 using TvGameMode.App.Tests.Support;
 using TvGameMode.App.ViewModels.Toasts;
-using TvGameMode.Core.Domain;
 using TvGameMode.Core.Results;
 using TvGameMode.Core.Security;
 using TvGameMode.Core.Settings;
@@ -12,8 +11,7 @@ namespace TvGameMode.App.Tests.SmartTv;
 
 public sealed class TvPairingViewModelTests : IDisposable
 {
-    private static readonly PairingKey WebOsKey = new(TvPlatform.Webos, SettingsFactory.Ip("192.168.1.42"));
-    private static readonly PairingKey AndroidKey = new(TvPlatform.Android, SettingsFactory.Ip("192.168.1.42"));
+    private static readonly PairingKey Key = new(SettingsFactory.Ip("192.168.1.42"));
 
     private readonly ShellFixture _fixture = new();
 
@@ -26,15 +24,13 @@ public sealed class TvPairingViewModelTests : IDisposable
     private Core.Tests.Support.Fakes.FakeTvPairing Pairing => _fixture.Coordinator.Switch.Tv.PairingControl;
 
     [Fact]
-    public async Task Webos_pairing_stores_the_key_immediately_without_saving_settings()
+    public async Task Pairing_stores_the_authorization_immediately_without_saving_settings()
     {
-        Pairing.Outcome = Result.Ok(new PairingGrant(new Secret("client-key")));
-
         await PairAsync();
 
-        _fixture.Coordinator.Store.Current.Pairings[WebOsKey].Value.ShouldBe("client-key");
+        _fixture.Coordinator.Store.Current.Pairings[Key].ShouldBe(AdbAuthorization.Granted);
         _fixture.SmartTv.Pairing.IsPaired.ShouldBeTrue();
-        _fixture.SmartTv.Pairing.StatusText.ShouldBe(Strings.PairingWebOsPaired);
+        _fixture.Toasts.Toasts.Single().Title.ShouldBe(Strings.ToastPairedTitle);
         _fixture.Session.IsDirty.ShouldBeFalse();
     }
 
@@ -46,14 +42,6 @@ public sealed class TvPairingViewModelTests : IDisposable
         await PairAsync();
 
         Pairing.Requests.Single().Ip.ShouldBe(SettingsFactory.Ip("192.168.1.60"));
-    }
-
-    [Fact]
-    public async Task Webos_pairing_tells_the_user_to_confirm_on_the_tv_and_then_reports_success()
-    {
-        await PairAsync();
-
-        _fixture.Toasts.Toasts.Select(toast => toast.Title).ShouldBe([Strings.ToastPairingWaitTitle, Strings.ToastPairedTitle]);
     }
 
     [Fact]
@@ -85,7 +73,6 @@ public sealed class TvPairingViewModelTests : IDisposable
     [Fact]
     public async Task Android_pairing_sends_ports_and_code_then_marks_the_tv_authorized()
     {
-        _fixture.SmartTv.Platform = TvPlatform.Android;
         _fixture.SmartTv.Pairing.AdbPairPort = "37123";
         _fixture.SmartTv.Pairing.AdbPairingCode = "123456";
 
@@ -94,14 +81,13 @@ public sealed class TvPairingViewModelTests : IDisposable
         var request = Pairing.Requests.Single();
         request.PairPort.ShouldBe(SettingsFactory.ControlPort(37123));
         request.Code.ShouldNotBeNull().Digits.ShouldBe("123456");
-        _fixture.Coordinator.Store.Current.Pairings[AndroidKey].ShouldBe(AdbAuthorization.Granted);
+        _fixture.Coordinator.Store.Current.Pairings[Key].ShouldBe(AdbAuthorization.Granted);
         _fixture.SmartTv.Pairing.StatusText.ShouldBe(Strings.PairingAndroidPaired);
     }
 
     [Fact]
     public async Task Successful_android_pairing_clears_the_one_time_port_and_code()
     {
-        _fixture.SmartTv.Platform = TvPlatform.Android;
         _fixture.SmartTv.Pairing.AdbPairPort = "37123";
         _fixture.SmartTv.Pairing.AdbPairingCode = "123456";
 
@@ -115,7 +101,6 @@ public sealed class TvPairingViewModelTests : IDisposable
     public async Task Failed_android_pairing_keeps_the_typed_code_for_another_attempt()
     {
         Pairing.Outcome = Result.Fail<PairingGrant>(new StepFailure(FailureKind.AdbPairingFailed));
-        _fixture.SmartTv.Platform = TvPlatform.Android;
         _fixture.SmartTv.Pairing.AdbPairPort = "37123";
         _fixture.SmartTv.Pairing.AdbPairingCode = "123456";
 
@@ -128,7 +113,6 @@ public sealed class TvPairingViewModelTests : IDisposable
     [Fact]
     public async Task Android_without_a_code_connects_with_the_confirmation_on_the_tv_screen()
     {
-        _fixture.SmartTv.Platform = TvPlatform.Android;
 
         await PairAsync();
 
@@ -140,7 +124,6 @@ public sealed class TvPairingViewModelTests : IDisposable
     [Fact]
     public async Task Android_code_without_a_pairing_port_is_rejected_before_any_request()
     {
-        _fixture.SmartTv.Platform = TvPlatform.Android;
         _fixture.SmartTv.Pairing.AdbPairingCode = "123456";
 
         await PairAsync();
@@ -153,7 +136,6 @@ public sealed class TvPairingViewModelTests : IDisposable
     [Fact]
     public async Task Android_code_shorter_than_six_digits_is_rejected()
     {
-        _fixture.SmartTv.Platform = TvPlatform.Android;
         _fixture.SmartTv.Pairing.AdbPairPort = "37123";
         _fixture.SmartTv.Pairing.AdbPairingCode = "123";
 
@@ -166,7 +148,6 @@ public sealed class TvPairingViewModelTests : IDisposable
     [Fact]
     public async Task Android_connect_port_outside_the_range_is_rejected()
     {
-        _fixture.SmartTv.Platform = TvPlatform.Android;
         _fixture.SmartTv.Pairing.AdbConnectPort = "99999";
 
         await PairAsync();
@@ -210,7 +191,6 @@ public sealed class TvPairingViewModelTests : IDisposable
     [Fact]
     public async Task Missing_adb_file_blocks_saving_and_is_marked_on_the_field()
     {
-        _fixture.SmartTv.Platform = TvPlatform.Android;
         _fixture.SmartTv.Pairing.AdbPath = @"C:\Nowhere\adb.exe";
 
         var result = await _fixture.Saver.SaveAsync(_fixture.Session, CancellationToken.None);
@@ -222,7 +202,6 @@ public sealed class TvPairingViewModelTests : IDisposable
     [Fact]
     public async Task Pairing_uses_the_adb_path_from_the_unsaved_draft()
     {
-        _fixture.SmartTv.Platform = TvPlatform.Android;
         _fixture.SmartTv.Pairing.AdbPath = @"C:\Tools\adb.exe";
         _fixture.Files.Add(@"C:\Tools\adb.exe");
 
@@ -234,7 +213,6 @@ public sealed class TvPairingViewModelTests : IDisposable
     [Fact]
     public async Task Pairing_uses_the_connect_port_from_the_draft_for_android()
     {
-        _fixture.SmartTv.Platform = TvPlatform.Android;
         _fixture.SmartTv.Pairing.AdbConnectPort = "40000";
 
         await PairAsync();

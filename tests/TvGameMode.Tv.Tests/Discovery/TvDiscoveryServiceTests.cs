@@ -10,7 +10,7 @@ namespace TvGameMode.Tv.Tests.Discovery;
 
 public sealed class TvDiscoveryServiceTests
 {
-    private const string LgUuid = "a9c3c1c2-0f4b-4a2e-8a56-1d2c3e4f5a6b";
+    private const string TvUuid = "a9c3c1c2-0f4b-4a2e-8a56-1d2c3e4f5a6b";
 
     private readonly FakeTextHttpClient _http = new();
     private readonly FakeArpTable _arp = new();
@@ -20,32 +20,31 @@ public sealed class TvDiscoveryServiceTests
     public async Task Discovery_merges_ssdp_and_mdns_results()
     {
         var service = CreateService(
-            FakeDatagramExchange.From("192.168.1.50", RecordedSsdp.LgResponse),
+            FakeDatagramExchange.From("192.168.31.190", RecordedSsdp.ChromecastAndroidTvResponse),
             FakeDatagramExchange.From("192.168.1.70", MdnsPackets.AndroidTv("Den TV", [192, 168, 1, 70])));
 
         var found = await service.DiscoverAsync(CancellationToken.None);
 
-        found.Select(tv => (tv.Ip.Value, tv.Platform)).Order().ShouldBe(
-            [("192.168.1.50", TvPlatform.Webos), ("192.168.1.70", TvPlatform.Android)]);
+        found.Select(tv => tv.Ip.Value).Order().ShouldBe(["192.168.1.70", "192.168.31.190"]);
     }
 
     [Fact]
     public void Same_address_found_twice_keeps_one_card_with_the_uuid()
     {
-        var withoutUuid = new DiscoveredTv("A", Ips.Tv, TvPlatform.Webos, null, true);
-        var withUuid = new DiscoveredTv("B", Ips.Tv, TvPlatform.Webos, LgUuid, true);
+        var withoutUuid = new DiscoveredTv("A", Ips.Tv, null, true);
+        var withUuid = new DiscoveredTv("B", Ips.Tv, TvUuid, true);
 
         var merged = DiscoveredTvMerger.Merge([withoutUuid, withUuid]);
 
-        merged.Single().ShouldBe(withoutUuid with { Uuid = LgUuid });
+        merged.Single().ShouldBe(withoutUuid with { Uuid = TvUuid });
     }
 
     [Fact]
     public async Task Tv_is_found_by_uuid_regardless_of_prefix_and_case()
     {
-        var service = CreateService(FakeDatagramExchange.From("192.168.1.50", RecordedSsdp.LgResponse));
+        var service = CreateService(FakeDatagramExchange.From("192.168.31.190", RecordedSsdp.ChromecastAndroidTvResponse));
 
-        var found = await service.FindAsync(new TvIdentity("UUID:" + LgUuid.ToUpperInvariant(), null), CancellationToken.None);
+        var found = await service.FindAsync(new TvIdentity("UUID:" + TvUuid.ToUpperInvariant(), null), CancellationToken.None);
 
         found?.Ip.ShouldBe(Ips.Tv);
     }
@@ -56,8 +55,8 @@ public sealed class TvDiscoveryServiceTests
         _arp.Entries["192.168.1.50"] = Ips.ParseMac("AA:BB:CC:DD:EE:01");
         _arp.Entries["192.168.1.60"] = Ips.ParseMac("AA:BB:CC:DD:EE:02");
         var service = CreateService(
-            FakeDatagramExchange.From("192.168.1.50", RecordedSsdp.LgResponse),
-            FakeDatagramExchange.From("192.168.1.60", RecordedSsdp.SamsungResponse));
+            FakeDatagramExchange.From("192.168.31.190", RecordedSsdp.ChromecastAndroidTvResponse),
+            FakeDatagramExchange.From("192.168.1.60", RecordedSsdp.ChromecastAndroidTvResponse));
 
         var found = await service.FindAsync(new TvIdentity(null, Ips.ParseMac("AA:BB:CC:DD:EE:02")), CancellationToken.None);
 
@@ -67,7 +66,7 @@ public sealed class TvDiscoveryServiceTests
     [Fact]
     public async Task Unknown_tv_is_not_found()
     {
-        var service = CreateService(FakeDatagramExchange.From("192.168.1.50", RecordedSsdp.LgResponse));
+        var service = CreateService(FakeDatagramExchange.From("192.168.31.190", RecordedSsdp.ChromecastAndroidTvResponse));
 
         var found = await service.FindAsync(new TvIdentity("other", Ips.ParseMac("AA:BB:CC:DD:EE:09")), CancellationToken.None);
 

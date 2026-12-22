@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TvGameMode.App.Infrastructure;
+using TvGameMode.App.Resources;
 using TvGameMode.Core.Domain;
 using TvGameMode.Core.Validation;
 
@@ -38,13 +39,9 @@ public sealed partial class TvPairingViewModel : ObservableObject
 
     public string? AdbPathError => _draft.ErrorOf(SettingsField.AdbPath);
 
-    public PairingTexts Texts => PairingTexts.For(_draft.Tv.Platform);
-
-    public bool IsAndroid => _draft.Tv.Platform == TvPlatform.Android;
-
     public bool IsPaired => _draft.IsPaired;
 
-    public string StatusText => IsPaired ? Texts.PairedStatus : Texts.UnpairedStatus;
+    public string StatusText => IsPaired ? Strings.PairingAndroidPaired : Strings.PairingAndroidUnpaired;
 
     public string AdbConnectPort
     {
@@ -76,7 +73,7 @@ public sealed partial class TvPairingViewModel : ObservableObject
         IsBusy = true;
         try
         {
-            if (await _service.PairAsync(cancellationToken) && IsAndroid)
+            if (await _service.PairAsync(cancellationToken))
                 _draft.ClearAdbPairingInput();
         }
         finally

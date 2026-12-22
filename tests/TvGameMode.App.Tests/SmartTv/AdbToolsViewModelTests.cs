@@ -1,7 +1,6 @@
 using TvGameMode.App.Resources;
 using TvGameMode.App.Tests.Support;
 using TvGameMode.App.ViewModels.Toasts;
-using TvGameMode.Core.Domain;
 using TvGameMode.Core.Results;
 
 namespace TvGameMode.App.Tests.SmartTv;
@@ -13,7 +12,6 @@ public sealed class AdbToolsViewModelTests : IDisposable
     public AdbToolsViewModelTests()
     {
         _fixture.Pages.OpenSettings(null);
-        _fixture.SmartTv.Platform = TvPlatform.Android;
     }
 
     public void Dispose() => _fixture.Dispose();
@@ -21,18 +19,10 @@ public sealed class AdbToolsViewModelTests : IDisposable
     private ViewModels.SmartTv.AdbToolsViewModel Tools => _fixture.SmartTv.AdbTools;
 
     [Fact]
-    public void Missing_adb_on_the_android_platform_offers_the_download()
+    public void Missing_adb_offers_the_download()
     {
         Tools.IsMissing.ShouldBeTrue();
         Tools.LicenseText.ShouldContain("https://example.test/license");
-    }
-
-    [Fact]
-    public void Other_platforms_never_ask_for_adb()
-    {
-        _fixture.SmartTv.Platform = TvPlatform.Webos;
-
-        Tools.IsMissing.ShouldBeFalse();
     }
 
     [Fact]

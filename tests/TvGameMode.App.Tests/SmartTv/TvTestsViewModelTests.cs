@@ -108,24 +108,11 @@ public sealed class TvTestsViewModelTests : IDisposable
         _fixture.Toasts.Toasts.Single().Kind.ShouldBe(ToastKind.Error);
     }
 
-    [Fact]
-    public async Task Hdmi_test_shows_a_warning_when_the_model_has_no_direct_input()
-    {
-        await StorePairingAsync();
-        Switch.Tv.InputSwitcher.Result = StepResult.Warning(new StepFailure(FailureKind.TvDirectInputUnsupported));
-
-        await HdmiAsync();
-
-        var toast = _fixture.Toasts.Toasts.Single();
-        toast.Kind.ShouldBe(ToastKind.Warning);
-        toast.Title.ShouldBe(Strings.ToastDirectInputUnsupportedTitle);
-    }
-
     private Task StorePairingAsync() =>
         _fixture.Coordinator.Store.UpdateAsync(
             settings => settings with
             {
-                Pairings = settings.Pairings.SetItem(new PairingKey(TvPlatform.Webos, SettingsFactory.Ip("192.168.1.42")), new Secret("key")),
+                Pairings = settings.Pairings.SetItem(new PairingKey(SettingsFactory.Ip("192.168.1.42")), new Secret("key")),
             },
             CancellationToken.None);
 }

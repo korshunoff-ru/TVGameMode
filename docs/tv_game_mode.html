@@ -588,11 +588,6 @@
 
               <div class="space-y-1.5 pt-2 border-t border-[#232936]">
                 <span class="text-slate-400 text-xs">Платформа</span>
-                <div class="seg-control" id="segTvPlatform">
-                  <button class="seg-btn" data-val="webos" onclick="setTvPlatform('webos')">LG webOS</button>
-                  <button class="seg-btn" data-val="android" onclick="setTvPlatform('android')">Android TV (ADB)</button>
-                  <button class="seg-btn" data-val="tizen" onclick="setTvPlatform('tizen')">Samsung Tizen</button>
-                </div>
               </div>
 
               <div id="pairingBlock" class="p-3 rounded-lg bg-[#141820] border border-[#2A313E] space-y-2.5"></div>
@@ -765,16 +760,16 @@
     // =====================================================================
     const displayDevices = [
       { id: 'mon',  name: 'Dell S2721DGF', sub: 'DisplayPort • 2560×1440 @ 165 Hz', icon: 'monitor', online: true, hdr: false },
-      { id: 'lgtv', name: 'LG TV SSCR2',   sub: 'HDMI • 3840×2160 @ 120 Hz • HDR',  icon: 'tv',      online: true, hdr: true }
+      { id: 'mitv', name: 'Mi TV',   sub: 'HDMI • 3840×2160 @ 120 Hz • HDR',  icon: 'tv',      online: true, hdr: true }
     ];
     const resModes = {
       mon:  [ ['2560x1440@165', 'Родной режим'], ['2560x1440@144', ''], ['1920x1080@144', ''] ],
       lgtv: [ ['3840x2160@120', 'Родной • HDMI 2.1'], ['3840x2160@60', ''], ['2560x1440@120', ''], ['1920x1080@120', ''] ]
     };
     const audioDevices = [
-      { id: 'lg-hdmi',      name: 'LG TV (NVIDIA HDMI)', sub: 'HDMI • NVIDIA High Definition Audio', icon: 'tv',      online: true },
+      { id: 'tv-hdmi',      name: 'Mi TV (NVIDIA HDMI)', sub: 'HDMI • NVIDIA High Definition Audio', icon: 'tv',      online: true },
       { id: 'hyperx',       name: 'HyperX Cloud II',     sub: 'USB • Гарнитура',                      icon: 'headset', online: true },
-      { id: 'samsung-hdmi', name: 'Samsung QN90C',       sub: 'HDMI • Не подключено',                 icon: 'tv',      online: false },
+      { id: 'bravia-hdmi', name: 'Bravia TV',       sub: 'HDMI • Не подключено',                 icon: 'tv',      online: false },
       { id: 'creative',     name: 'Creative Pebble',     sub: '3.5mm • Realtek Audio',                icon: 'speaker', online: true },
       { id: 'soundbar',     name: 'Soundbar Optical',    sub: 'S/PDIF • Оптический выход',            icon: 'speaker', online: true }
     ];
@@ -784,26 +779,25 @@
       { id: 'xbox',      name: 'Xbox Wireless Controller', sub: 'Bluetooth • SDL GUID 0300…5e04', icon: 'pad', online: true },
       { id: 'dualsense', name: 'DualSense Wireless',       sub: 'USB • не подключён',             icon: 'pad', online: false }
     ];
-    // Samsung выключен → MAC в ARP-таблице не найден (null)
+    // Bravia выключен → MAC в ARP-таблице не найден (null)
     const discoveredTvs = [
-      { id: 'tv1', name: 'LG OLED C3',             platform: 'webos',   ip: '192.168.1.42', mac: 'A4:7E:39:1B:C2:08', online: true },
-      { id: 'tv2', name: 'Sony Bravia Android TV', platform: 'android', ip: '192.168.1.55', mac: 'F0:9F:C2:88:12:4A', online: true },
-      { id: 'tv3', name: 'Samsung QN90C',          platform: 'tizen',   ip: '192.168.1.60', mac: null,                online: false }
+      { id: 'tv1', name: 'Mi TV 4S',             ip: '192.168.1.42', mac: 'A4:7E:39:1B:C2:08', online: true },
+      { id: 'tv2', name: 'Sony Bravia Android TV', ip: '192.168.1.55', mac: 'F0:9F:C2:88:12:4A', online: true },
+      { id: 'tv3', name: 'Bravia TV',          ip: '192.168.1.60', mac: null,                online: false }
     ];
     const padButtons = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Back', 'Start', 'Guide', 'LS', 'RS', 'D↑', 'D↓', 'D←', 'D→'];
     const screenLabels = { internal: 'Только ПК', external: 'Только ТВ', extend: 'Расширить', clone: 'Дублировать' };
-    const platformLabels = { webos: 'LG webOS', android: 'Android TV', tizen: 'Samsung Tizen' };
 
     // =====================================================================
     // STATE  (state = сохранённый config.json; draft = черновик настроек)
     // =====================================================================
     let state = {
-      displays: { pc: 'mon', tv: 'lgtv' },
-      tv: { mode: 'external', res: '3840x2160@120', hdr: 'on', primary: true, audioId: 'lg-hdmi', changeVol: true, vol: 55, displayDelay: 2.0 },
+      displays: { pc: 'mon', tv: 'mitv' },
+      tv: { mode: 'external', res: '3840x2160@120', hdr: 'on', primary: true, audioId: 'tv-hdmi', changeVol: true, vol: 55, displayDelay: 2.0 },
       pc: { mode: 'internal', res: 'keep', hdr: 'keep', audioId: 'hyperx', changeVol: true, vol: 35 },
       audio: { setComm: false },
       smartTv: {
-        enabled: true, tvId: 'tv1', name: 'LG OLED C3', platform: 'webos', ip: '192.168.1.42', mac: 'A4:7E:39:1B:C2:08',
+        enabled: true, tvId: 'tv1', name: 'Mi TV 4S', ip: '192.168.1.42', mac: 'A4:7E:39:1B:C2:08',
         wol: true, bootWait: 5.0, hdmi: 'HDMI 2', offOnPc: false, adbConnectPort: '5555', adbPairPort: '', adbCode: ''
       },
       steam: { path: 'C:\\Program Files (x86)\\Steam\\steam.exe', startIfClosed: true, bigPicture: true, closeBP: false },
@@ -811,7 +805,7 @@
       combo: ['LB', 'RB', 'Start']
     };
     // Результаты сопряжения сохраняются сразу (вне черновика), ключ — «платформа@IP»
-    const pairings = { 'webos@192.168.1.42': true };
+    const pairings = { 'android@192.168.1.42': true };
 
     let draft = null;
     let activeMode = 'tv';          // 'pc' | 'tv' | null (не определён)
@@ -1003,7 +997,7 @@
       if (!displayId) return [keep];
       return [keep, ...resModes[displayId].map(([id, sub]) => ({ id, name: resLabel(id), sub, icon: 'res' }))];
     }
-    const pairKey = st => `${st.platform}@${st.ip}`;
+    const pairKey = st => `android@${st.ip}`;
     const isPaired = st => !!pairings[pairKey(st)];
     const tvByIp = ip => discoveredTvs.find(t => t.ip === ip);
 
@@ -1222,7 +1216,6 @@
       $('chkWol').checked = d.smartTv.wol;
       $('chkTvOffOnPc').checked = d.smartTv.offOnPc;
       renderDropdown('ddHdmi', hdmiOptions, d.smartTv.hdmi, onHdmiSelect, { status: false });
-      setSeg('segTvPlatform', d.smartTv.platform);
       renderPairingBlock();
       renderDiscoveredTvs();
 
@@ -1363,7 +1356,7 @@
       if (st.enabled) {
         if (!IP_RE.test(st.ip)) { markInvalid('inputTvIp', 'errTvIp', 'Введите IPv4-адрес, например 192.168.1.42'); errs.push('tv'); }
         if (st.wol && !MAC_RE.test(st.mac)) { markInvalid('inputTvMac', 'errTvMac', 'Формат AA:BB:CC:DD:EE:FF — нужен для Wake-on-LAN'); errs.push('tv'); }
-        if (st.platform === 'android' && !validPort(st.adbConnectPort)) { markInvalid('inputAdbConnectPort', 'errAdbConnectPort', 'Порт 1–65535'); errs.push('tv'); }
+        if (!validPort(st.adbConnectPort)) { markInvalid('inputAdbConnectPort', 'errAdbConnectPort', 'Порт 1–65535'); errs.push('tv'); }
       }
       if (draft.steam.path && !/steam\.exe$/i.test(draft.steam.path)) { markInvalid('setSteamPath', 'errSteamPath', 'Укажите путь к steam.exe или оставьте поле пустым'); errs.push('app'); }
       return errs;
@@ -1417,14 +1410,14 @@
             <span class="text-[12.5px] font-semibold text-slate-100 truncate">${esc(tv.name)}</span>
             <span class="text-[9.5px] px-1.5 py-0.5 rounded-full font-medium ${tv.online ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-700/60 text-slate-400'}">${tv.online ? 'онлайн' : 'офлайн'}</span>
           </div>
-          <div class="text-[11px] font-mono text-slate-400 mt-1">${esc(tv.ip)} • ${esc(platformLabels[tv.platform])}</div>
+          <div class="text-[11px] font-mono text-slate-400 mt-1">${esc(tv.ip)}</div>
         </button>`).join('');
     }
     function selectDiscoveredTv(id) {
       const tv = foundTvs.find(t => t.id === id);
       if (!tv) return;
       const st = draft.smartTv;
-      st.tvId = tv.id; st.name = tv.name; st.ip = tv.ip; st.platform = tv.platform;
+      st.tvId = tv.id; st.name = tv.name; st.ip = tv.ip;
       $('inputTvIp').value = tv.ip;
       clearInvalid('inputTvIp', 'errTvIp');
       if (tv.mac) {
@@ -1433,10 +1426,9 @@
         st.mac = ''; $('inputTvMac').value = '';
         showToast('MAC не найден', 'ТВ выключен, поэтому MAC нет в ARP-таблице. Введите его вручную (настройки сети ТВ).', 'warn');
       }
-      setSeg('segTvPlatform', tv.platform);
       renderPairingBlock();
       renderDiscoveredTvs();
-      addLog(`Выбран телевизор: ${tv.name} (${tv.ip}, ${platformLabels[tv.platform]}).`);
+      addLog(`Выбран телевизор: ${tv.name} (${tv.ip}).`);
     }
     function onTvIpInput(v) {
       clearInvalid('inputTvIp', 'errTvIp');
@@ -1467,7 +1459,6 @@
       showToast('Поиск завершён', `Найдено телевизоров: ${foundTvs.length}.`, 'success');
     }
 
-    function setTvPlatform(p) { draft.smartTv.platform = p; setSeg('segTvPlatform', p); renderPairingBlock(); }
 
     function pairBadge(okText, noText) {
       const ok = isPaired(draft.smartTv);
@@ -1476,7 +1467,7 @@
     function renderPairingBlock() {
       const box = $('pairingBlock');
       const st = draft.smartTv;
-      if (st.platform === 'android') {
+      {
         box.innerHTML = `
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -1506,26 +1497,6 @@
               <button onclick="connectAdb()" class="h-[34px] px-3 rounded-lg text-xs font-semibold btn-accent cursor-pointer">Подключить</button>
             </div>
           </div>`;
-      } else if (st.platform === 'webos') {
-        box.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="text-xs font-semibold text-slate-200">Сопряжение LG webOS (client-key)</div>
-              <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">Нажмите кнопку и подтвердите запрос пультом на экране ТВ. Для включения по сети включите на ТВ «Быстрый запуск+» и «Включение через Wi‑Fi / LAN».</div>
-            </div>
-            ${pairBadge('Ключ сохранён', 'Не сопряжён')}
-          </div>
-          <button onclick="pairTv()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold btn-accent cursor-pointer">Запросить разрешение на ТВ</button>`;
-      } else {
-        box.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="text-xs font-semibold text-slate-200">Сопряжение Samsung Tizen</div>
-              <div class="text-[11px] text-slate-400 mt-0.5 leading-snug">Одноразовый запрос токена — подтвердите на экране ТВ. На части моделей прямой выбор HDMI недоступен (только перебор входов).</div>
-            </div>
-            ${pairBadge('Токен получен', 'Нет токена')}
-          </div>
-          <button onclick="pairTv()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold btn-accent cursor-pointer">Запросить токен</button>`;
       }
     }
     function onAdbInput(field, el) {
@@ -1569,18 +1540,18 @@
       const st = draft.smartTv;
       if (!requireValidIp()) return;
       const tv = tvByIp(st.ip);
-      addLog(`${platformLabels[st.platform]}: запрос сопряжения на ${st.ip}…`);
+      addLog(`Android TV: запрос сопряжения на ${st.ip}…`);
       showToast('Ожидание ТВ', 'Подтвердите запрос пультом на экране телевизора (до 30 с).', 'info');
       await sleep(900);
       if (tv && !tv.online) {
-        addLog(`${platformLabels[st.platform]}: ТВ ${st.ip} не отвечает — сопряжение не выполнено.`, 'ERR');
+        addLog(`Android TV: ТВ ${st.ip} не отвечает — сопряжение не выполнено.`, 'ERR');
         showToast('ТВ не отвечает', 'Включите телевизор и повторите.', 'error');
         return;
       }
       pairings[pairKey(st)] = true;
       renderPairingBlock();
-      addLog(st.platform === 'webos' ? 'LG webOS: client-key получен и сохранён (DPAPI).' : 'Samsung Tizen: токен получен и сохранён (DPAPI).', 'OK');
-      showToast('Сопряжение выполнено', st.platform === 'webos' ? 'Ключ LG webOS сохранён.' : 'Токен Samsung сохранён.', 'success');
+      addLog('Android TV: подключение по ADB выполнено.', 'OK');
+      showToast('Сопряжение выполнено', 'ТВ авторизован.', 'success');
     }
     async function testWakeTv() {
       const st = draft.smartTv;
@@ -1607,7 +1578,7 @@
       if (!requireValidIp()) return;
       if (!isPaired(st)) { showToast('Нет сопряжения', 'Сначала выполните сопряжение с телевизором.', 'warn'); return; }
       const tv = tvByIp(st.ip);
-      addLog(`Тест HDMI: ${platformLabels[st.platform]} → ${st.hdmi}…`);
+      addLog(`Тест HDMI: Android TV → ${st.hdmi}…`);
       await sleep(500);
       if (tv && !tv.online) {
         addLog(`Тест HDMI: ТВ ${st.ip} не отвечает (таймаут 3 с).`, 'ERR');
@@ -1757,7 +1728,7 @@
             text: `Вход ТВ → ${st.hdmi}…`,
             run: () => {
               if (!isPaired(st)) { warnings.push('HDMI'); addLog(`Нет сопряжения с ${st.name} — вход не переключён.`, 'WARN'); }
-              else addLog(`${platformLabels[st.platform]}: вход переключён на ${st.hdmi}.`, 'OK');
+              else addLog(`Android TV: вход переключён на ${st.hdmi}.`, 'OK');
             }
           });
         }
@@ -1875,7 +1846,7 @@
     addLog('TV Game Mode запущен (один экземпляр, трей).');
     addLog('Конфигурация загружена: %APPDATA%\\TVGameMode\\config.json.');
     addLog('Геймпад обнаружен: Xbox Wireless Controller (SDL3, фоновый ввод).');
-    addLog('Текущий режим определён по конфигурации дисплеев: ТВ (активен только LG TV SSCR2).', 'OK');
+    addLog('Текущий режим определён по конфигурации дисплеев: ТВ (активен только Mi TV).', 'OK');
     switchTab('display');
     renderDashboard();
   </script>

@@ -14,7 +14,6 @@ public static class Defaults
     public const int VolumePercent = 50;
 
     public const bool SmartTvEnabled = false;
-    public const TvPlatform Platform = TvPlatform.Webos;
     public const bool WakeOnLan = true;
     public const int HdmiInput = 1;
     public const bool TurnOffOnPc = false;

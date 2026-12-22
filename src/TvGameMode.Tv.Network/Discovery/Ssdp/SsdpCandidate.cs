@@ -3,10 +3,10 @@ using TvGameMode.Core.Domain;
 
 namespace TvGameMode.Tv.Network.Discovery.Ssdp;
 
-public sealed partial record SsdpCandidate(IpAddressV4 Ip, TvPlatform Platform, string? Uuid, Uri? DescriptionLocation)
+public sealed partial record SsdpCandidate(IpAddressV4 Ip, string? Uuid, Uri? DescriptionLocation)
 {
-    public static SsdpCandidate From(SsdpResponse response, TvPlatform platform) =>
-        new(response.Source, platform, UuidFrom(response.Header("USN")), LocationFrom(response.Header("LOCATION")));
+    public static SsdpCandidate From(SsdpResponse response) =>
+        new(response.Source, UuidFrom(response.Header("USN")), LocationFrom(response.Header("LOCATION")));
 
     private static string? UuidFrom(string? usn)
     {

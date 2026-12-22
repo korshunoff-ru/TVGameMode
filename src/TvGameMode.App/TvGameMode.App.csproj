@@ -25,8 +25,6 @@
     <ProjectReference Include="..\TvGameMode.Platform.Steam\TvGameMode.Platform.Steam.csproj" />
     <ProjectReference Include="..\TvGameMode.Platform.Shell\TvGameMode.Platform.Shell.csproj" />
     <ProjectReference Include="..\TvGameMode.Tv.Network\TvGameMode.Tv.Network.csproj" />
-    <ProjectReference Include="..\TvGameMode.Tv.WebOs\TvGameMode.Tv.WebOs.csproj" />
-    <ProjectReference Include="..\TvGameMode.Tv.Tizen\TvGameMode.Tv.Tizen.csproj" />
     <ProjectReference Include="..\TvGameMode.Tv.AndroidAdb\TvGameMode.Tv.AndroidAdb.csproj" />
   </ItemGroup>
   <Import Project="StringsAccessor.targets" />

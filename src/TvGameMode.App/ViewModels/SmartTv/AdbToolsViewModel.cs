@@ -2,7 +2,6 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TvGameMode.App.Resources;
-using TvGameMode.Core.Domain;
 using TvGameMode.Core.Ports;
 
 namespace TvGameMode.App.ViewModels.SmartTv;
@@ -25,7 +24,7 @@ public sealed partial class AdbToolsViewModel : ObservableObject
         draft.Changed += (_, _) => OnPropertyChanged(nameof(IsMissing));
     }
 
-    public bool IsMissing => _draft.Tv.Platform == TvPlatform.Android && !_toolchain.IsInstalled(_draft.Tv.Adb.Path);
+    public bool IsMissing => !_toolchain.IsInstalled(_draft.Tv.Adb.Path);
 
     public string LicenseText => string.Format(CultureInfo.CurrentCulture, Strings.AdbLicenseText, _toolchain.LicenseAddress);
 

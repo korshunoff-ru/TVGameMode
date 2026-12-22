@@ -37,10 +37,9 @@ public sealed class TvAddressRelocator(ITvDiscovery discovery, ISettingsStore st
 
     private static ImmutableDictionary<PairingKey, Secret> MovePairing(AppSettings settings, IpAddressV4 oldIp, IpAddressV4 newIp)
     {
-        var platform = settings.SmartTv.Platform;
-        var oldKey = new PairingKey(platform, oldIp);
+        var oldKey = new PairingKey(oldIp);
         return settings.Pairings.TryGetValue(oldKey, out var credential)
-            ? settings.Pairings.Remove(oldKey).SetItem(new PairingKey(platform, newIp), credential)
+            ? settings.Pairings.Remove(oldKey).SetItem(new PairingKey(newIp), credential)
             : settings.Pairings;
     }
 }

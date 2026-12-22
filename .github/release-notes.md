@@ -4,7 +4,7 @@ Portable build for Windows 10 22H2 / Windows 11 (x64). No installation and no .N
 
 **Early preview, expect rough edges.**
 
-- Verified on hardware only with **Android TV** (Xiaomi Mi TV). LG webOS and Samsung Tizen are implemented but **not verified on a real TV**.
+- Smart TV control supports **Android TV** only (verified on a Xiaomi Mi TV).
 - The interface is available in **English and Russian**. It follows the Windows language by default; switch it with the language selector in the window header (it applies at once, without a restart).
 - The installer is not included yet.
 
@@ -18,7 +18,7 @@ Portable-сборка для Windows 10 22H2 / Windows 11 (x64). Установ�
 
 **Ранняя предварительная версия, возможны шероховатости.**
 
-- На железе проверен только **Android TV** (Xiaomi Mi TV). LG webOS и Samsung Tizen реализованы, но **на реальном ТВ не проверены**.
+- Управление Smart TV — только **Android TV** (проверено на Xiaomi Mi TV).
 - Интерфейс на **английском и русском**. По умолчанию язык Windows, переключатель языка в шапке окна (применяется сразу, без перезапуска).
 - Установщика в релизе пока нет.
 

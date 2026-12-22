@@ -4,10 +4,8 @@ using TvGameMode.Core.Tv;
 
 namespace TvGameMode.Tv.AndroidAdb;
 
-public sealed class AdbControllerFactory(AdbConnection adb, TimeProvider time) : IPlatformControllerFactory
+public sealed class AdbControllerFactory(AdbConnection adb, TimeProvider time) : ITvControllerFactory
 {
-    public TvPlatform Platform => TvPlatform.Android;
-
     public ITvController Create(TvConnection connection)
     {
         var settings = connection.Settings;

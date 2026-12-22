@@ -11,37 +11,34 @@ public sealed class TvPairingService(TvDraft draft, TvControllerResolver resolve
     public async Task<bool> PairAsync(CancellationToken cancellationToken)
     {
         var tv = draft.Tv;
-        var issues = draft.Check(TvFieldScopes.PairingOf(tv.Platform));
+        var issues = draft.Check(TvFieldScopes.Adb);
         if (issues.Count > 0 || tv.Ip is not { } ip)
         {
             reporter.InvalidInput(issues);
             return false;
         }
 
-        reporter.PairingStarted(tv.Platform, ip);
-        var result = await resolver.Resolve(draft.Settings).Pairing.PairAsync(RequestFor(tv, ip), cancellationToken);
-        return await HandleAsync(tv, ip, result, cancellationToken);
+        reporter.PairingStarted(ip);
+        var result = await resolver.Resolve(draft.Settings).Pairing.PairAsync(RequestFor(ip), cancellationToken);
+        return await HandleAsync(ip, result, cancellationToken);
     }
 
-    private async Task<bool> HandleAsync(SmartTvSettings tv, IpAddressV4 ip, Result<PairingGrant> result, CancellationToken cancellationToken)
+    private async Task<bool> HandleAsync(IpAddressV4 ip, Result<PairingGrant> result, CancellationToken cancellationToken)
     {
         if (result.Value is not { } grant)
         {
-            reporter.PairingFailed(tv.Platform, result.Failure ?? new StepFailure(FailureKind.Unexpected));
+            reporter.PairingFailed(result.Failure ?? new StepFailure(FailureKind.Unexpected));
             return false;
         }
 
         var credential = grant.Credential ?? AdbAuthorization.Granted;
-        await draft.StorePairingAsync(new PairingKey(tv.Platform, ip), credential, cancellationToken);
-        reporter.PairingSucceeded(tv.Platform, ip);
+        await draft.StorePairingAsync(new PairingKey(ip), credential, cancellationToken);
+        reporter.PairingSucceeded(ip);
         return true;
     }
 
-    private PairingRequest RequestFor(SmartTvSettings tv, IpAddressV4 ip)
+    private PairingRequest RequestFor(IpAddressV4 ip)
     {
-        if (tv.Platform != TvPlatform.Android)
-            return new PairingRequest(ip, null, null);
-
         var input = draft.Input;
         var pairPort = Port.TryParse(input.AdbPairPort, out var port) ? port : (Port?)null;
         var code = PairingCode.TryCreate(input.AdbPairingCode, out var parsed) ? parsed : (PairingCode?)null;

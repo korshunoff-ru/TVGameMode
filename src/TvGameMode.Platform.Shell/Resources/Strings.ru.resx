@@ -33,9 +33,6 @@
   <data name="Toast.TvDidNotRespond" xml:space="preserve">
     <value>ТВ не ответил — вход HDMI не переключён</value>
   </data>
-  <data name="Toast.TvPairingLost" xml:space="preserve">
-    <value>ТВ больше не принимает ключ — повторите сопряжение</value>
-  </data>
   <data name="Toast.SteamNotFound" xml:space="preserve">
     <value>Не найден steam.exe</value>
   </data>

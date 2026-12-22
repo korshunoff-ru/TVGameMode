@@ -6,8 +6,6 @@ public sealed record SmartTvSettings
 {
     public bool IsEnabled { get; init; } = Defaults.SmartTvEnabled;
 
-    public TvPlatform Platform { get; init; } = Defaults.Platform;
-
     public string? Name { get; init; }
 
     public IpAddressV4? Ip { get; init; }

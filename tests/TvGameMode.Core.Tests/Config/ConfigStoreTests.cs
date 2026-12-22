@@ -57,7 +57,6 @@ public sealed class ConfigStoreTests : IDisposable
         text.ShouldContain("\"schemaVersion\": 2");
         text.ShouldContain("\"lastMode\": \"tv\"");
         text.ShouldContain("\"topology\": \"external\"");
-        text.ShouldContain("\"platform\": \"webos\"");
         text.ShouldContain("\"resolution\": \"3840x2160\"");
         text.ShouldContain("\"path\":");
     }
@@ -251,7 +250,7 @@ public sealed class ConfigStoreTests : IDisposable
         var resolution = SettingsFactory.Resolution("3840x2160");
         var ip = SettingsFactory.Ip("192.168.1.42");
         var mac = SettingsFactory.Mac("a4-7e-39-1b-c2-08");
-        var pairing = new PairingKey(TvPlatform.Webos, ip);
+        var pairing = new PairingKey(ip);
         return SettingsFactory.Configured() with
         {
             LastMode = Mode.Tv,
@@ -269,7 +268,7 @@ public sealed class ConfigStoreTests : IDisposable
                 IsEnabled = true,
                 Ip = ip,
                 Mac = mac,
-                Name = "LG OLED C3",
+                Name = "Mi TV 4S",
                 HdmiInput = 2,
                 Adb = new AdbSettings { Path = AdbExecutablePath },
             },

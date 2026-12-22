@@ -9,5 +9,4 @@ public enum NotificationTopic
     SetupRequired,
     TvDidNotRespond,
     SteamNotFound,
-    TvPairingLost,
 }

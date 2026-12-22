@@ -84,7 +84,7 @@ public sealed class SwitchFixture
             SmartTv = new SmartTvSettings
             {
                 IsEnabled = true,
-                Name = "LG OLED C3",
+                Name = "Mi TV 4S",
                 Ip = SettingsFactory.Ip("192.168.1.42"),
                 Mac = SettingsFactory.Mac("A4:7E:39:1B:C2:08"),
                 HdmiInput = 2,
@@ -96,15 +96,14 @@ public sealed class SwitchFixture
     {
         var resolver = new TvControllerResolver(new FakeTvControllerFactory(Tv));
         var runner = new TvCommandRunner(Time);
-        var revoker = new TvPairingRevoker(Store, NullLogger<TvPairingRevoker>.Instance);
         return
         [
             new EnsureTvAwakeStep(Reachability, WakeOnLan, resolver),
             new RelocateTvStep(new TvRelocation(Relocator, Store), Reachability, resolver),
             new WakeTvStep(resolver, runner),
             new CaptureTvSourceStep(resolver, runner, Store),
-            new ConnectTvDisplayStep(new TvInputCommand(resolver, runner, revoker), Display),
-            new SwitchTvInputStep(new TvInputCommand(resolver, runner, revoker)),
+            new ConnectTvDisplayStep(new TvInputCommand(resolver, runner), Display),
+            new SwitchTvInputStep(new TvInputCommand(resolver, runner)),
             new RestoreTvSourceStep(resolver, runner, Store),
             new CloseBigPictureStep(Steam),
             new ApplyDisplaysStep(Display),
@@ -112,7 +111,7 @@ public sealed class SwitchFixture
             new SwitchAudioStep(Audio, Time),
             new SetVolumeStep(Audio),
             new StartSteamStep(Steam, Display, Time),
-            new TurnOffTvStep(resolver, runner, revoker),
+            new TurnOffTvStep(resolver, runner),
         ];
     }
 }

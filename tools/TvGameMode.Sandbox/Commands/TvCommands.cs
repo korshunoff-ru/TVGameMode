@@ -37,7 +37,7 @@ public sealed class TvCommands : ICommandGroup
     private async Task<int> DiscoverAsync(ArgumentList arguments, CancellationToken cancellationToken)
     {
         foreach (var tv in await _discovery.DiscoverAsync(cancellationToken))
-            _console.Line($"{tv.Name} {tv.Ip.Value} {tv.Platform} online={tv.IsOnline} mac={await FindMacAsync(tv, cancellationToken)}");
+            _console.Line($"{tv.Name} {tv.Ip.Value} online={tv.IsOnline} mac={await FindMacAsync(tv, cancellationToken)}");
 
         return ExitCodes.Success;
     }

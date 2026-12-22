@@ -188,13 +188,6 @@
           <c:ToggleSwitch IsChecked="{Binding TurnOffOnPc, Mode=TwoWay}" />
         </Grid>
 
-        <Border Margin="0,14,0,0" Padding="0,14,0,0" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0">
-          <StackPanel>
-            <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_SmartTvPlatformLabel}" />
-            <c:SegmentedControl ItemsSource="{Binding PlatformOptions}" SelectedValue="{Binding Platform, Mode=TwoWay}" />
-          </StackPanel>
-        </Border>
-
         <Border Margin="0,14,0,0" Padding="14" CornerRadius="8" BorderThickness="1"
                 Background="{StaticResource InsetBrush}" BorderBrush="{StaticResource CardBorderBrush}" DataContext="{Binding Pairing}">
           <StackPanel>
@@ -204,15 +197,15 @@
                 <ColumnDefinition Width="Auto" />
               </Grid.ColumnDefinitions>
               <StackPanel>
-                <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Text="{Binding Texts.Title}" />
-                <TextBlock Margin="0,2,0,0" TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" Text="{Binding Texts.Hint}" />
+                <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Text="{DynamicResource Str_PairingAndroidTitle}" />
+                <TextBlock Margin="0,2,0,0" TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" Text="{DynamicResource Str_PairingAndroidHint}" />
               </StackPanel>
               <Border Grid.Column="1" Margin="12,0,0,0" Style="{StaticResource StatusBadgeStyle}">
                 <TextBlock Style="{StaticResource StatusBadgeTextStyle}" Text="{Binding StatusText}" />
               </Border>
             </Grid>
 
-            <Grid Margin="0,12,0,0" Visibility="{Binding IsAndroid, Converter={StaticResource BoolToVisibility}}">
+            <Grid Margin="0,12,0,0">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="10" />
@@ -252,7 +245,7 @@
               </StackPanel>
             </Border>
 
-            <StackPanel Margin="0,12,0,0" Visibility="{Binding IsAndroid, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel Margin="0,12,0,0">
               <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_SmartTvAdbPathLabel}" />
               <Grid>
                 <Grid.ColumnDefinitions>
@@ -268,7 +261,7 @@
             </StackPanel>
 
             <Button Margin="0,12,0,0" HorizontalAlignment="Left" Padding="14,7"
-                    Command="{Binding PairCommand}" Content="{Binding Texts.Action}" Style="{StaticResource PrimaryButtonStyle}" />
+                    Command="{Binding PairCommand}" Content="{DynamicResource Str_PairingAndroidAction}" Style="{StaticResource PrimaryButtonStyle}" />
           </StackPanel>
         </Border>
 

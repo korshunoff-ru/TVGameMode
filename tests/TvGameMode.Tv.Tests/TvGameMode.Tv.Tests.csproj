@@ -19,8 +19,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\TvGameMode.Core\TvGameMode.Core.csproj" />
     <ProjectReference Include="..\..\src\TvGameMode.Tv.Network\TvGameMode.Tv.Network.csproj" />
-    <ProjectReference Include="..\..\src\TvGameMode.Tv.WebOs\TvGameMode.Tv.WebOs.csproj" />
-    <ProjectReference Include="..\..\src\TvGameMode.Tv.Tizen\TvGameMode.Tv.Tizen.csproj" />
     <ProjectReference Include="..\..\src\TvGameMode.Tv.AndroidAdb\TvGameMode.Tv.AndroidAdb.csproj" />
   </ItemGroup>
 </Project>

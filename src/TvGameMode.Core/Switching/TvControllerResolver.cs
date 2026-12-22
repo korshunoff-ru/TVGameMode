@@ -10,7 +10,7 @@ public sealed class TvControllerResolver(ITvControllerFactory factory)
     {
         var tv = settings.SmartTv;
         var ip = tv.Ip ?? throw new InvalidOperationException("Smart TV address is not set");
-        settings.Pairings.TryGetValue(new PairingKey(tv.Platform, ip), out var credential);
+        settings.Pairings.TryGetValue(new PairingKey(ip), out var credential);
         return factory.Create(new TvConnection(tv, credential));
     }
 

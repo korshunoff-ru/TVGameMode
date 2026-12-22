@@ -30,7 +30,6 @@ public sealed class AdbFixture(bool isAdbInstalled = true, bool neverFinishes = 
         var connection = new AdbConnection(new AdbCommandRunner(Runner, commands, Logger));
         var settings = new SmartTvSettings
         {
-            Platform = TvPlatform.Android,
             Ip = Ips.Tv,
             Adb = new AdbSettings { ConnectPort = Ips.ParsePort(connectPort), Path = adbPath },
         };

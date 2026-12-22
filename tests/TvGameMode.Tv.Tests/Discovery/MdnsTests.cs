@@ -1,4 +1,3 @@
-using TvGameMode.Core.Domain;
 using TvGameMode.Tv.Network.Discovery;
 using TvGameMode.Tv.Network.Discovery.Mdns;
 using TvGameMode.Tv.Tests.Support;
@@ -58,7 +57,7 @@ public sealed class MdnsTests
         var tv = MdnsServiceInterpreter.Interpret(FakeDatagramExchange.From("192.168.1.99", MdnsPackets.AndroidTv("Den TV", TvAddress)));
 
         tv.ShouldNotBeNull();
-        (tv.Name, tv.Ip.Value, tv.Platform, tv.Uuid).ShouldBe(("Den TV", "192.168.1.70", TvPlatform.Android, null));
+        (tv.Name, tv.Ip.Value, tv.Uuid).ShouldBe(("Den TV", "192.168.1.70", null));
     }
 
     [Fact]

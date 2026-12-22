@@ -37,7 +37,6 @@ public static class CoreRegistration
 
     private static IServiceCollection AddSwitching(this IServiceCollection services) =>
         services
-            .AddSingleton<ITvControllerFactory, TvControllerFactory>()
             .AddSingleton<TvControllerResolver>()
             .AddSingleton<TvCommandRunner>()
             .AddSwitchSteps()
@@ -52,7 +51,6 @@ public static class CoreRegistration
         services
             .AddSingleton<ISwitchStep, EnsureTvAwakeStep>()
             .AddSingleton<TvRelocation>()
-            .AddSingleton<TvPairingRevoker>()
             .AddSingleton<ISwitchStep, RelocateTvStep>()
             .AddSingleton<ISwitchStep, WakeTvStep>()
             .AddSingleton<ISwitchStep, CaptureTvSourceStep>()

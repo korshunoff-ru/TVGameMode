@@ -8,7 +8,6 @@ using TvGameMode.Tv.Network.Discovery.Mdns;
 using TvGameMode.Tv.Network.Discovery.Ssdp;
 using TvGameMode.Tv.Network.Http;
 using TvGameMode.Tv.Network.Reachability;
-using TvGameMode.Tv.Network.WebSockets;
 using TvGameMode.Tv.Network.Wol;
 
 namespace TvGameMode.Tv.Network;
@@ -28,8 +27,7 @@ public static class NetworkServiceCollectionExtensions
     {
         services.TryAddSingleton<HttpClient>();
         return services
-            .AddSingleton<ITextHttpClient, HttpTextClient>()
-            .AddSingleton<ITvWebSocketConnector, ClientWebSocketConnector>();
+            .AddSingleton<ITextHttpClient, HttpTextClient>();
     }
 
     private static IServiceCollection AddReachability(this IServiceCollection services) =>

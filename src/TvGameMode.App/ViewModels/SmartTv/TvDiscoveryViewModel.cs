@@ -102,7 +102,7 @@ public sealed partial class TvDiscoveryViewModel : ObservableObject, ILanguageAw
         new(
             tv,
             TvDisplayName.Of(tv.Name, tv.Ip),
-            string.Format(CultureInfo.CurrentCulture, Strings.TvCardAddress, tv.Ip.Value, TvPlatformLabels.Of(tv.Platform)),
+            string.Format(CultureInfo.CurrentCulture, Strings.TvCardAddress, tv.Ip.Value),
             tv.IsOnline ? Strings.TvStatusOnline : Strings.TvStatusOffline,
             IsSelected(tv, _draft.Tv));
 

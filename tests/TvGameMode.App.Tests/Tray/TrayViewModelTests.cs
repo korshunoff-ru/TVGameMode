@@ -20,7 +20,7 @@ public sealed class TrayViewModelTests : IDisposable
     {
         _fixture.Coordinator.Coordinator.ApplyDetectedMode(Mode.Tv);
 
-        _fixture.Tray.Header.ShouldBe("Режим: ТВ (LG OLED C3)");
+        _fixture.Tray.Header.ShouldBe("Режим: ТВ (Mi TV 4S)");
         _fixture.Tray.HeaderTone.ShouldBe(TrayHeaderTone.Active);
         _fixture.Tray.IsTvChecked.ShouldBeTrue();
         _fixture.Tray.IsPcChecked.ShouldBeFalse();

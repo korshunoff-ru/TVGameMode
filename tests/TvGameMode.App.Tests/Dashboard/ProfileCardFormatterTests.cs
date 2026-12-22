@@ -56,13 +56,13 @@ public sealed class ProfileCardFormatterTests
     {
         var settings = SettingsFactory.Configured() with
         {
-            SmartTv = new SmartTvSettings { IsEnabled = true, Name = "LG OLED C3", HdmiInput = 2, TurnOffOnPc = true },
+            SmartTv = new SmartTvSettings { IsEnabled = true, Name = "Mi TV 4S", HdmiInput = 2, TurnOffOnPc = true },
         };
 
         var content = ProfileCardFormatter.Format(settings, Mode.Tv);
 
         content.Power.ShouldBe(new FieldText("WoL вкл • HDMI 2 • выкл. на ПК", ValueTone.Positive));
-        content.Subtitle.ShouldBe("LG OLED C3 • HDMI 2");
+        content.Subtitle.ShouldBe("Mi TV 4S • HDMI 2");
     }
 
     [Fact]

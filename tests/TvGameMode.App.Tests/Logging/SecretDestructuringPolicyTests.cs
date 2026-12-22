@@ -41,10 +41,10 @@ public sealed class SecretDestructuringPolicyTests
     [Fact]
     public void Secret_inside_a_logged_object_is_masked()
     {
-        _logger.Information("Pairing {@Pairing}", new PairingInfo("webos", new Secret(SecretText)));
+        _logger.Information("Pairing {@Pairing}", new PairingInfo("android", new Secret(SecretText)));
 
         Logged().ShouldNotContain(SecretText);
-        Logged().ShouldContain("webos");
+        Logged().ShouldContain("android");
     }
 
     [Fact]

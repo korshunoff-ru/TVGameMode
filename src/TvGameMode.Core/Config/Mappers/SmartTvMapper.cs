@@ -14,7 +14,6 @@ internal static class SmartTvMapper
         return new SmartTvSettings
         {
             IsEnabled = document.Enabled,
-            Platform = document.Platform,
             Name = document.Name,
             Ip = IpAddressV4.TryCreate(document.Ip, out var ip) ? ip : null,
             Mac = MacAddress.TryCreate(document.Mac, out var mac) ? mac : null,
@@ -31,7 +30,6 @@ internal static class SmartTvMapper
         new()
         {
             Enabled = settings.IsEnabled,
-            Platform = settings.Platform,
             Name = settings.Name,
             Ip = settings.Ip?.Value,
             Mac = settings.Mac?.Value,

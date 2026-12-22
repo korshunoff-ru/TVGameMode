@@ -21,6 +21,6 @@ public static class AdbServiceCollectionExtensions
             .AddSingleton<IPackageDownloader, HttpPackageDownloader>()
             .AddSingleton<PlatformToolsInstaller>()
             .AddSingleton<IAdbToolchain, AdbToolchain>()
-            .AddSingleton<IPlatformControllerFactory, AdbControllerFactory>();
+            .AddSingleton<ITvControllerFactory, AdbControllerFactory>();
     }
 }

@@ -13,11 +13,9 @@ body:
   - type: dropdown
     id: platform
     attributes:
-      label: TV platform
+      label: TV control
       options:
         - Android TV (ADB)
-        - LG webOS
-        - Samsung Tizen
         - No Smart TV control
     validations:
       required: true

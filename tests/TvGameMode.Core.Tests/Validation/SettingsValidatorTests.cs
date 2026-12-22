@@ -48,7 +48,7 @@ public sealed class SettingsValidatorTests
 
     [Fact]
     public void Disabled_smart_tv_ignores_address_input() =>
-        Validate(SettingsFactory.Configured(), new SmartTvInput { Ip = "garbage", Mac = "garbage" }).ShouldBeEmpty();
+        Validate(SettingsFactory.Configured(), new SmartTvInput { Ip = "garbage", Mac = "garbage", AdbConnectPort = "5555" }).ShouldBeEmpty();
 
     [Theory]
     [InlineData(null, SettingsIssueKind.Missing)]
@@ -56,7 +56,7 @@ public sealed class SettingsValidatorTests
     [InlineData("300.1.1.1", SettingsIssueKind.Invalid)]
     public void Enabled_smart_tv_requires_valid_ip(string? ip, SettingsIssueKind kind)
     {
-        var input = new SmartTvInput { Ip = ip, Mac = "A4:7E:39:1B:C2:08" };
+        var input = new SmartTvInput { Ip = ip, Mac = "A4:7E:39:1B:C2:08", AdbConnectPort = "5555" };
 
         var issue = Validate(EnabledTv(), input).ShouldHaveSingleItem();
 
@@ -67,7 +67,7 @@ public sealed class SettingsValidatorTests
     [Fact]
     public void Mac_is_required_when_wake_on_lan_is_on()
     {
-        var input = new SmartTvInput { Ip = "192.168.1.42" };
+        var input = new SmartTvInput { Ip = "192.168.1.42", AdbConnectPort = "5555" };
 
         var issue = Validate(EnabledTv(), input).ShouldHaveSingleItem();
 
@@ -79,14 +79,14 @@ public sealed class SettingsValidatorTests
     {
         var settings = EnabledTv(wakeOnLan: false);
 
-        Validate(settings, new SmartTvInput { Ip = "192.168.1.42" }).ShouldBeEmpty();
+        Validate(settings, new SmartTvInput { Ip = "192.168.1.42", AdbConnectPort = "5555" }).ShouldBeEmpty();
     }
 
     [Fact]
     public void Malformed_mac_is_invalid_even_without_wake_on_lan()
     {
         var settings = EnabledTv(wakeOnLan: false);
-        var input = new SmartTvInput { Ip = "192.168.1.42", Mac = "A4:7E:39" };
+        var input = new SmartTvInput { Ip = "192.168.1.42", Mac = "A4:7E:39", AdbConnectPort = "5555" };
 
         var issue = Validate(settings, input).ShouldHaveSingleItem();
 
@@ -96,7 +96,7 @@ public sealed class SettingsValidatorTests
     [Fact]
     public void Mac_with_dashes_is_accepted()
     {
-        var input = new SmartTvInput { Ip = "192.168.1.42", Mac = "a4-7e-39-1b-c2-08" };
+        var input = new SmartTvInput { Ip = "192.168.1.42", Mac = "a4-7e-39-1b-c2-08", AdbConnectPort = "5555" };
 
         Validate(EnabledTv(), input).ShouldBeEmpty();
     }
@@ -110,7 +110,7 @@ public sealed class SettingsValidatorTests
     {
         var input = AdbInput() with { AdbConnectPort = port };
 
-        var issue = Validate(EnabledTv(TvPlatform.Android), input).ShouldHaveSingleItem();
+        var issue = Validate(EnabledTv(), input).ShouldHaveSingleItem();
 
         issue.ShouldBe(new SettingsIssue(SettingsField.AdbConnectPort, kind));
     }
@@ -120,7 +120,7 @@ public sealed class SettingsValidatorTests
     {
         var input = AdbInput() with { AdbPairingCode = "123456", AdbPairPort = "" };
 
-        var issue = Validate(EnabledTv(TvPlatform.Android), input).ShouldHaveSingleItem();
+        var issue = Validate(EnabledTv(), input).ShouldHaveSingleItem();
 
         issue.ShouldBe(new SettingsIssue(SettingsField.AdbPairPort, SettingsIssueKind.Missing));
     }
@@ -133,43 +133,37 @@ public sealed class SettingsValidatorTests
     {
         var input = AdbInput() with { AdbPairingCode = code, AdbPairPort = "37123" };
 
-        var issue = Validate(EnabledTv(TvPlatform.Android), input).ShouldHaveSingleItem();
+        var issue = Validate(EnabledTv(), input).ShouldHaveSingleItem();
 
         issue.ShouldBe(new SettingsIssue(SettingsField.AdbPairingCode, SettingsIssueKind.Invalid));
     }
 
     [Fact]
     public void Adb_without_code_needs_no_pair_port() =>
-        Validate(EnabledTv(TvPlatform.Android), AdbInput()).ShouldBeEmpty();
-
-    [Fact]
-    public void Adb_rules_do_not_apply_to_other_platforms() =>
-        Validate(EnabledTv(), new SmartTvInput { Ip = "192.168.1.42", Mac = "A4:7E:39:1B:C2:08", AdbConnectPort = "0" })
-            .ShouldBeEmpty();
+        Validate(EnabledTv(), AdbInput()).ShouldBeEmpty();
 
     [Theory]
     [InlineData(null)]
     [InlineData("  ")]
     [InlineData(AdbExecutable)]
     public void Empty_or_existing_adb_path_is_allowed(string? path) =>
-        Validate(EnabledTv(TvPlatform.Android, path), AdbInput()).ShouldBeEmpty();
+        Validate(EnabledTv(path), AdbInput()).ShouldBeEmpty();
 
     [Fact]
     public void Missing_adb_executable_is_invalid_on_smart_tv_tab()
     {
-        var issue = Validate(EnabledTv(TvPlatform.Android, @"C:\Tools\missing\adb.exe"), AdbInput()).ShouldHaveSingleItem();
+        var issue = Validate(EnabledTv(@"C:\Tools\missing\adb.exe"), AdbInput()).ShouldHaveSingleItem();
 
         issue.ShouldBe(new SettingsIssue(SettingsField.AdbPath, SettingsIssueKind.Invalid));
         issue.Tab.ShouldBe(SettingsTab.SmartTv);
     }
 
     [Fact]
-    public void Adb_path_is_ignored_for_other_platforms_and_when_smart_tv_is_off()
+    public void Adb_path_is_ignored_when_smart_tv_is_off()
     {
         var missing = @"C:\Tools\missing\adb.exe";
 
-        Validate(EnabledTv(TvPlatform.Webos, missing), new SmartTvInput { Ip = "192.168.1.42", Mac = "A4:7E:39:1B:C2:08" }).ShouldBeEmpty();
-        Validate(EnabledTv(TvPlatform.Android, missing, isEnabled: false), new SmartTvInput()).ShouldBeEmpty();
+        Validate(EnabledTv(missing, isEnabled: false), new SmartTvInput()).ShouldBeEmpty();
     }
 
     [Fact]
@@ -194,16 +188,14 @@ public sealed class SettingsValidatorTests
     private static SmartTvInput AdbInput() =>
         new() { Ip = "192.168.1.42", Mac = "A4:7E:39:1B:C2:08", AdbConnectPort = "5555" };
 
-    private static AppSettings EnabledTv(TvPlatform platform = TvPlatform.Webos, bool wakeOnLan = true) =>
-        EnabledTv(platform, null, wakeOnLan);
+    private static AppSettings EnabledTv(bool wakeOnLan = true) => EnabledTv((string?)null, wakeOnLan);
 
-    private static AppSettings EnabledTv(TvPlatform platform, string? adbPath, bool wakeOnLan = true, bool isEnabled = true) =>
+    private static AppSettings EnabledTv(string? adbPath, bool wakeOnLan = true, bool isEnabled = true) =>
         SettingsFactory.Configured() with
         {
             SmartTv = new SmartTvSettings
             {
                 IsEnabled = isEnabled,
-                Platform = platform,
                 WakeOnLan = wakeOnLan,
                 Adb = new AdbSettings { Path = adbPath },
             },

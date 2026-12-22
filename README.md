@@ -55,15 +55,9 @@ No administrator rights required.
 
 ## Supported TVs
 
-| Platform | Protocol | Status |
-| :--- | :--- | :--- |
-| **Android TV / Google TV** | ADB over the network (`dumpsys tv_input` and an intent to open the HDMI input) | Verified on a Xiaomi Mi TV |
-| **LG webOS** | SSAP over WebSocket | Implemented, **not verified on hardware** |
-| **Samsung Tizen** (2016+) | WebSocket remote control | Implemented, **not verified on hardware** |
+Smart TV control supports **Android TV / Google TV** only: ADB over the network (`dumpsys tv_input` and an intent to open the HDMI input). Verified on a Xiaomi Mi TV.
 
 On Android TV the list of HDMI inputs is read from the TV itself, and the input that is open right now is marked with a green dot in the settings. `adb.exe` is not bundled (Android SDK license): the app offers to download Platform-Tools from `dl.google.com` or accepts a path to your own copy.
-
-If you have webOS or Tizen and something does not work, open an issue with the log attached (Logs tab → Copy).
 
 ## Installation
 
@@ -117,7 +111,7 @@ src/
   TvGameMode.Platform.Steam/     process, registry, steam://
   TvGameMode.Platform.Shell/     autostart, single instance, notifications, DPAPI
   TvGameMode.Tv.Network/         WoL, reachability, SSDP/mDNS, ARP
-  TvGameMode.Tv.WebOs/ · Tv.Tizen/ · Tv.AndroidAdb/
+  TvGameMode.Tv.AndroidAdb/
 tests/                           xUnit + Shouldly + NSubstitute
 tools/TvGameMode.Sandbox/        console utility to check adapters on real hardware
 ```
