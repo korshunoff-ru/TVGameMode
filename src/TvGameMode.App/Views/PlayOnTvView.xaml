@@ -1,0 +1,43 @@
+<UserControl x:Class="TvGameMode.App.Views.PlayOnTvView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TvGameMode.App.Controls"
+             xmlns:views="clr-namespace:TvGameMode.App.Views">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+  </UserControl.Resources>
+  <StackPanel>
+    <TextBlock Style="{StaticResource PageTitleStyle}" Text="{DynamicResource Str_PagePlayOnTv}" />
+    <TextBlock Style="{StaticResource PageLeadStyle}" Text="{DynamicResource Str_PagePlayOnTvLead}" />
+    <c:SettingRow Title="{DynamicResource Str_MethodTitle}" Description="{Binding MethodHint}">
+      <c:SegmentedControl ItemsSource="{Binding Methods}" SelectedValue="{Binding UseSteamLink, Mode=TwoWay}" />
+    </c:SettingRow>
+    <c:SettingRow Title="{DynamicResource Str_TvNotConnectedTitle}" Description="{DynamicResource Str_TvNotConnectedHint}"
+                  Visibility="{Binding NeedsConnection, Converter={StaticResource BoolToVisibility}}">
+      <Button Command="{Binding ConnectCommand}" Content="{DynamicResource Str_Connect}" Style="{StaticResource SecondaryButtonStyle}" />
+    </c:SettingRow>
+    <c:SettingRow Title="{DynamicResource Str_TurnOffPcMonitor}" Description="{DynamicResource Str_TurnOffPcMonitorHint}"
+                  Visibility="{Binding UseSteamLink, Converter={StaticResource BoolToVisibility}}">
+      <c:ToggleSwitch IsChecked="{Binding TurnOffPcMonitor, Mode=TwoWay}" />
+    </c:SettingRow>
+    <StackPanel Visibility="{Binding UsesHdmi, Converter={StaticResource BoolToVisibility}}">
+      <c:SettingRow Title="{DynamicResource Str_DeviceTv}">
+        <c:DeviceDropdown Style="{StaticResource RowDropdownStyle}" ItemsSource="{Binding Devices.TvMonitorOptions}"
+                          SelectedValue="{Binding Devices.TvMonitorId, Mode=TwoWay}" RefreshCommand="{Binding Devices.RefreshCommand}" />
+      </c:SettingRow>
+      <c:SettingRow Title="{DynamicResource Str_DeviceSound}">
+        <c:DeviceDropdown Style="{StaticResource RowDropdownStyle}" ItemsSource="{Binding Devices.TvProfile.AudioOptions}"
+                          SelectedValue="{Binding Devices.TvProfile.AudioId, Mode=TwoWay}" RefreshCommand="{Binding Devices.RefreshCommand}" />
+      </c:SettingRow>
+    </StackPanel>
+    <c:SettingRow Title="{DynamicResource Str_StartSteam}">
+      <c:ToggleSwitch IsChecked="{Binding StartSteamIfClosed, Mode=TwoWay}" />
+    </c:SettingRow>
+    <StackPanel Visibility="{Binding UsesHdmi, Converter={StaticResource BoolToVisibility}}">
+      <c:SettingRow Title="{DynamicResource Str_OpenBigPicture}" Description="{DynamicResource Str_OpenBigPictureHint}">
+        <c:ToggleSwitch IsChecked="{Binding BigPicture, Mode=TwoWay}" />
+      </c:SettingRow>
+      <views:ProfileFineTuningView DataContext="{Binding Devices.TvProfile}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

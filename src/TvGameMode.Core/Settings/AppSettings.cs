@@ -30,4 +30,6 @@ public sealed record AppSettings
     public Combo Combo { get; init; }
 
     public ImmutableDictionary<PairingKey, Secret> Pairings { get; init; } = ImmutableDictionary<PairingKey, Secret>.Empty;
+
+    public bool IsTvConnected => SmartTv is { IsControllable: true, Ip: { } ip } && Pairings.ContainsKey(new PairingKey(ip));
 }

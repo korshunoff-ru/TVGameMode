@@ -1,19 +1,18 @@
 using TvGameMode.App.Resources;
-using TvGameMode.App.ViewModels.Toasts;
 using TvGameMode.Core.Results;
 
 namespace TvGameMode.App.ViewModels.SmartTv;
 
 public static class TvFailureTexts
 {
-    public static ToastMessage Of(StepFailure? failure, ToastKind kind) =>
+    public static string Of(StepFailure? failure) =>
         failure?.Kind switch
         {
-            FailureKind.PairingRejected => new(kind, Strings.ToastPairingRejectedTitle, Strings.ToastPairingRejectedBody),
-            FailureKind.PairingTimedOut => new(kind, Strings.ToastPairingTimedOutTitle, Strings.ToastPairingTimedOutBody),
-            FailureKind.TvUnreachable or FailureKind.TimedOut => new(kind, Strings.ToastTvUnreachableTitle, Strings.ToastTvUnreachableBody),
-            FailureKind.AdbNotInstalled => new(kind, Strings.ToastAdbNotInstalledTitle, Strings.ToastAdbNotInstalledBody),
-            FailureKind.AdbPairingFailed => new(kind, Strings.ToastAdbFailedTitle, Strings.ToastAdbFailedBody),
-            _ => new(kind, Strings.ToastTvFailedTitle, Strings.ToastSeeLogs),
+            FailureKind.PairingRejected => Strings.ToastPairingRejectedBody,
+            FailureKind.PairingTimedOut => Strings.ToastPairingTimedOutBody,
+            FailureKind.TvUnreachable or FailureKind.TimedOut => Strings.ToastTvUnreachableBody,
+            FailureKind.AdbNotInstalled => Strings.ToastAdbNotInstalledBody,
+            FailureKind.AdbPairingFailed => Strings.ToastAdbFailedBody,
+            _ => Strings.TvCommandFailed,
         };
 }

@@ -1,47 +1,51 @@
 <UserControl x:Class="TvGameMode.App.Views.LogsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
->
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Grid>
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
-    <Grid Margin="0,0,0,12">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <StackPanel>
-        <TextBlock Style="{StaticResource SectionTitleStyle}" Foreground="{StaticResource TextOnDarkBrush}" Text="{DynamicResource Str_LogsTitle}" />
-        <TextBlock Margin="0,2,0,0" Style="{StaticResource SubtleCaptionTextStyle}" FontSize="11" Text="{DynamicResource Str_LogsSubtitle}" />
+    <StackPanel Margin="0,0,0,12">
+      <TextBlock Style="{StaticResource PageTitleStyle}" Text="{DynamicResource Str_PageLog}" />
+      <TextBlock Style="{StaticResource PageLeadStyle}" Text="{DynamicResource Str_PageLogLead}" />
+      <StackPanel Orientation="Horizontal">
+        <Button Command="{Binding CopyCommand}" Content="{Binding CopyText}" Style="{StaticResource SecondaryButtonStyle}" />
+        <Button Margin="10,0,0,0" Command="{Binding OpenFolderCommand}" Content="{DynamicResource Str_LogsOpenFolder}" Style="{StaticResource SecondaryButtonStyle}" />
+        <Button Margin="14,0,0,0" VerticalAlignment="Center" Command="{Binding ClearCommand}" Content="{DynamicResource Str_LogsClear}" Style="{StaticResource UnderlinedLinkButtonStyle}" />
       </StackPanel>
-      <StackPanel Grid.Column="1" Orientation="Horizontal">
-        <Button Margin="0,0,8,0" Command="{Binding CopyCommand}" Content="{DynamicResource Str_LogsCopy}" Style="{StaticResource SmallSecondaryButtonStyle}" />
-        <Button Margin="0,0,8,0" Command="{Binding OpenFolderCommand}" Content="{DynamicResource Str_LogsOpenFolder}" Style="{StaticResource SmallSecondaryButtonStyle}" />
-        <Button Command="{Binding ClearCommand}" Content="{DynamicResource Str_LogsClear}" Style="{StaticResource SmallSecondaryButtonStyle}" />
-      </StackPanel>
-    </Grid>
+    </StackPanel>
     <Border Grid.Row="1"
-            MinHeight="300"
             Background="{StaticResource LogBackgroundBrush}"
-            BorderBrush="{StaticResource DividerBrush}"
-            BorderThickness="1"
-            CornerRadius="12">
-      <RichTextBox x:Name="Output"
-                   Padding="12"
-                   Background="Transparent"
-                   BorderThickness="0"
-                   IsReadOnly="True"
-                   IsDocumentEnabled="False"
-                   FontFamily="{StaticResource MonoFont}"
-                   FontSize="{StaticResource FontSizeLog}"
-                   Foreground="{StaticResource LogMessageBrush}"
-                   SelectionBrush="{StaticResource AccentBrush}"
-                   VerticalScrollBarVisibility="Auto"
-                   HorizontalScrollBarVisibility="Auto">
-        <FlowDocument PagePadding="0" />
-      </RichTextBox>
+            CornerRadius="{StaticResource PopupRadius}">
+      <Grid>
+        <RichTextBox x:Name="Output"
+                     Padding="12"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     IsReadOnly="True"
+                     IsDocumentEnabled="False"
+                     FontFamily="{StaticResource MonoFont}"
+                     FontSize="{StaticResource FontSizeLog}"
+                     Foreground="{StaticResource LogMessageBrush}"
+                     SelectionBrush="{StaticResource AccentBrush}"
+                     VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Auto">
+          <FlowDocument PagePadding="0" />
+        </RichTextBox>
+        <TextBlock Margin="17,12" IsHitTestVisible="False" Text="{DynamicResource Str_LogEmpty}">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+              <Setter Property="Visibility" Value="Collapsed" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Feed.Entries.Count}" Value="0">
+                  <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+      </Grid>
     </Border>
   </Grid>
 </UserControl>

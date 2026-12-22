@@ -454,26 +454,31 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Done:** `SceneView`, `SwitchPanelView`, the combination line and the compact language selector; the status bar, the profile cards and the Steam polling every 3 s (only the status bar used it) are removed. States were compared with the mockup by an off-screen render. An unconfigured app shows what is missing in the text slot until T-85 brings the wizard.
   - **Not checked by eye:** the window on a real screen, the language popup, DPI other than 125%.
 
-- [ ] **T-82 Settings shell: side navigation and saving at once**
+- [x] **T-82 Settings shell: side navigation and saving at once**
   - **Why:** the settings are grouped by technology and need a separate save.
   - **What:** five sections (Play on TV, Back to PC, TV connection, App, Log); every valid change is stored at once, an invalid field keeps the last valid value and shows an error. A switch opens the main screen, and the in-window toasts that repeat its text slot are removed.
   - **Spec:** §4.3.
   - **Depends on:** T-80
   - **Done when:** tests: a valid change is stored without a button, an invalid one is not.
+  - **Done:** `SettingsSession` stores a change as a function over the current config, so a parallel change of the combination or the language is not lost; an invalid field keeps its text and error, the config keeps the last valid value. The window toasts remain only for problems that the main screen cannot show.
+  - **Not checked by eye:** the window on a real screen, keyboard navigation in the side menu.
 
-- [ ] **T-83 Sections "Play on TV" and "Back to PC"**
+- [x] **T-83 Sections "Play on TV" and "Back to PC"**
   - **Why:** the user thinks in actions, not in subsystems.
   - **What:** the setting row and the "Fine-tuning" disclosure as reusable controls; all profile, Steam and Steam Link settings by section.
   - **Spec:** §4.3.
   - **Depends on:** T-82
   - **Done when:** every profile setting of the old tabs is reachable; tests are green.
+  - **Done:** `SettingRow`, the "Fine-tuning" style of `Expander` and `RowDropdownStyle` with the `Refresh list` item. Every profile setting of the old tabs is reachable. Compared with the mockup by an off-screen render.
 
-- [ ] **T-84 Section "TV connection"**
+- [x] **T-84 Section "TV connection"**
   - **Why:** pairing shows every field at once.
   - **What:** search, choice, Platform-Tools, pairing and the connected state as consecutive states of one panel; checks show the result in the row.
   - **Spec:** §4.3, §7.1.
   - **Depends on:** T-82
   - **Done when:** ViewModel tests for every transition; checked on the Mi TV.
+  - **Done:** `TvConnectionPanel` with the states search, choice, Platform-Tools, pairing and connected; the result of a check is shown in its row. Covered by `TvConnectionViewModelTests`.
+  - **Not checked by hand:** search, pairing and checks on the Mi TV.
 
 - [ ] **T-85 First-run wizard**
   - **Why:** a banner with a list of missing fields leaves the user to search for them.
@@ -482,12 +487,14 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Depends on:** T-83, T-84
   - **Done when:** a clean config leads to a working setup without opening the settings; tests for both methods.
 
-- [ ] **T-86 Section "App" and the GitHub link**
+- [x] **T-86 Section "App" and the GitHub link**
   - **Why:** a user requirement.
   - **What:** gamepad, hold time, autostart, tray, notifications, version, the link to the project page; Steam path and call audio in "Fine-tuning".
   - **Spec:** §4.3.
   - **Depends on:** T-82
   - **Done when:** the link opens the repository in the default browser; tests are green.
+  - **Done:** the section, the version and the `GitHub` button; the Steam path and call audio are in "Fine-tuning".
+  - **Not checked by hand:** opening the link in a real browser.
 
 - [ ] **T-87 Auto-update**
   - **Why:** a user requirement: new versions arrive without visiting the site.

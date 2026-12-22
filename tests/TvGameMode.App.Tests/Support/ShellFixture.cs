@@ -13,6 +13,8 @@ using TvGameMode.App.ViewModels.Toasts;
 using TvGameMode.App.ViewModels.Tray;
 using TvGameMode.Core.Gamepad;
 using TvGameMode.Core.Input;
+using TvGameMode.Core.Security;
+using TvGameMode.Core.Settings;
 using TvGameMode.Core.Switching;
 using TvGameMode.Core.Tests.Support;
 using TvGameMode.Core.Tests.Support.Fakes;
@@ -50,31 +52,31 @@ public sealed class ShellFixture : IDisposable
         Panel = new SwitchPanelViewModel(Coordinator.Coordinator, Coordinator.Store, Ui);
         Dashboard = new DashboardViewModel(Banner, Scene, Panel, new SwitchProgressViewModel(Coordinator.Coordinator, Ui), Combo);
         RefreshDevices();
-        Session = new SettingsDraftSession();
-        Validator = CreateValidator();
-        Saver = new SettingsSaveService(Validator, Coordinator.Store, Coordinator.Coordinator, Autostart, new InstalledPathsFiller(Coordinator.Switch.Steam, Toolchain));
-        ScreensAndAudio = new ScreensAndAudioViewModel(Session, Catalog, new ProfileEditorFactory(Session, Catalog), Toasts);
-        General = new GeneralSettingsViewModel(Session, Gamepad, Picker, Ui);
-        Draft = new TvDraft(Session, Validator, Coordinator.Store);
+        var saver = new SettingsSaver(Coordinator.Store, Coordinator.Coordinator, Autostart, Toasts, NullLogger<SettingsSaver>.Instance);
+        Session = new SettingsSession(Coordinator.Store, saver, CreateValidator(), Ui);
+        Devices = new DevicesViewModel(Session, Catalog, new ProfileEditorFactory(Session, Catalog));
+        PlayOnTv = new PlayOnTvViewModel(Session, Devices);
+        BackToPc = new BackToPcViewModel(Session, Devices);
+        AppPage = new AppPageViewModel(Session, Gamepad, Picker, Coordinator.Switch.Steam, Ui, new AboutViewModel(new AppInfo(), Links));
+        Draft = new TvDraft(Session);
         TvFactory = new FakeTvControllerFactory(Coordinator.Switch.Tv);
         var resolver = new TvControllerResolver(TvFactory);
-        var reporter = new TvReporter(Toasts, NullLogger<TvReporter>.Instance);
+        var reporter = new TvReporter(NullLogger<TvReporter>.Instance);
         var tests = new TvTests(
             new TvWakeTest(resolver, Coordinator.Switch.WakeOnLan, Coordinator.Switch.Reachability),
             new TvHdmiTest(resolver, new TvCommandRunner(Time)));
-        SmartTv = new SmartTvViewModel(
-            Draft,
-            new SmartTvParts(
-                new TvDiscoveryViewModel(Discovery, Draft, reporter),
-                new TvPairingViewModel(Draft, new TvPairingService(Draft, resolver, reporter), Picker),
-                new TvTestsViewModel(tests, Draft, reporter),
-                new AdbToolsViewModel(Draft, Toolchain, reporter),
-                new TvInputProbe(resolver, new TvCommandRunner(Time)),
-                new TvSteamLinkProbe(resolver, new TvCommandRunner(Time))));
+        var parts = new SmartTvParts(
+            new TvDiscoveryViewModel(Discovery, Draft, reporter),
+            new TvPairingViewModel(Draft, new TvPairingService(Draft, resolver, reporter), Picker),
+            new TvTestsViewModel(tests, Draft, reporter),
+            new AdbToolsViewModel(Draft, Toolchain, reporter, Links),
+            new TvInputProbe(resolver, new TvCommandRunner(Time)),
+            new TvSteamLinkProbe(resolver, new TvCommandRunner(Time)));
+        TvConnection = new TvConnectionViewModel(Draft, new SmartTvViewModel(Draft, parts), parts, reporter);
         LogFiles = new LogFileService(new AppDirectories(LogDirectory, LogDirectory), Folders, NullLogger<LogFileService>.Instance);
-        Logs = new LogsViewModel(new LogFeed(LogBuffer, Ui), LogFiles, Clipboard, Toasts);
-        Settings = new SettingsViewModel(Session, Saver, new SettingsTabs(ScreensAndAudio, SmartTv, General, Logs), Toasts);
-        Pages = new ShellPagesViewModel(Dashboard, Settings);
+        Logs = new LogsViewModel(new LogFeed(LogBuffer, Ui), LogFiles, Clipboard, Time);
+        Settings = new SettingsViewModel(Session, new SettingsPages(PlayOnTv, BackToPc, TvConnection, AppPage, Logs));
+        Pages = new ShellPagesViewModel(Dashboard, Settings, Coordinator.Coordinator, Ui);
         Window = new MainWindowViewModel(Header, Pages, Toasts);
         Tray = new TrayViewModel(new TrayMenuActions(Window, Coordinator.Coordinator, Lifecycle), Coordinator.Coordinator, Coordinator.Store, Ui);
     }
@@ -125,27 +127,31 @@ public sealed class ShellFixture : IDisposable
 
     public DeviceCatalog Catalog { get; }
 
-    public SettingsDraftSession Session { get; }
+    public SettingsSession Session { get; }
 
-    public SettingsSaveService Saver { get; }
+    public DevicesViewModel Devices { get; }
 
-    public ScreensAndAudioViewModel ScreensAndAudio { get; }
+    public PlayOnTvViewModel PlayOnTv { get; }
 
-    public GeneralSettingsViewModel General { get; }
+    public BackToPcViewModel BackToPc { get; }
 
-    public SettingsValidator Validator { get; }
+    public AppPageViewModel AppPage { get; }
 
     public TvDraft Draft { get; }
 
     public FakeTvControllerFactory TvFactory { get; }
 
-    public SmartTvViewModel SmartTv { get; }
+    public TvConnectionViewModel TvConnection { get; }
+
+    public SmartTvViewModel SmartTv => TvConnection.Parameters;
 
     public FakeTvDiscovery Discovery { get; } = new();
 
     public FakeAdbToolchain Toolchain { get; } = new();
 
     public FakeFilePicker Picker { get; } = new();
+
+    public FakeLinkOpener Links { get; } = new();
 
     public FakeClipboardService Clipboard { get; } = new();
 
@@ -172,6 +178,14 @@ public sealed class ShellFixture : IDisposable
     private static string SteamPath => @"C:\Steam\steam.exe";
 
     public void RefreshDevices() => Catalog.RefreshAsync().GetAwaiter().GetResult();
+
+    public Task ConnectTvAsync() =>
+        Coordinator.Store.UpdateAsync(
+            settings => settings with
+            {
+                Pairings = settings.Pairings.SetItem(new PairingKey(SettingsFactory.Ip("192.168.1.42")), new Secret("key")),
+            },
+            CancellationToken.None);
 
     public void Dispose()
     {

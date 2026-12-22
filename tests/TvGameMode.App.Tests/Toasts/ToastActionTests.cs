@@ -38,7 +38,7 @@ public sealed class ToastActionTests : IDisposable
     }
 
     [Fact]
-    public void Missing_steam_toast_offers_to_open_the_general_settings()
+    public void Missing_steam_toast_offers_to_open_the_app_page()
     {
         var action = CreateActions().For(NotificationTopic.SteamNotFound);
 
@@ -46,7 +46,7 @@ public sealed class ToastActionTests : IDisposable
     }
 
     [Fact]
-    public void Open_settings_action_restores_the_window_and_selects_the_general_tab()
+    public void Open_settings_action_restores_the_window_and_selects_the_app_page()
     {
         var restored = 0;
         _fixture.Window.WindowActionRequested += (_, action) => restored += action == WindowAction.Restore ? 1 : 0;
@@ -56,7 +56,7 @@ public sealed class ToastActionTests : IDisposable
 
         restored.ShouldBe(1);
         _fixture.Pages.IsSettingsOpen.ShouldBeTrue();
-        _fixture.Settings.SelectedPage.ShouldBe(SettingsPage.General);
+        _fixture.Settings.SelectedPage.ShouldBe(SettingsPage.App);
     }
 
     [Theory]

@@ -12,6 +12,8 @@
     <ResourceDictionary Source="DeviceDropdown.xaml" />
     <ResourceDictionary Source="ToastHost.xaml" />
     <ResourceDictionary Source="ValidatedTextBox.xaml" />
+    <ResourceDictionary Source="Settings.xaml" />
+    <ResourceDictionary Source="Spinner.xaml" />
     <ResourceDictionary Source="Windows.xaml" />
     <ResourceDictionary Source="TrayMenu.xaml" />
   </ResourceDictionary.MergedDictionaries>

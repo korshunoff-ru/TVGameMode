@@ -61,7 +61,6 @@ public sealed class SettingsValidatorTests
         var issue = Validate(EnabledTv(), input).ShouldHaveSingleItem();
 
         issue.ShouldBe(new SettingsIssue(SettingsField.TvIp, kind));
-        issue.Tab.ShouldBe(SettingsTab.SmartTv);
     }
 
     [Fact]
@@ -150,12 +149,11 @@ public sealed class SettingsValidatorTests
         Validate(EnabledTv(path), AdbInput()).ShouldBeEmpty();
 
     [Fact]
-    public void Missing_adb_executable_is_invalid_on_smart_tv_tab()
+    public void Missing_adb_executable_is_invalid()
     {
         var issue = Validate(EnabledTv(@"C:\Tools\missing\adb.exe"), AdbInput()).ShouldHaveSingleItem();
 
         issue.ShouldBe(new SettingsIssue(SettingsField.AdbPath, SettingsIssueKind.Invalid));
-        issue.Tab.ShouldBe(SettingsTab.SmartTv);
     }
 
     [Fact]
@@ -177,12 +175,11 @@ public sealed class SettingsValidatorTests
     [Theory]
     [InlineData(@"C:\Steam\missing\steam.exe")]
     [InlineData(@"C:\Steam\other.exe")]
-    public void Missing_or_wrong_steam_file_is_invalid_on_general_tab(string path)
+    public void Missing_or_wrong_steam_file_is_invalid(string path)
     {
         var issue = Validate(WithSteamPath(path), new SmartTvInput()).ShouldHaveSingleItem();
 
         issue.ShouldBe(new SettingsIssue(SettingsField.SteamPath, SettingsIssueKind.Invalid));
-        issue.Tab.ShouldBe(SettingsTab.General);
     }
 
     private static SmartTvInput AdbInput() =>

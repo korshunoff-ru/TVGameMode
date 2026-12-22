@@ -1,0 +1,120 @@
+<UserControl x:Class="TvGameMode.App.Views.TvConnectionPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TvGameMode.App.Controls"
+             xmlns:conv="clr-namespace:TvGameMode.App.Converters"
+             xmlns:tv="clr-namespace:TvGameMode.App.ViewModels.SmartTv"
+             xmlns:views="clr-namespace:TvGameMode.App.Views">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <conv:EqualsToVisibilityConverter x:Key="StageVisibility" />
+  </UserControl.Resources>
+  <StackPanel>
+    <StackPanel Visibility="{Binding Stage, Converter={StaticResource StageVisibility}, ConverterParameter={x:Static tv:TvConnectionStage.Disconnected}}">
+      <Border Style="{StaticResource PanelStyle}">
+        <StackPanel>
+          <TextBlock TextWrapping="Wrap" Text="{DynamicResource Str_TvOffText}" />
+          <StackPanel Margin="0,16,0,0" Orientation="Horizontal">
+            <Button Command="{Binding FindCommand}" Content="{DynamicResource Str_TvFind}" Style="{StaticResource PrimaryButtonStyle}" />
+            <Button Margin="14,0,0,0" VerticalAlignment="Center" Command="{Binding ToggleManualCommand}" Content="{DynamicResource Str_TvEnterManually}" Style="{StaticResource UnderlinedLinkButtonStyle}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <views:TvAddressView Visibility="{Binding IsManualOpen, Converter={StaticResource BoolToVisibility}}" />
+    </StackPanel>
+
+    <Border Style="{StaticResource PanelStyle}"
+            Visibility="{Binding Stage, Converter={StaticResource StageVisibility}, ConverterParameter={x:Static tv:TvConnectionStage.Searching}}">
+      <DockPanel>
+        <c:Spinner DockPanel.Dock="Left" Margin="0,0,14,0" />
+        <StackPanel>
+          <TextBlock Text="{DynamicResource Str_TvSearching}" />
+          <TextBlock Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_TvSearchingHint}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <StackPanel Visibility="{Binding Stage, Converter={StaticResource StageVisibility}, ConverterParameter={x:Static tv:TvConnectionStage.Found}}">
+      <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding Discovery.HintText}"
+                 Visibility="{Binding Discovery.HintText, Converter={StaticResource NullToCollapsed}}" />
+      <ItemsControl Focusable="False" ItemsSource="{Binding Discovery.Cards}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Button Margin="0,8,0,0"
+                    Command="{Binding DataContext.ChooseCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                    CommandParameter="{Binding}"
+                    AutomationProperties.Name="{Binding Name}"
+                    Style="{StaticResource FoundTvButtonStyle}">
+              <DockPanel>
+                <c:Icon DockPanel.Dock="Left" Margin="0,0,14,0" VerticalAlignment="Center" Foreground="{StaticResource AccentBrush}" Data="{StaticResource IconTv}" />
+                <c:Icon DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" Data="{StaticResource IconChevronRight}" />
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" />
+                  <TextBlock Style="{StaticResource LabelTextStyle}" Text="{Binding Address}" />
+                </StackPanel>
+              </DockPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <StackPanel Margin="0,16,0,8" Orientation="Horizontal">
+        <Button Command="{Binding FindCommand}" Content="{DynamicResource Str_TvSearchAgain}" Style="{StaticResource UnderlinedLinkButtonStyle}" />
+        <Button Margin="14,0,0,0" Command="{Binding ToggleManualCommand}" Content="{DynamicResource Str_TvNotListed}" Style="{StaticResource UnderlinedLinkButtonStyle}" />
+      </StackPanel>
+      <views:TvAddressView Visibility="{Binding IsManualOpen, Converter={StaticResource BoolToVisibility}}" />
+    </StackPanel>
+
+    <Border Style="{StaticResource PanelStyle}"
+            Visibility="{Binding Stage, Converter={StaticResource StageVisibility}, ConverterParameter={x:Static tv:TvConnectionStage.PlatformTools}}">
+      <StackPanel>
+        <TextBlock FontWeight="SemiBold" Text="{DynamicResource Str_TvAdbTitle}" />
+        <TextBlock Margin="0,4,0,0" Style="{StaticResource LabelTextStyle}" TextWrapping="Wrap" Text="{DynamicResource Str_TvAdbText}" />
+        <Button Margin="0,4,0,0" HorizontalAlignment="Left" Command="{Binding AdbTools.OpenLicenseCommand}" Content="{DynamicResource Str_TvAdbLicense}" Style="{StaticResource UnderlinedLinkButtonStyle}" />
+        <TextBlock Style="{StaticResource FailureTextStyle}" Text="{Binding AdbTools.FailureText}"
+                   Visibility="{Binding AdbTools.FailureText, Converter={StaticResource NullToCollapsed}}" />
+        <StackPanel Margin="0,14,0,0" Orientation="Horizontal">
+          <Button Command="{Binding AdbTools.DownloadCommand}" Content="{Binding AdbTools.DownloadText}" Style="{StaticResource PrimaryButtonStyle}" />
+          <Button Margin="14,0,0,0" VerticalAlignment="Center" Command="{Binding Pairing.BrowseAdbCommand}" Content="{DynamicResource Str_TvAdbOwn}" Style="{StaticResource UnderlinedLinkButtonStyle}" />
+          <Button Margin="14,0,0,0" VerticalAlignment="Center" Command="{Binding FindCommand}" Content="{DynamicResource Str_TvPairAnother}" Style="{StaticResource UnderlinedLinkButtonStyle}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <Border Style="{StaticResource PanelStyle}"
+            Visibility="{Binding Stage, Converter={StaticResource StageVisibility}, ConverterParameter={x:Static tv:TvConnectionStage.Pairing}}">
+      <StackPanel>
+        <TextBlock FontWeight="SemiBold" Text="{Binding PairingTitle}" />
+        <TextBlock Margin="0,4,0,0" Style="{StaticResource LabelTextStyle}" TextWrapping="Wrap" Text="{DynamicResource Str_TvPairText}" />
+        <UniformGrid Columns="3" Margin="-7,14,-7,0">
+          <c:ValidatedTextBox Margin="7,0" Label="{DynamicResource Str_TvPairCode}" Placeholder="000000" AcceptsOnlyDigits="True" MaxLength="6"
+                              Text="{Binding Pairing.AdbPairingCode, UpdateSourceTrigger=LostFocus}" ErrorText="{Binding Pairing.AdbPairingCodeError}" />
+          <c:ValidatedTextBox Margin="7,0" Label="{DynamicResource Str_SmartTvAdbPairPort}" Placeholder="37123" AcceptsOnlyDigits="True" MaxLength="5"
+                              Text="{Binding Pairing.AdbPairPort, UpdateSourceTrigger=LostFocus}" ErrorText="{Binding Pairing.AdbPairPortError}" />
+          <c:ValidatedTextBox Margin="7,0" Label="{DynamicResource Str_SmartTvAdbConnectPort}" AcceptsOnlyDigits="True" MaxLength="5"
+                              Text="{Binding Pairing.AdbConnectPort, UpdateSourceTrigger=LostFocus}" ErrorText="{Binding Pairing.AdbConnectPortError}" />
+        </UniformGrid>
+        <TextBlock Style="{StaticResource FailureTextStyle}" Text="{Binding Pairing.FailureText}"
+                   Visibility="{Binding Pairing.FailureText, Converter={StaticResource NullToCollapsed}}" />
+        <TextBlock Margin="0,12,0,0" Style="{StaticResource LabelTextStyle}" TextWrapping="Wrap" Text="{DynamicResource Str_TvPairWaiting}"
+                   Visibility="{Binding Pairing.IsBusy, Converter={StaticResource BoolToVisibility}}" />
+        <StackPanel Margin="0,16,0,0" Orientation="Horizontal">
+          <Button Command="{Binding Pairing.PairCommand}" Content="{DynamicResource Str_Connect}" Style="{StaticResource PrimaryButtonStyle}" />
+          <Button Margin="14,0,0,0" VerticalAlignment="Center" Command="{Binding Pairing.PairWithoutCodeCommand}" Content="{DynamicResource Str_TvPairNoCode}" Style="{StaticResource UnderlinedLinkButtonStyle}" />
+          <Button Margin="14,0,0,0" VerticalAlignment="Center" Command="{Binding FindCommand}" Content="{DynamicResource Str_TvPairAnother}" Style="{StaticResource UnderlinedLinkButtonStyle}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <Border Style="{StaticResource PanelStyle}"
+            Visibility="{Binding Stage, Converter={StaticResource StageVisibility}, ConverterParameter={x:Static tv:TvConnectionStage.Connected}}">
+      <DockPanel>
+        <c:Icon DockPanel.Dock="Left" Width="26" Height="26" Margin="0,0,14,0" VerticalAlignment="Center" Foreground="{StaticResource AccentBrush}" Data="{StaticResource IconTv}" />
+        <Button DockPanel.Dock="Right" VerticalAlignment="Center" Command="{Binding DisconnectCommand}" Content="{DynamicResource Str_Disconnect}" Style="{StaticResource SecondaryButtonStyle}" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding TvName}" />
+          <TextBlock Foreground="{StaticResource SuccessBrush}" FontSize="{StaticResource FontSizeSmall}" Text="{Binding ConnectedText}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

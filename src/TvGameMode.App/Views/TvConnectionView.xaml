@@ -1,0 +1,54 @@
+<UserControl x:Class="TvGameMode.App.Views.TvConnectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TvGameMode.App.Controls"
+             xmlns:views="clr-namespace:TvGameMode.App.Views">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+  </UserControl.Resources>
+  <StackPanel>
+    <TextBlock Style="{StaticResource PageTitleStyle}" Text="{DynamicResource Str_PageTvConnection}" />
+    <TextBlock Style="{StaticResource PageLeadStyle}" Text="{Binding Lead}" />
+    <views:TvConnectionPanel />
+    <StackPanel Visibility="{Binding IsConnected, Converter={StaticResource BoolToVisibility}}">
+      <c:SettingRow Title="{DynamicResource Str_ValueSteamLink}"
+                    Description="{Binding Parameters.SteamLinkStatus.Text}" Tone="{Binding Parameters.SteamLinkStatus.Tone}"
+                    Visibility="{Binding Parameters.SteamLinkStatus, Converter={StaticResource NullToCollapsed}}" />
+      <c:SettingRow Title="{DynamicResource Str_TvTurnOn}" Description="{Binding Parameters.WakeHint}">
+        <c:ToggleSwitch IsChecked="{Binding Parameters.WakeOnLan, Mode=TwoWay}" />
+      </c:SettingRow>
+      <c:SettingRow Title="{DynamicResource Str_SmartTvHdmiLabel}" Description="{DynamicResource Str_TvHdmiHint}"
+                    Visibility="{Binding Parameters.UsesHdmi, Converter={StaticResource BoolToVisibility}}">
+        <c:DeviceDropdown Style="{StaticResource RowDropdownStyle}" ItemsSource="{Binding Parameters.HdmiOptions}"
+                          SelectedValue="{Binding Parameters.HdmiInputId, Mode=TwoWay}" RefreshCommand="{Binding Parameters.RefreshActiveInputCommand}" />
+      </c:SettingRow>
+      <c:SettingRow Title="{DynamicResource Str_TvTest}" Description="{Binding Tests.Status.Text}" Tone="{Binding Tests.Status.Tone}">
+        <StackPanel Orientation="Horizontal">
+          <Button Command="{Binding Tests.TestWakeCommand}" Content="{DynamicResource Str_TvTestWake}" Style="{StaticResource SecondaryButtonStyle}" />
+          <Button Margin="10,0,0,0" Command="{Binding Tests.TestHdmiCommand}" Content="{DynamicResource Str_TvTestHdmi}" Style="{StaticResource SecondaryButtonStyle}"
+                  Visibility="{Binding Parameters.UsesHdmi, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+      </c:SettingRow>
+      <Expander Style="{StaticResource FineTuningStyle}" Header="{Binding Summary}">
+        <StackPanel>
+          <UniformGrid Columns="2" Margin="-7,0,-7,4">
+            <c:ValidatedTextBox Margin="7,0,7,12" Label="{DynamicResource Str_SmartTvIpLabel}"
+                                Text="{Binding Parameters.Ip, UpdateSourceTrigger=LostFocus}" ErrorText="{Binding Parameters.IpError}" />
+            <c:ValidatedTextBox Margin="7,0,7,12" Label="{DynamicResource Str_SmartTvMacLabel}"
+                                Text="{Binding Parameters.Mac, UpdateSourceTrigger=LostFocus}" ErrorText="{Binding Parameters.MacError}" />
+            <c:ValidatedTextBox Margin="7,0,7,12" Label="{DynamicResource Str_SmartTvAdbConnectPort}" AcceptsOnlyDigits="True" MaxLength="5"
+                                Text="{Binding Pairing.AdbConnectPort, UpdateSourceTrigger=LostFocus}" ErrorText="{Binding Pairing.AdbConnectPortError}" />
+            <DockPanel Margin="7,0,7,12">
+              <Button DockPanel.Dock="Right" Style="{StaticResource FieldButtonStyle}" Command="{Binding Pairing.BrowseAdbCommand}" Content="{DynamicResource Str_GeneralBrowse}" />
+              <c:ValidatedTextBox Label="{DynamicResource Str_SmartTvAdbPathLabel}" Placeholder="{DynamicResource Str_TvAdbPathPlaceholder}"
+                                  Text="{Binding Pairing.AdbPath, UpdateSourceTrigger=LostFocus}" ErrorText="{Binding Pairing.AdbPathError}" />
+            </DockPanel>
+          </UniformGrid>
+          <c:SettingRow Title="{DynamicResource Str_TvBootWait}" Description="{DynamicResource Str_TvBootWaitHint}">
+            <c:Stepper Value="{Binding Parameters.BootWaitSeconds, Mode=TwoWay}" Minimum="1" Maximum="20" Step="0.5" Unit="{DynamicResource Str_UnitSeconds}" />
+          </c:SettingRow>
+        </StackPanel>
+      </Expander>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TvGameMode.App.Infrastructure;
-using TvGameMode.App.Resources;
 using TvGameMode.Core.Domain;
 using TvGameMode.Core.Validation;
 
@@ -15,33 +14,34 @@ public sealed partial class TvPairingViewModel : ObservableObject
     private readonly TvDraft _draft;
     private readonly TvPairingService _service;
     private readonly IFilePicker _picker;
+    private string _typedAdbPath = string.Empty;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(PairCommand))]
+    [NotifyCanExecuteChangedFor(nameof(PairCommand), nameof(PairWithoutCodeCommand))]
     private bool _isBusy;
+
+    [ObservableProperty]
+    private string? _failureText;
 
     public TvPairingViewModel(TvDraft draft, TvPairingService service, IFilePicker picker)
     {
         _draft = draft;
         _service = service;
         _picker = picker;
-        BrowseAdbCommand = new RelayCommand(BrowseForAdb);
         draft.Changed += (_, _) => OnPropertyChanged(string.Empty);
     }
 
-    public RelayCommand BrowseAdbCommand { get; }
-
     public string AdbPath
     {
-        get => _draft.Tv.Adb.Path ?? string.Empty;
-        set => _draft.SetAdbPath(value);
+        get => AdbPathError is null ? _draft.Tv.Adb.Path ?? string.Empty : _typedAdbPath;
+        set
+        {
+            _typedAdbPath = value;
+            _draft.SetAdbPath(value);
+        }
     }
 
     public string? AdbPathError => _draft.ErrorOf(SettingsField.AdbPath);
-
-    public bool IsPaired => _draft.IsPaired;
-
-    public string StatusText => IsPaired ? Strings.PairingAndroidPaired : Strings.PairingAndroidUnpaired;
 
     public string AdbConnectPort
     {
@@ -68,27 +68,35 @@ public sealed partial class TvPairingViewModel : ObservableObject
     public string? AdbPairingCodeError => _draft.ErrorOf(SettingsField.AdbPairingCode);
 
     [RelayCommand(CanExecute = nameof(CanPair))]
-    private async Task PairAsync(CancellationToken cancellationToken)
+    private Task PairAsync(CancellationToken cancellationToken) => RunAsync(usesCode: true, cancellationToken);
+
+    [RelayCommand(CanExecute = nameof(CanPair))]
+    private Task PairWithoutCodeAsync(CancellationToken cancellationToken) => RunAsync(usesCode: false, cancellationToken);
+
+    [RelayCommand]
+    private void BrowseAdb()
+    {
+        if (_picker.PickAdbExecutable(_draft.Tv.Adb.Path) is { } path)
+            AdbPath = path;
+    }
+
+    private bool CanPair() => !IsBusy;
+
+    private async Task RunAsync(bool usesCode, CancellationToken cancellationToken)
     {
         IsBusy = true;
+        FailureText = null;
         try
         {
-            if (await _service.PairAsync(cancellationToken))
+            var result = await _service.PairAsync(usesCode, cancellationToken);
+            FailureText = result is { IsFailed: true } ? TvFailureTexts.Of(result.Failure) : null;
+            if (result is { IsSuccess: true })
                 _draft.ClearAdbPairingInput();
         }
         finally
         {
             IsBusy = false;
-            OnPropertyChanged(string.Empty);
         }
-    }
-
-    private bool CanPair() => !IsBusy;
-
-    private void BrowseForAdb()
-    {
-        if (_picker.PickAdbExecutable(_draft.Tv.Adb.Path) is { } path)
-            AdbPath = path;
     }
 
     private static string DigitsOnly(string text, int maxLength) =>

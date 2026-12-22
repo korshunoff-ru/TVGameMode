@@ -13,7 +13,7 @@ public sealed class ProfileEditorViewModel : ObservableObject
     [
         nameof(Topology), nameof(ResolutionId), nameof(Hdr), nameof(IsHdrEnabled), nameof(HdrDisabledReason),
         nameof(IsPrimaryVisible), nameof(TvIsPrimary), nameof(AudioId), nameof(ChangeVolume), nameof(VolumePercent),
-        nameof(VolumeLabel), nameof(DisplayDelaySeconds),
+        nameof(Summary), nameof(DisplayDelaySeconds),
     ];
 
     private readonly CultureCached<IReadOnlyList<ChoiceItem<Topology>>> _topologyOptions = new(() =>
@@ -32,13 +32,13 @@ public sealed class ProfileEditorViewModel : ObservableObject
     ]);
 
     private readonly Mode _mode;
-    private readonly SettingsDraftSession _session;
+    private readonly SettingsSession _session;
     private readonly DeviceCatalog _catalog;
     private int _rememberedVolume = Defaults.VolumePercent;
     private IReadOnlyList<DeviceOption> _resolutionOptions = [];
     private IReadOnlyList<DeviceOption> _audioOptions = [];
 
-    public ProfileEditorViewModel(Mode mode, SettingsDraftSession session, DeviceCatalog catalog)
+    public ProfileEditorViewModel(Mode mode, SettingsSession session, DeviceCatalog catalog)
     {
         _mode = mode;
         _session = session;
@@ -53,8 +53,6 @@ public sealed class ProfileEditorViewModel : ObservableObject
     public IReadOnlyList<ChoiceItem<HdrSetting>> HdrOptions => _hdrOptions.Value;
 
     public bool IsTv => _mode == Mode.Tv;
-
-    public string Title => IsTv ? Strings.DashboardTvMode : Strings.DashboardPcMode;
 
     public IReadOnlyList<DeviceOption> ResolutionOptions => _resolutionOptions;
 
@@ -109,7 +107,7 @@ public sealed class ProfileEditorViewModel : ObservableObject
         set => SetVolume((int)Math.Round(value));
     }
 
-    public string VolumeLabel => ChangeVolume ? $"{VolumePercent:0}%" : Strings.ValueUnchanged;
+    public string Summary => ProfileSummary.Of(Profile);
 
     public double DisplayDelaySeconds
     {
@@ -146,7 +144,6 @@ public sealed class ProfileEditorViewModel : ObservableObject
 
         _rememberedVolume = percent;
         Edit(profile => profile.Volume is VolumeSetting.Level ? profile with { Volume = level } : profile);
-        OnPropertyChanged(nameof(VolumeLabel));
     }
 
     private void Edit(Func<ProfileSettings, ProfileSettings> change) =>

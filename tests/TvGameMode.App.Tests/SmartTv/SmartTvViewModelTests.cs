@@ -1,13 +1,8 @@
 using TvGameMode.App.Resources;
 using TvGameMode.App.Tests.Support;
 using TvGameMode.App.ViewModels.Common;
-using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.SmartTv;
-using TvGameMode.Core.Domain;
-using TvGameMode.Core.Security;
-using TvGameMode.Core.Settings;
 using TvGameMode.Core.Tests.Support;
-using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.Tests.SmartTv;
 
@@ -22,7 +17,6 @@ public sealed class SmartTvViewModelTests : IDisposable
     [Fact]
     public void Fields_show_the_saved_smart_tv_settings()
     {
-        _fixture.SmartTv.IsEnabled.ShouldBeTrue();
         _fixture.SmartTv.Ip.ShouldBe("192.168.1.42");
         _fixture.SmartTv.Mac.ShouldBe("A4:7E:39:1B:C2:08");
         _fixture.SmartTv.HdmiInputId.ShouldBe("2");
@@ -66,23 +60,6 @@ public sealed class SmartTvViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Editing_the_fields_changes_only_the_draft()
-    {
-        var saved = _fixture.Coordinator.Store.Current;
-
-        _fixture.SmartTv.WakeOnLan = false;
-        _fixture.SmartTv.BootWaitSeconds = 7.5;
-        _fixture.SmartTv.HdmiInputId = "4";
-        _fixture.SmartTv.TurnOffOnPc = true;
-
-        _fixture.Session.Current.SmartTv.BootWait.ShouldBe(TimeSpan.FromSeconds(7.5));
-        _fixture.Session.Current.SmartTv.HdmiInput.ShouldBe(4);
-        _fixture.Session.Current.SmartTv.WakeOnLan.ShouldBeFalse();
-        _fixture.Session.Current.SmartTv.TurnOffOnPc.ShouldBeTrue();
-        _fixture.Coordinator.Store.Current.ShouldBe(saved);
-    }
-
-    [Fact]
     public void Mac_with_dashes_is_stored_in_canonical_form()
     {
         _fixture.SmartTv.Mac = "a4-7e-39-1b-c2-09";
@@ -109,77 +86,64 @@ public sealed class SmartTvViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task Changing_the_ip_resets_the_pairing_status_and_returning_restores_it()
-    {
-        await StorePairingAsync("192.168.1.42");
-        _fixture.SmartTv.Pairing.IsPaired.ShouldBeTrue();
-
-        _fixture.SmartTv.Ip = "192.168.1.50";
-        _fixture.SmartTv.Pairing.IsPaired.ShouldBeFalse();
-
-        _fixture.SmartTv.Ip = "192.168.1.42";
-        _fixture.SmartTv.Pairing.IsPaired.ShouldBeTrue();
-    }
-
-    [Fact]
-    public async Task Invalid_address_blocks_saving_and_marks_the_fields()
-    {
-        _fixture.SmartTv.Ip = "192.168.1";
-        _fixture.SmartTv.Mac = "not-a-mac";
-
-        var result = await _fixture.Saver.SaveAsync(_fixture.Session, CancellationToken.None);
-
-        result.Outcome.ShouldBe(SaveOutcome.Invalid);
-        _fixture.SmartTv.IpError.ShouldBe(Strings.ErrorTvIp);
-        _fixture.SmartTv.MacError.ShouldBe(Strings.ErrorTvMac);
-    }
-
-    [Fact]
-    public async Task Disabled_smart_tv_does_not_validate_the_address()
-    {
-        _fixture.SmartTv.IsEnabled = false;
-        _fixture.SmartTv.Ip = "garbage";
-
-        var result = await _fixture.Saver.SaveAsync(_fixture.Session, CancellationToken.None);
-
-        result.Outcome.ShouldNotBe(SaveOutcome.Invalid);
-    }
-
-    [Fact]
-    public void Editing_a_field_clears_its_error()
-    {
-        _fixture.SmartTv.Ip = "bad";
-        _fixture.Session.SetIssues([new(SettingsField.TvIp, SettingsIssueKind.Invalid)]);
-        _fixture.SmartTv.IpError.ShouldNotBeNull();
-
-        _fixture.SmartTv.Ip = "192.168.1.60";
-
-        _fixture.SmartTv.IpError.ShouldBeNull();
-    }
-
-    [Fact]
     public void Adb_fields_accept_only_digits_up_to_their_length()
     {
-        _fixture.SmartTv.Pairing.AdbPairPort = "37a1b9999";
-        _fixture.SmartTv.Pairing.AdbPairingCode = "12 34-5678";
+        _fixture.TvConnection.Pairing.AdbPairPort = "37a1b9999";
+        _fixture.TvConnection.Pairing.AdbPairingCode = "12 34-5678";
 
-        _fixture.SmartTv.Pairing.AdbPairPort.ShouldBe("37199");
-        _fixture.SmartTv.Pairing.AdbPairingCode.ShouldBe("123456");
+        _fixture.TvConnection.Pairing.AdbPairPort.ShouldBe("37199");
+        _fixture.TvConnection.Pairing.AdbPairingCode.ShouldBe("123456");
     }
 
     [Fact]
     public void Adb_connect_port_edit_updates_the_draft_when_it_is_valid()
     {
-        _fixture.SmartTv.Pairing.AdbConnectPort = "40000";
+        _fixture.TvConnection.Pairing.AdbConnectPort = "40000";
 
         _fixture.Session.Current.SmartTv.Adb.ConnectPort.Value.ShouldBe(40000);
     }
 
-    private async Task StorePairingAsync(string ip) =>
-        await _fixture.Coordinator.Store.UpdateAsync(
-            settings => settings with
-            {
-                Pairings = settings.Pairings.SetItem(new PairingKey(SettingsFactory.Ip(ip)), new Secret("key")),
-            },
-            CancellationToken.None);
+    [Fact]
+    public void Editing_the_fields_stores_them_at_once()
+    {
+        _fixture.SmartTv.WakeOnLan = false;
+        _fixture.SmartTv.BootWaitSeconds = 7.5;
+        _fixture.SmartTv.HdmiInputId = "4";
+
+        var stored = _fixture.Coordinator.Store.Current.SmartTv;
+        stored.BootWait.ShouldBe(TimeSpan.FromSeconds(7.5));
+        stored.HdmiInput.ShouldBe(4);
+        stored.WakeOnLan.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Invalid_address_is_marked_and_the_stored_one_is_kept()
+    {
+        _fixture.SmartTv.Ip = "192.168.1";
+        _fixture.SmartTv.Mac = "not-a-mac";
+
+        _fixture.SmartTv.IpError.ShouldBe(Strings.ErrorTvIp);
+        _fixture.SmartTv.MacError.ShouldBe(Strings.ErrorTvMac);
+        _fixture.SmartTv.Ip.ShouldBe("192.168.1");
+        _fixture.Coordinator.Store.Current.SmartTv.Ip.ShouldBe(SettingsFactory.Ip("192.168.1.42"));
+    }
+
+    [Fact]
+    public void Correcting_a_field_clears_its_error()
+    {
+        _fixture.SmartTv.Ip = "bad";
+
+        _fixture.SmartTv.Ip = "192.168.1.60";
+
+        _fixture.SmartTv.IpError.ShouldBeNull();
+        _fixture.Coordinator.Store.Current.SmartTv.Ip.ShouldBe(SettingsFactory.Ip("192.168.1.60"));
+    }
+
+    [Fact]
+    public void Turning_on_without_a_mac_explains_what_is_missing()
+    {
+        _fixture.SmartTv.Mac = string.Empty;
+
+        _fixture.SmartTv.WakeHint.ShouldBe(Strings.TvMacMissing);
+    }
 }

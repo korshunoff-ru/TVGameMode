@@ -5,7 +5,6 @@
     <ResourceDictionary Source="Tokens.xaml" />
   </ResourceDictionary.MergedDictionaries>
 
-
   <Style TargetType="c:ValidatedTextBox">
     <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
     <Setter Property="CaretBrush" Value="{StaticResource TextPrimaryBrush}" />
@@ -18,14 +17,28 @@
       <Setter.Value>
         <ControlTemplate TargetType="c:ValidatedTextBox">
           <StackPanel>
+            <TextBlock x:Name="Caption"
+                       Height="21"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       FontFamily="{StaticResource UiFont}"
+                       FontSize="{StaticResource FontSizeSmall}"
+                       Text="{TemplateBinding Label}" />
             <Border x:Name="Chrome"
                     Height="{StaticResource FieldHeight}"
                     Background="{StaticResource InsetBrush}"
                     BorderBrush="{StaticResource InputBorderBrush}"
                     BorderThickness="1"
-                    CornerRadius="{StaticResource ControlRadius}"
-                    Padding="{TemplateBinding Padding}">
-              <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
+                    CornerRadius="{StaticResource ControlRadius}">
+              <Grid>
+                <TextBlock x:Name="Hint"
+                           Margin="12,0"
+                           VerticalAlignment="Center"
+                           Foreground="{StaticResource TextSubtleBrush}"
+                           Text="{TemplateBinding Placeholder}"
+                           TextTrimming="CharacterEllipsis"
+                           Visibility="Collapsed" />
+                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
+              </Grid>
             </Border>
             <TextBlock x:Name="Error"
                        Margin="0,4,0,0"
@@ -36,6 +49,12 @@
                        Visibility="Collapsed" />
           </StackPanel>
           <ControlTemplate.Triggers>
+            <Trigger Property="Label" Value="{x:Null}">
+              <Setter TargetName="Caption" Property="Visibility" Value="Collapsed" />
+            </Trigger>
+            <Trigger Property="Text" Value="">
+              <Setter TargetName="Hint" Property="Visibility" Value="Visible" />
+            </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
               <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource InputBorderHoverBrush}" />
             </Trigger>

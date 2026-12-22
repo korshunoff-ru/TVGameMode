@@ -20,7 +20,7 @@ public static class HdmiOptionFactory
         new(
             input.ToString(CultureInfo.InvariantCulture),
             string.Format(CultureInfo.CurrentCulture, Strings.HdmiInputName, input),
-            null,
+            isActive ? Strings.TvHdmiActive : null,
             DeviceIcon.Hdmi,
             isActive ? DeviceStatus.Online : DeviceStatus.None);
 }

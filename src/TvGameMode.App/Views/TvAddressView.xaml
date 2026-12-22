@@ -1,0 +1,14 @@
+<UserControl x:Class="TvGameMode.App.Views.TvAddressView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TvGameMode.App.Controls">
+  <StackPanel>
+    <UniformGrid Columns="2" Margin="-7,4,-7,14">
+      <c:ValidatedTextBox Margin="7,0" Label="{DynamicResource Str_SmartTvIpLabel}" Placeholder="192.168.1.42"
+                          Text="{Binding Parameters.Ip, UpdateSourceTrigger=LostFocus}" ErrorText="{Binding Parameters.IpError}" />
+      <c:ValidatedTextBox Margin="7,0" Label="{DynamicResource Str_TvMacOptionalLabel}" Placeholder="AA:BB:CC:DD:EE:FF"
+                          Text="{Binding Parameters.Mac, UpdateSourceTrigger=LostFocus}" ErrorText="{Binding Parameters.MacError}" />
+    </UniformGrid>
+    <Button HorizontalAlignment="Left" Command="{Binding ContinueCommand}" Content="{DynamicResource Str_TvContinue}" Style="{StaticResource SecondaryButtonStyle}" />
+  </StackPanel>
+</UserControl>

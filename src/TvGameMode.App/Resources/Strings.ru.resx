@@ -192,9 +192,6 @@
   <data name="DashboardTvMode" xml:space="preserve">
     <value>Режим ТВ</value>
   </data>
-  <data name="ValueUnchanged" xml:space="preserve">
-    <value>Без изменений</value>
-  </data>
   <data name="ProfilePcSubtitleNone" xml:space="preserve">
     <value>Монитор не выбран</value>
   </data>
@@ -213,23 +210,11 @@
   <data name="StepEnsureTvAwake" xml:space="preserve">
     <value>Проверка ТВ, при необходимости Wake-on-LAN…</value>
   </data>
-  <data name="AdbLicenseText" xml:space="preserve">
-    <value>Для Android TV нужен adb.exe из Android SDK Platform-Tools. Он не входит в дистрибутив из-за лицензии Android SDK. Нажимая «Скачать», вы принимаете лицензию: {0}</value>
-  </data>
   <data name="AdbDownload" xml:space="preserve">
     <value>Скачать</value>
   </data>
   <data name="AdbDownloading" xml:space="preserve">
     <value>Загрузка…</value>
-  </data>
-  <data name="ToastAdbInstalledTitle" xml:space="preserve">
-    <value>adb.exe установлен</value>
-  </data>
-  <data name="ToastAdbInstalledBody" xml:space="preserve">
-    <value>Platform-Tools загружены. Теперь можно выполнить сопряжение.</value>
-  </data>
-  <data name="ToastAdbDownloadFailedTitle" xml:space="preserve">
-    <value>Не удалось скачать Platform-Tools</value>
   </data>
   <data name="ToastAdbDownloadFailedBody" xml:space="preserve">
     <value>Проверьте подключение к интернету или укажите путь к adb.exe.</value>
@@ -294,26 +279,11 @@
   <data name="ToastRecordingGamepadLost" xml:space="preserve">
     <value>Геймпад отключён — запись отменена.</value>
   </data>
-  <data name="ToastSwitchedToPc" xml:space="preserve">
-    <value>Режим ПК активирован</value>
-  </data>
-  <data name="ToastSwitchedToTv" xml:space="preserve">
-    <value>Режим ТВ активирован</value>
-  </data>
-  <data name="ToastSwitchedWithWarnings" xml:space="preserve">
-    <value>Режим активирован с предупреждениями</value>
-  </data>
   <data name="ToastSeeLogs" xml:space="preserve">
     <value>Подробности в логах.</value>
   </data>
   <data name="ToastSwitchFailed" xml:space="preserve">
     <value>Переключение не выполнено</value>
-  </data>
-  <data name="ToastModeUnchanged" xml:space="preserve">
-    <value>Режим остался прежним. Подробности в логах.</value>
-  </data>
-  <data name="ToastSetupRequired" xml:space="preserve">
-    <value>Сначала завершите настройку</value>
   </data>
   <data name="ToastTvDidNotRespond" xml:space="preserve">
     <value>ТВ не ответил</value>
@@ -325,52 +295,7 @@
     <value>Не найден steam.exe</value>
   </data>
   <data name="ToastCheckSteamPath" xml:space="preserve">
-    <value>Проверьте путь на вкладке «Общие».</value>
-  </data>
-  <data name="SettingsTabScreensAndAudio" xml:space="preserve">
-    <value>Экраны и звук</value>
-  </data>
-  <data name="SettingsTabSmartTv" xml:space="preserve">
-    <value>Умный ТВ</value>
-  </data>
-  <data name="SettingsTabGeneral" xml:space="preserve">
-    <value>Общие</value>
-  </data>
-  <data name="SettingsTabLogs" xml:space="preserve">
-    <value>Логи</value>
-  </data>
-  <data name="SettingsBack" xml:space="preserve">
-    <value>Настройки</value>
-  </data>
-  <data name="SettingsCancel" xml:space="preserve">
-    <value>Отмена</value>
-  </data>
-  <data name="SettingsSave" xml:space="preserve">
-    <value>Сохранить</value>
-  </data>
-  <data name="DisplaysTitle" xml:space="preserve">
-    <value>ДИСПЛЕИ</value>
-  </data>
-  <data name="DisplaysDescription" xml:space="preserve">
-    <value>Какой монитор считать «ПК», а какой — «ТВ». Определяется по EDID, не по разъёму.</value>
-  </data>
-  <data name="RefreshButton" xml:space="preserve">
-    <value>Обновить</value>
-  </data>
-  <data name="MonitorPcLabel" xml:space="preserve">
-    <value>Монитор ПК</value>
-  </data>
-  <data name="MonitorTvLabel" xml:space="preserve">
-    <value>Дисплей ТВ</value>
-  </data>
-  <data name="ScreenModeLabel" xml:space="preserve">
-    <value>Режим экранов</value>
-  </data>
-  <data name="TvPrimaryTitle" xml:space="preserve">
-    <value>ТВ — основной экран</value>
-  </data>
-  <data name="TvPrimaryDescription" xml:space="preserve">
-    <value>Чтобы Big Picture и игры открывались на ТВ</value>
+    <value>Проверьте путь в разделе «Программа».</value>
   </data>
   <data name="ResolutionLabel" xml:space="preserve">
     <value>Разрешение и частота</value>
@@ -378,26 +303,11 @@
   <data name="HdrLabel" xml:space="preserve">
     <value>HDR</value>
   </data>
-  <data name="AudioDeviceLabel" xml:space="preserve">
-    <value>Устройство вывода звука</value>
-  </data>
   <data name="ChangeVolumeLabel" xml:space="preserve">
     <value>Менять громкость</value>
   </data>
   <data name="VolumeLabel" xml:space="preserve">
     <value>Громкость</value>
-  </data>
-  <data name="DisplayDelayLabel" xml:space="preserve">
-    <value>Пауза после смены экранов</value>
-  </data>
-  <data name="DisplayDelayHint" xml:space="preserve">
-    <value>Время, чтобы Windows подняла HDMI-аудиоустройство</value>
-  </data>
-  <data name="AudioExtraTitle" xml:space="preserve">
-    <value>Менять также устройство связи</value>
-  </data>
-  <data name="AudioExtraDescription" xml:space="preserve">
-    <value>Роль «Communications» — для Discord и звонков. Роли «Console» и «Multimedia» меняются всегда.</value>
   </data>
   <data name="ResolutionKeep" xml:space="preserve">
     <value>Не менять</value>
@@ -426,44 +336,8 @@
   <data name="HdrChooseDisplayFirst" xml:space="preserve">
     <value>Сначала выберите дисплей</value>
   </data>
-  <data name="ToastDevicesRefreshedTitle" xml:space="preserve">
-    <value>Список обновлён</value>
-  </data>
-  <data name="ToastDevicesRefreshedBody" xml:space="preserve">
-    <value>Дисплеи и аудиоустройства опрошены заново.</value>
-  </data>
-  <data name="ToastChangesNotSavedTitle" xml:space="preserve">
-    <value>Изменения не сохранены</value>
-  </data>
-  <data name="ToastChangesNotSavedBody" xml:space="preserve">
-    <value>Настройки возвращены к последнему сохранённому состоянию.</value>
-  </data>
-  <data name="ToastCheckFieldsTitle" xml:space="preserve">
-    <value>Проверьте выделенные поля</value>
-  </data>
-  <data name="ToastCheckFieldsBody" xml:space="preserve">
-    <value>Настройки не сохранены: есть ошибки ввода.</value>
-  </data>
   <data name="ToastAutostartFailedTitle" xml:space="preserve">
     <value>Не удалось настроить автозапуск</value>
-  </data>
-  <data name="ToastSavedIncompleteTitle" xml:space="preserve">
-    <value>Сохранено, но настройка не завершена</value>
-  </data>
-  <data name="ToastSetupCompletedTitle" xml:space="preserve">
-    <value>Настройка завершена</value>
-  </data>
-  <data name="ToastSetupCompletedBody" xml:space="preserve">
-    <value>Теперь можно переключать режимы комбинацией, из окна или трея.</value>
-  </data>
-  <data name="ToastSettingsSavedTitle" xml:space="preserve">
-    <value>Настройки сохранены</value>
-  </data>
-  <data name="ToastSettingsSavedBody" xml:space="preserve">
-    <value>Параметры применены к профилям, трею и автозапуску.</value>
-  </data>
-  <data name="GeneralSteamTitle" xml:space="preserve">
-    <value>STEAM</value>
   </data>
   <data name="GeneralSteamPathLabel" xml:space="preserve">
     <value>Путь к steam.exe</value>
@@ -471,41 +345,11 @@
   <data name="GeneralBrowse" xml:space="preserve">
     <value>Обзор…</value>
   </data>
-  <data name="GeneralStartSteam" xml:space="preserve">
-    <value>Запускать Steam, если выключен</value>
-  </data>
-  <data name="GeneralBigPicture" xml:space="preserve">
-    <value>Открывать в Big Picture</value>
-  </data>
-  <data name="GeneralCloseBigPicture" xml:space="preserve">
-    <value>Закрывать Big Picture при возврате на ПК</value>
-  </data>
-  <data name="GeneralProgramTitle" xml:space="preserve">
-    <value>ПРОГРАММА</value>
-  </data>
   <data name="GeneralAutostart" xml:space="preserve">
     <value>Автозапуск с Windows</value>
   </data>
-  <data name="GeneralStartMinimized" xml:space="preserve">
-    <value>Запускать свёрнутым</value>
-  </data>
-  <data name="GeneralTrayIcon" xml:space="preserve">
-    <value>Иконка в системном трее</value>
-  </data>
-  <data name="GeneralCloseToTray" xml:space="preserve">
-    <value>Сворачивать в трей при закрытии</value>
-  </data>
   <data name="GeneralNotifications" xml:space="preserve">
     <value>Уведомления Windows</value>
-  </data>
-  <data name="GeneralNotificationsHint" xml:space="preserve">
-    <value>О переключениях, когда окно скрыто. Ошибки показываются всегда.</value>
-  </data>
-  <data name="GeneralHoldTime" xml:space="preserve">
-    <value>Удержание комбинации</value>
-  </data>
-  <data name="GeneralHoldTimeHint" xml:space="preserve">
-    <value>Защита от случайных нажатий в играх</value>
   </data>
   <data name="GeneralGamepad" xml:space="preserve">
     <value>Геймпад</value>
@@ -537,9 +381,6 @@
   <data name="SmartTvAdbPathLabel" xml:space="preserve">
     <value>Путь к adb.exe</value>
   </data>
-  <data name="SmartTvAdbBrowse" xml:space="preserve">
-    <value>Указать adb.exe…</value>
-  </data>
   <data name="ErrorSteamPath" xml:space="preserve">
     <value>Укажите путь к steam.exe или оставьте поле пустым</value>
   </data>
@@ -561,12 +402,6 @@
   <data name="ErrorPairingCode" xml:space="preserve">
     <value>Ровно 6 цифр</value>
   </data>
-  <data name="LogsTitle" xml:space="preserve">
-    <value>ЖУРНАЛ СОБЫТИЙ</value>
-  </data>
-  <data name="LogsSubtitle" xml:space="preserve">
-    <value>tv_game_mode.log — последние 500 строк • ключи и коды маскируются</value>
-  </data>
   <data name="LogsCopy" xml:space="preserve">
     <value>Копировать</value>
   </data>
@@ -575,12 +410,6 @@
   </data>
   <data name="LogsClear" xml:space="preserve">
     <value>Очистить</value>
-  </data>
-  <data name="ToastLogsCopiedTitle" xml:space="preserve">
-    <value>Скопировано</value>
-  </data>
-  <data name="ToastLogsCopiedBody" xml:space="preserve">
-    <value>{0} строк журнала в буфере обмена.</value>
   </data>
   <data name="TrayModeTv" xml:space="preserve">
     <value>Режим: ТВ ({0})</value>
@@ -612,24 +441,6 @@
   <data name="TrayMenuExit" xml:space="preserve">
     <value>Выход</value>
   </data>
-  <data name="SmartTvTitle" xml:space="preserve">
-    <value>Управление ТВ по сети</value>
-  </data>
-  <data name="SmartTvDescription" xml:space="preserve">
-    <value>Включение по Wake-on-LAN и переключение HDMI-входа. Без него переключение выполняется только средствами Windows.</value>
-  </data>
-  <data name="SmartTvDiscoveryLabel" xml:space="preserve">
-    <value>Телевизоры в локальной сети (SSDP / mDNS)</value>
-  </data>
-  <data name="SmartTvScan" xml:space="preserve">
-    <value>Найти ТВ</value>
-  </data>
-  <data name="SmartTvScanning" xml:space="preserve">
-    <value>Поиск…</value>
-  </data>
-  <data name="SmartTvScanHint" xml:space="preserve">
-    <value>Нажмите «Найти ТВ», чтобы найти телевизоры в сети, или введите IP и MAC вручную.</value>
-  </data>
   <data name="SmartTvScanEmpty" xml:space="preserve">
     <value>Телевизоры не найдены. Проверьте, что ПК и ТВ в одной сети.</value>
   </data>
@@ -637,46 +448,16 @@
     <value>IP-адрес</value>
   </data>
   <data name="SmartTvMacLabel" xml:space="preserve">
-    <value>MAC-адрес (для Wake-on-LAN)</value>
-  </data>
-  <data name="SmartTvAddressTip" xml:space="preserve">
-    <value>Совет: закрепите IP за телевизором в настройках роутера. Если IP сменится, программа попробует найти ТВ по UUID / MAC.</value>
-  </data>
-  <data name="SmartTvWakeOnLan" xml:space="preserve">
-    <value>Включать ТВ (Wake-on-LAN)</value>
-  </data>
-  <data name="SmartTvWakeOnLanHint" xml:space="preserve">
-    <value>Magic Packet, если ТВ не ответил за 1 с</value>
-  </data>
-  <data name="SmartTvBootWait" xml:space="preserve">
-    <value>Ждать загрузки ТВ (макс.)</value>
-  </data>
-  <data name="SmartTvBootWaitHint" xml:space="preserve">
-    <value>Максимальное ожидание: программа продолжит, как только ТВ ответит</value>
+    <value>MAC-адрес</value>
   </data>
   <data name="SmartTvHdmiLabel" xml:space="preserve">
     <value>Вход HDMI</value>
-  </data>
-  <data name="SmartTvTurnOffOnPc" xml:space="preserve">
-    <value>Выключать ТВ при возврате на ПК</value>
-  </data>
-  <data name="SmartTvTestWake" xml:space="preserve">
-    <value>Тест: включить ТВ</value>
-  </data>
-  <data name="SmartTvTestHdmi" xml:space="preserve">
-    <value>Тест: сменить HDMI</value>
-  </data>
-  <data name="SmartTvTestsHint" xml:space="preserve">
-    <value>Тесты используют текущие (несохранённые) значения</value>
   </data>
   <data name="SmartTvAdbConnectPort" xml:space="preserve">
     <value>Порт подключения</value>
   </data>
   <data name="SmartTvAdbPairPort" xml:space="preserve">
     <value>Порт сопряжения</value>
-  </data>
-  <data name="SmartTvAdbCode" xml:space="preserve">
-    <value>Код (6 цифр)</value>
   </data>
   <data name="HdmiInputName" xml:space="preserve">
     <value>HDMI {0}</value>
@@ -693,113 +474,23 @@
   <data name="TvStatusOffline" xml:space="preserve">
     <value>офлайн</value>
   </data>
-  <data name="PairingAndroidTitle" xml:space="preserve">
-    <value>Сопряжение Android TV / ADB</value>
-  </data>
-  <data name="PairingAndroidHint" xml:space="preserve">
-    <value>Android 11+: включите «Отладку по Wi‑Fi» → «Подключить устройство с помощью кода». Порт сопряжения и код показаны в этом окне, порт подключения указан на экране «Отладка по Wi‑Fi». Для старых ТВ с «Сетевой отладкой» оставьте код пустым и подтвердите запрос на экране ТВ.</value>
-  </data>
-  <data name="PairingAndroidAction" xml:space="preserve">
-    <value>Подключить по ADB</value>
-  </data>
-  <data name="PairingAndroidPaired" xml:space="preserve">
-    <value>Авторизован</value>
-  </data>
-  <data name="PairingAndroidUnpaired" xml:space="preserve">
-    <value>Не авторизован</value>
-  </data>
-  <data name="ToastScanDoneTitle" xml:space="preserve">
-    <value>Поиск завершён</value>
-  </data>
-  <data name="ToastScanDoneBody" xml:space="preserve">
-    <value>Найдено телевизоров: {0}.</value>
-  </data>
-  <data name="ToastMacNotFoundTitle" xml:space="preserve">
-    <value>MAC не найден</value>
-  </data>
-  <data name="ToastMacNotFoundBody" xml:space="preserve">
-    <value>ТВ выключен, поэтому MAC нет в ARP-таблице. Введите его вручную: он есть в настройках сети ТВ.</value>
-  </data>
-  <data name="ToastIpMissingTitle" xml:space="preserve">
-    <value>Не указан IP</value>
-  </data>
-  <data name="ToastIpMissingBody" xml:space="preserve">
-    <value>Сначала выберите ТВ из списка или введите IP-адрес.</value>
-  </data>
-  <data name="ToastMacInvalidTitle" xml:space="preserve">
-    <value>Неверный MAC</value>
-  </data>
-  <data name="ToastMacInvalidBody" xml:space="preserve">
-    <value>Введите MAC-адрес телевизора в формате AA:BB:CC:DD:EE:FF.</value>
-  </data>
-  <data name="ToastAdbFieldsTitle" xml:space="preserve">
-    <value>Проверьте поля ADB</value>
-  </data>
-  <data name="ToastAdbFieldsBody" xml:space="preserve">
-    <value>Код: 6 цифр, порты: 1–65535. Порт сопряжения обязателен вместе с кодом.</value>
-  </data>
-  <data name="ToastPairedTitle" xml:space="preserve">
-    <value>Сопряжение выполнено</value>
-  </data>
-  <data name="ToastPairedBody" xml:space="preserve">
-    <value>Статус: {0}.</value>
-  </data>
-  <data name="ToastPairingRejectedTitle" xml:space="preserve">
-    <value>Запрос отклонён</value>
-  </data>
   <data name="ToastPairingRejectedBody" xml:space="preserve">
     <value>ТВ отклонил запрос на сопряжение.</value>
-  </data>
-  <data name="ToastPairingTimedOutTitle" xml:space="preserve">
-    <value>ТВ не ответил вовремя</value>
   </data>
   <data name="ToastPairingTimedOutBody" xml:space="preserve">
     <value>Подтвердите запрос на экране ТВ и повторите.</value>
   </data>
-  <data name="ToastTvUnreachableTitle" xml:space="preserve">
-    <value>ТВ не отвечает</value>
-  </data>
   <data name="ToastTvUnreachableBody" xml:space="preserve">
     <value>Включите телевизор, проверьте адрес и повторите.</value>
-  </data>
-  <data name="ToastAdbNotInstalledTitle" xml:space="preserve">
-    <value>ADB не установлен</value>
   </data>
   <data name="ToastAdbNotInstalledBody" xml:space="preserve">
     <value>Скачайте Platform-Tools или укажите путь к adb.exe.</value>
   </data>
-  <data name="ToastAdbFailedTitle" xml:space="preserve">
-    <value>Ошибка ADB</value>
-  </data>
   <data name="ToastAdbFailedBody" xml:space="preserve">
     <value>Проверьте порты и код сопряжения на экране ТВ.</value>
   </data>
-  <data name="ToastTvFailedTitle" xml:space="preserve">
-    <value>Не удалось выполнить команду ТВ</value>
-  </data>
-  <data name="ToastWakeOkTitle" xml:space="preserve">
-    <value>ТВ включён</value>
-  </data>
-  <data name="ToastWakeOkBody" xml:space="preserve">
-    <value>{0} ответил.</value>
-  </data>
-  <data name="ToastWakeFailedTitle" xml:space="preserve">
-    <value>ТВ не включился</value>
-  </data>
   <data name="ToastWakeFailedBody" xml:space="preserve">
     <value>Проверьте «Включение по сети» в настройках ТВ и подключение кабелем.</value>
-  </data>
-  <data name="ToastHdmiNeedsPairingTitle" xml:space="preserve">
-    <value>Нет сопряжения</value>
-  </data>
-  <data name="ToastHdmiNeedsPairingBody" xml:space="preserve">
-    <value>Сначала выполните сопряжение с телевизором.</value>
-  </data>
-  <data name="ToastHdmiOkTitle" xml:space="preserve">
-    <value>Тест HDMI</value>
-  </data>
-  <data name="ToastHdmiOkBody" xml:space="preserve">
-    <value>Вход переключён на HDMI {0}.</value>
   </data>
   <data name="StepCaptureTvSource" xml:space="preserve">
     <value>Запоминаем источник на ТВ</value>
@@ -816,35 +507,11 @@
   <data name="StepOpenSteamLink" xml:space="preserve">
     <value>Открываем Steam Link на ТВ</value>
   </data>
-  <data name="SmartTvSteamLinkHint" xml:space="preserve">
-    <value>Экраны и звук ПК не меняются: на ТВ открывается приложение Steam Link. Установите его на ТВ и один раз подключите к этому компьютеру.</value>
-  </data>
   <data name="ValueSteamLink" xml:space="preserve">
     <value>Steam Link</value>
   </data>
-  <data name="SmartTvMethodLabel" xml:space="preserve">
-    <value>Как играть на ТВ</value>
-  </data>
-  <data name="SmartTvMethodHdmi" xml:space="preserve">
-    <value>Картинка по HDMI</value>
-  </data>
-  <data name="ScreensUnusedTitle" xml:space="preserve">
-    <value>Не используется со Steam Link</value>
-  </data>
-  <data name="ScreensUnusedBody" xml:space="preserve">
-    <value>Экраны и звук ПК не переключаются, поэтому настраивать здесь нечего. Чтобы переключать их снова, выберите «Картинка по HDMI» на вкладке Smart TV.</value>
-  </data>
-  <data name="UnusedWithSteamLink" xml:space="preserve">
-    <value>Не используется со Steam Link</value>
-  </data>
   <data name="ToastSteamLinkMissing" xml:space="preserve">
     <value>На ТВ не установлено приложение Steam Link. Установите его из Google Play.</value>
-  </data>
-  <data name="SmartTvTurnOffPcMonitor" xml:space="preserve">
-    <value>Гасить монитор ПК</value>
-  </data>
-  <data name="SmartTvTurnOffPcMonitorHint" xml:space="preserve">
-    <value>Монитор гаснет после подключения Steam Link и включается при выходе. Движение мыши или нажатие клавиши включит его раньше.</value>
   </data>
   <data name="StepTurnOffMonitor" xml:space="preserve">
     <value>Гасим монитор</value>
@@ -950,5 +617,287 @@
   </data>
   <data name="ComboNoGamepad" xml:space="preserve">
     <value>Геймпад не подключён</value>
+  </data>
+  <data name="SettingsHome" xml:space="preserve">
+    <value>На главную</value>
+  </data>
+  <data name="PagePlayOnTv" xml:space="preserve">
+    <value>Игра на ТВ</value>
+  </data>
+  <data name="PagePlayOnTvLead" xml:space="preserve">
+    <value>Что происходит, когда вы переключаетесь на телевизор.</value>
+  </data>
+  <data name="PageBackToPc" xml:space="preserve">
+    <value>Возврат на ПК</value>
+  </data>
+  <data name="PageBackToPcLead" xml:space="preserve">
+    <value>Что происходит, когда вы заканчиваете играть.</value>
+  </data>
+  <data name="PageTvConnection" xml:space="preserve">
+    <value>Связь с ТВ</value>
+  </data>
+  <data name="PageTvConnectionLeadHdmi" xml:space="preserve">
+    <value>Необязательно. Программа сможет сама включать телевизор, открывать нужный вход HDMI и выключать его после игры.</value>
+  </data>
+  <data name="PageTvConnectionLeadSteamLink" xml:space="preserve">
+    <value>Нужна, чтобы открывать Steam Link на телевизоре.</value>
+  </data>
+  <data name="PageApp" xml:space="preserve">
+    <value>Программа</value>
+  </data>
+  <data name="PageLog" xml:space="preserve">
+    <value>Журнал</value>
+  </data>
+  <data name="PageLogLead" xml:space="preserve">
+    <value>Пригодится, если что-то пошло не так. Коды и ключи сюда не попадают.</value>
+  </data>
+  <data name="FineTuning" xml:space="preserve">
+    <value>Тонкая настройка</value>
+  </data>
+  <data name="RefreshList" xml:space="preserve">
+    <value>Обновить список</value>
+  </data>
+  <data name="MethodTitle" xml:space="preserve">
+    <value>Как телевизор получает картинку</value>
+  </data>
+  <data name="MethodHdmi" xml:space="preserve">
+    <value>Кабель HDMI</value>
+  </data>
+  <data name="MethodHdmiHint" xml:space="preserve">
+    <value>По кабелю HDMI. Телевизор работает как экран компьютера.</value>
+  </data>
+  <data name="MethodSteamLinkHint" xml:space="preserve">
+    <value>По сети, через приложение Steam Link. Экраны и звук компьютера не меняются.</value>
+  </data>
+  <data name="TvNotConnectedTitle" xml:space="preserve">
+    <value>Телевизор не подключён</value>
+  </data>
+  <data name="TvNotConnectedHint" xml:space="preserve">
+    <value>Без связи с ТВ открыть Steam Link нельзя</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>Подключить</value>
+  </data>
+  <data name="Disconnect" xml:space="preserve">
+    <value>Отключить</value>
+  </data>
+  <data name="DeviceTv" xml:space="preserve">
+    <value>Телевизор</value>
+  </data>
+  <data name="DeviceMonitor" xml:space="preserve">
+    <value>Монитор</value>
+  </data>
+  <data name="DeviceSound" xml:space="preserve">
+    <value>Звук</value>
+  </data>
+  <data name="TurnOffPcMonitor" xml:space="preserve">
+    <value>Гасить монитор ПК на время игры</value>
+  </data>
+  <data name="TurnOffPcMonitorHint" xml:space="preserve">
+    <value>Мышь или клавиатура включат его раньше</value>
+  </data>
+  <data name="StartSteam" xml:space="preserve">
+    <value>Запускать Steam, если он закрыт</value>
+  </data>
+  <data name="OpenBigPicture" xml:space="preserve">
+    <value>Открывать Big Picture</value>
+  </data>
+  <data name="OpenBigPictureHint" xml:space="preserve">
+    <value>Режим Steam для большого экрана и геймпада</value>
+  </data>
+  <data name="CloseBigPicture" xml:space="preserve">
+    <value>Закрывать Big Picture</value>
+  </data>
+  <data name="TurnTvOff" xml:space="preserve">
+    <value>Выключать телевизор</value>
+  </data>
+  <data name="TurnTvOffNeedsConnection" xml:space="preserve">
+    <value>Сначала подключите телевизор в разделе «Связь с ТВ»</value>
+  </data>
+  <data name="ActiveScreens" xml:space="preserve">
+    <value>Какие экраны работают</value>
+  </data>
+  <data name="TvIsMain" xml:space="preserve">
+    <value>Телевизор главный</value>
+  </data>
+  <data name="TvIsMainHint" xml:space="preserve">
+    <value>Игры и Big Picture откроются на нём</value>
+  </data>
+  <data name="PauseBeforeSound" xml:space="preserve">
+    <value>Пауза перед звуком</value>
+  </data>
+  <data name="PauseBeforeSoundHint" xml:space="preserve">
+    <value>Увеличьте, если звук остаётся на компьютере</value>
+  </data>
+  <data name="SummaryResolutionUnchanged" xml:space="preserve">
+    <value>разрешение не меняется</value>
+  </data>
+  <data name="SummaryHdrOn" xml:space="preserve">
+    <value>HDR включён</value>
+  </data>
+  <data name="SummaryHdrOff" xml:space="preserve">
+    <value>HDR выключен</value>
+  </data>
+  <data name="SummaryVolume" xml:space="preserve">
+    <value>громкость {0}%</value>
+  </data>
+  <data name="SummaryVolumeUnchanged" xml:space="preserve">
+    <value>громкость не меняется</value>
+  </data>
+  <data name="AppHoldTime" xml:space="preserve">
+    <value>Удержание кнопок</value>
+  </data>
+  <data name="AppHoldTimeHint" xml:space="preserve">
+    <value>Защищает от случайных переключений в игре</value>
+  </data>
+  <data name="AppStartMinimized" xml:space="preserve">
+    <value>Не показывать окно при запуске</value>
+  </data>
+  <data name="AppTrayIcon" xml:space="preserve">
+    <value>Значок возле часов</value>
+  </data>
+  <data name="AppCloseToTray" xml:space="preserve">
+    <value>Оставаться в трее при закрытии окна</value>
+  </data>
+  <data name="AppNotificationsHint" xml:space="preserve">
+    <value>Об ошибках сообщаем всегда</value>
+  </data>
+  <data name="AppVersion" xml:space="preserve">
+    <value>Версия {0}</value>
+  </data>
+  <data name="AppFineTuningSummary" xml:space="preserve">
+    <value>Путь к Steam, звук звонков</value>
+  </data>
+  <data name="AppCallAudio" xml:space="preserve">
+    <value>Переключать и звук звонков</value>
+  </data>
+  <data name="AppCallAudioHint" xml:space="preserve">
+    <value>Discord и другие программы связи</value>
+  </data>
+  <data name="GitHub" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="LogCopied" xml:space="preserve">
+    <value>Скопировано</value>
+  </data>
+  <data name="LogEmpty" xml:space="preserve">
+    <value>Записей пока нет</value>
+  </data>
+  <data name="TvOffText" xml:space="preserve">
+    <value>Телевизор должен быть включён и находиться в той же сети, что и компьютер. Подходит Android TV и Google TV.</value>
+  </data>
+  <data name="TvFind" xml:space="preserve">
+    <value>Найти телевизор</value>
+  </data>
+  <data name="TvEnterManually" xml:space="preserve">
+    <value>Ввести адрес вручную</value>
+  </data>
+  <data name="TvSearching" xml:space="preserve">
+    <value>Ищу телевизоры в сети</value>
+  </data>
+  <data name="TvSearchingHint" xml:space="preserve">
+    <value>Это займёт до 4 секунд</value>
+  </data>
+  <data name="TvSearchAgain" xml:space="preserve">
+    <value>Искать снова</value>
+  </data>
+  <data name="TvNotListed" xml:space="preserve">
+    <value>Моего телевизора нет в списке</value>
+  </data>
+  <data name="TvContinue" xml:space="preserve">
+    <value>Продолжить</value>
+  </data>
+  <data name="TvAdbTitle" xml:space="preserve">
+    <value>Нужен компонент Google</value>
+  </data>
+  <data name="TvAdbText" xml:space="preserve">
+    <value>Телевизором управляет программа adb из набора Platform-Tools. Она скачивается с dl.google.com один раз. Нажимая «Скачать», вы принимаете лицензию Android SDK.</value>
+  </data>
+  <data name="TvAdbLicense" xml:space="preserve">
+    <value>Прочитать лицензию</value>
+  </data>
+  <data name="TvAdbOwn" xml:space="preserve">
+    <value>Указать свой adb.exe</value>
+  </data>
+  <data name="TvPairTitle" xml:space="preserve">
+    <value>{0}: разрешите управление</value>
+  </data>
+  <data name="TvPairText" xml:space="preserve">
+    <value>На телевизоре откройте «Настройки», «Для разработчиков», «Отладка по Wi-Fi». Порт подключения указан на этом экране, а код и порт сопряжения появятся после пункта «Подключить с помощью кода».</value>
+  </data>
+  <data name="TvPairCode" xml:space="preserve">
+    <value>Код, 6 цифр</value>
+  </data>
+  <data name="TvPairNoCode" xml:space="preserve">
+    <value>На старом ТВ кода нет</value>
+  </data>
+  <data name="TvPairAnother" xml:space="preserve">
+    <value>Другой телевизор</value>
+  </data>
+  <data name="TvPairWaiting" xml:space="preserve">
+    <value>Подключаюсь. Если телевизор спросит, разрешите отладку на его экране.</value>
+  </data>
+  <data name="TvConnectedStatus" xml:space="preserve">
+    <value>Подключён, {0}</value>
+  </data>
+  <data name="TvTurnOn" xml:space="preserve">
+    <value>Включать телевизор</value>
+  </data>
+  <data name="TvMacMissing" xml:space="preserve">
+    <value>Нужен MAC-адрес: введите его в «Тонкой настройке». Он указан в сетевых настройках телевизора.</value>
+  </data>
+  <data name="TvHdmiHint" xml:space="preserve">
+    <value>К какому разъёму подключён компьютер</value>
+  </data>
+  <data name="TvHdmiActive" xml:space="preserve">
+    <value>Открыт на ТВ сейчас</value>
+  </data>
+  <data name="TvTest" xml:space="preserve">
+    <value>Проверка</value>
+  </data>
+  <data name="TvTestHint" xml:space="preserve">
+    <value>Команда уйдёт на телевизор прямо сейчас</value>
+  </data>
+  <data name="TvTestWake" xml:space="preserve">
+    <value>Включить ТВ</value>
+  </data>
+  <data name="TvTestHdmi" xml:space="preserve">
+    <value>Открыть вход</value>
+  </data>
+  <data name="TvTestWaiting" xml:space="preserve">
+    <value>Жду ответа телевизора</value>
+  </data>
+  <data name="TvTestSwitching" xml:space="preserve">
+    <value>Переключаю вход</value>
+  </data>
+  <data name="TvTestWakeOk" xml:space="preserve">
+    <value>Телевизор ответил</value>
+  </data>
+  <data name="TvTestHdmiOk" xml:space="preserve">
+    <value>Открыт HDMI {0}</value>
+  </data>
+  <data name="TvAdbPathPlaceholder" xml:space="preserve">
+    <value>Скачанный программой</value>
+  </data>
+  <data name="TvBootWait" xml:space="preserve">
+    <value>Сколько ждать включения</value>
+  </data>
+  <data name="TvBootWaitHint" xml:space="preserve">
+    <value>Не дольше этого времени</value>
+  </data>
+  <data name="TvSummary" xml:space="preserve">
+    <value>{0}, ожидание до {1:0.0} с</value>
+  </data>
+  <data name="TvMacOptionalLabel" xml:space="preserve">
+    <value>MAC-адрес, чтобы включать ТВ</value>
+  </data>
+  <data name="ToastNotSavedTitle" xml:space="preserve">
+    <value>Не удалось сохранить настройки</value>
+  </data>
+  <data name="HomeSteamLinkNeedsTv" xml:space="preserve">
+    <value>Steam Link не запустится, пока телевизор не подключён.</value>
+  </data>
+  <data name="TvCommandFailed" xml:space="preserve">
+    <value>Команда не выполнена. Подробности в журнале.</value>
   </data>
 </root>

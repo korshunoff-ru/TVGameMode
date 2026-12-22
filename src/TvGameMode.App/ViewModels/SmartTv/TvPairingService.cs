@@ -1,43 +1,55 @@
 using TvGameMode.Core.Domain;
+using TvGameMode.Core.Ports;
 using TvGameMode.Core.Results;
+using TvGameMode.Core.Security;
 using TvGameMode.Core.Settings;
 using TvGameMode.Core.Switching;
 using TvGameMode.Core.Tv;
+using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.ViewModels.SmartTv;
 
 public sealed class TvPairingService(TvDraft draft, TvControllerResolver resolver, TvReporter reporter)
 {
-    public async Task<bool> PairAsync(CancellationToken cancellationToken)
+    public async Task<StepResult?> PairAsync(bool usesCode, CancellationToken cancellationToken)
     {
-        var tv = draft.Tv;
-        var issues = draft.Check(TvFieldScopes.Adb);
-        if (issues.Count > 0 || tv.Ip is not { } ip)
+        var issues = FindIssues(usesCode);
+        if (issues.Count > 0 || draft.Tv.Ip is not { } ip)
         {
             reporter.InvalidInput(issues);
-            return false;
+            return null;
         }
 
         reporter.PairingStarted(ip);
-        var result = await resolver.Resolve(draft.Settings).Pairing.PairAsync(RequestFor(ip), cancellationToken);
-        return await HandleAsync(ip, result, cancellationToken);
+        var request = usesCode ? RequestWithCode(ip) : new PairingRequest(ip, null, null);
+        var result = await resolver.Resolve(draft.Settings).Pairing.PairAsync(request, cancellationToken);
+        return Accept(ip, result);
     }
 
-    private async Task<bool> HandleAsync(IpAddressV4 ip, Result<PairingGrant> result, CancellationToken cancellationToken)
+    private IReadOnlyList<SettingsIssue> FindIssues(bool usesCode)
+    {
+        if (usesCode)
+            return [.. draft.CheckConnection(), .. draft.CheckCode()];
+
+        draft.ForgetCodeIssues();
+        return draft.CheckConnection();
+    }
+
+    private StepResult Accept(IpAddressV4 ip, Result<PairingGrant> result)
     {
         if (result.Value is not { } grant)
         {
-            reporter.PairingFailed(result.Failure ?? new StepFailure(FailureKind.Unexpected));
-            return false;
+            var failure = result.Failure ?? new StepFailure(FailureKind.Unexpected);
+            reporter.PairingFailed(failure);
+            return StepResult.Failed(failure);
         }
 
-        var credential = grant.Credential ?? AdbAuthorization.Granted;
-        await draft.StorePairingAsync(new PairingKey(ip), credential, cancellationToken);
+        draft.Connect(new PairingKey(ip), grant.Credential ?? AdbAuthorization.Granted);
         reporter.PairingSucceeded(ip);
-        return true;
+        return StepResult.Success;
     }
 
-    private PairingRequest RequestFor(IpAddressV4 ip)
+    private PairingRequest RequestWithCode(IpAddressV4 ip)
     {
         var input = draft.Input;
         var pairPort = Port.TryParse(input.AdbPairPort, out var port) ? port : (Port?)null;

@@ -12,27 +12,35 @@ using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.ViewModels.Settings;
 
-public sealed class GeneralSettingsViewModel : ObservableObject, ILanguageAware
+public sealed class AppPageViewModel : ObservableObject, ILanguageAware
 {
     private const string AnyGamepadId = "any";
     private const int ShortGuidLength = 8;
 
-    private readonly SettingsDraftSession _session;
+    private static readonly IReadOnlySet<SettingsField> SteamPathScope = new HashSet<SettingsField> { SettingsField.SteamPath };
+
+    private readonly SettingsSession _session;
     private readonly IGamepadService _gamepad;
     private readonly IFilePicker _picker;
+    private readonly string _installedSteamPath;
+    private string _typedSteamPath = string.Empty;
     private IReadOnlyList<DeviceOption> _gamepadOptions = [];
 
-    public GeneralSettingsViewModel(SettingsDraftSession session, IGamepadService gamepad, IFilePicker picker, IUiContext ui)
+    public AppPageViewModel(SettingsSession session, IGamepadService gamepad, IFilePicker picker, ISteamService steam, IUiContext ui, AboutViewModel about)
     {
         _session = session;
+        About = about;
         _gamepad = gamepad;
         _picker = picker;
+        _installedSteamPath = steam.FindExecutable() ?? string.Empty;
         BrowseCommand = new RelayCommand(BrowseForSteam);
         session.Changed += (_, _) => Refresh();
         gamepad.DeviceConnected += (_, _) => ui.Post(Refresh);
         gamepad.DeviceDisconnected += (_, _) => ui.Post(Refresh);
         Refresh();
     }
+
+    public AboutViewModel About { get; }
 
     public RelayCommand BrowseCommand { get; }
 
@@ -42,32 +50,16 @@ public sealed class GeneralSettingsViewModel : ObservableObject, ILanguageAware
 
     public string SteamPath
     {
-        get => _session.Current.Steam.Path ?? string.Empty;
-        set => EditSteam(steam => steam with { Path = value });
+        get => SteamPathError is null ? _session.Current.Steam.Path ?? _installedSteamPath : _typedSteamPath;
+        set => SetSteamPath(value);
     }
 
     public string? SteamPathError => _session.ErrorOf(SettingsField.SteamPath);
 
-    public bool StartSteamIfClosed
+    public bool AlsoSetCommunications
     {
-        get => _session.Current.Steam.StartIfClosed;
-        set => EditSteam(steam => steam with { StartIfClosed = value });
-    }
-
-    public bool BigPicture
-    {
-        get => _session.Current.Steam.BigPicture;
-        set => EditSteam(steam => steam with { BigPicture = value });
-    }
-
-    public bool IsBigPictureUsed => !_session.Current.SmartTv.IsStreaming;
-
-    public string? BigPictureDisabledReason => IsBigPictureUsed ? null : Strings.UnusedWithSteamLink;
-
-    public bool CloseBigPictureOnPc
-    {
-        get => _session.Current.Steam.CloseBigPictureOnPc;
-        set => EditSteam(steam => steam with { CloseBigPictureOnPc = value });
+        get => _session.Current.Audio.AlsoSetCommunications;
+        set => _session.Update(settings => settings with { Audio = settings.Audio with { AlsoSetCommunications = value } });
     }
 
     public bool Autostart
@@ -132,11 +124,16 @@ public sealed class GeneralSettingsViewModel : ObservableObject, ILanguageAware
             SteamPath = path;
     }
 
-    private void EditSteam(Func<SteamSettings, SteamSettings> change)
+    private void SetSteamPath(string text)
     {
-        _session.ClearIssue(SettingsField.SteamPath);
-        _session.Update(settings => settings with { Steam = change(settings.Steam) });
+        _typedSteamPath = text;
+        var path = string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+        if (_session.Check(WithSteamPath(_session.Current, path), SteamPathScope).Count == 0)
+            _session.Update(settings => WithSteamPath(settings, path));
     }
+
+    private static AppSettings WithSteamPath(AppSettings settings, string? path) =>
+        settings with { Steam = settings.Steam with { Path = path } };
 
     private void EditShell(Func<ShellSettings, ShellSettings> change) =>
         _session.Update(settings => settings with { App = change(settings.App) });
@@ -153,7 +150,7 @@ public sealed class GeneralSettingsViewModel : ObservableObject, ILanguageAware
     private List<DeviceOption> BuildGamepadOptions()
     {
         List<DeviceOption> options = [new(AnyGamepadId, Strings.GamepadAny, Strings.GamepadAnyDescription, DeviceIcon.Gamepad, DeviceStatus.Online)];
-        options.AddRange(_gamepad.ListDevices().Select(device => new DeviceOption(device.Id.ToString(), device.Name, device.Id.ToString(), DeviceIcon.Gamepad, DeviceStatus.Online)));
+        options.AddRange(_gamepad.ListDevices().Select(device => new DeviceOption(device.Id.ToString(), device.Name, null, DeviceIcon.Gamepad, DeviceStatus.Online)));
         if (Shell.Gamepad.DeviceId is { } saved && options.All(option => option.Id != saved.ToString()))
             options.Add(new DeviceOption(saved.ToString(), UnknownName(saved), Strings.DeviceNotConnected, DeviceIcon.Gamepad, DeviceStatus.Offline));
 

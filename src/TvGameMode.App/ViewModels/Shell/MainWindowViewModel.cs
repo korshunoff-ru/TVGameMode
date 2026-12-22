@@ -1,10 +1,11 @@
 using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.Input;
+using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.Toasts;
-using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.ViewModels.Shell;
 
-public sealed class MainWindowViewModel
+public sealed partial class MainWindowViewModel
 {
     private readonly ToastCenter _toastCenter;
 
@@ -16,8 +17,7 @@ public sealed class MainWindowViewModel
         header.WindowActionRequested += (_, action) => WindowActionRequested?.Invoke(this, action);
         header.SettingsToggleRequested += (_, _) => pages.ToggleSettings();
         pages.PropertyChanged += (_, _) => header.IsSettingsOpen = pages.IsSettingsOpen;
-        pages.Dashboard.OpenSettingsRequested += (_, tab) => pages.OpenSettings(tab);
-        pages.Dashboard.OpenLogRequested += (_, _) => pages.OpenLog();
+        pages.Dashboard.OpenSettingsRequested += (_, page) => pages.OpenSettings(page);
     }
 
     public event EventHandler<WindowAction>? WindowActionRequested;
@@ -30,5 +30,8 @@ public sealed class MainWindowViewModel
 
     public void ShowWindow() => WindowActionRequested?.Invoke(this, WindowAction.Restore);
 
-    public void OpenSettings(SettingsTab? tab) => Pages.OpenSettings(tab);
+    public void OpenSettings(SettingsPage? page) => Pages.OpenSettings(page);
+
+    [RelayCommand]
+    private void GoBack() => Pages.GoBack();
 }

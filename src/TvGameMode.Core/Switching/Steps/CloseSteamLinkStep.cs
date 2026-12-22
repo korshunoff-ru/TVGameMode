@@ -8,7 +8,7 @@ public sealed class CloseSteamLinkStep(TvControllerResolver resolver, TvCommandR
 
     public bool IsCritical => false;
 
-    public bool AppliesTo(SwitchContext context) => context.Settings.SmartTv.IsStreaming;
+    public bool AppliesTo(SwitchContext context) => context.Settings.SmartTv is { IsStreaming: true, IsControllable: true };
 
     public Task<StepResult> ExecuteAsync(SwitchContext context, CancellationToken cancellationToken)
     {

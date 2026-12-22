@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TvGameMode.App.Infrastructure;
 using TvGameMode.App.Resources;
+using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.Core.Ports;
 using TvGameMode.Core.Validation;
 
@@ -29,10 +30,10 @@ public sealed partial class SetupBannerViewModel : ObservableObject
         Refresh();
     }
 
-    public event EventHandler<SettingsTab>? OpenSettingsRequested;
+    public event EventHandler<SettingsPage>? OpenSettingsRequested;
 
     [RelayCommand]
-    private void OpenSettings() => OpenSettingsRequested?.Invoke(this, FirstTabWithMissingFields());
+    private void OpenSettings() => OpenSettingsRequested?.Invoke(this, SettingsPage.PlayOnTv);
 
     public void Refresh()
     {
@@ -46,8 +47,4 @@ public sealed partial class SetupBannerViewModel : ObservableObject
             CultureInfo.CurrentCulture,
             Strings.DashboardBannerMissing,
             string.Join(ListSeparator, missing.Select(issue => MissingFieldTexts.Of(issue.Field))));
-
-    private SettingsTab FirstTabWithMissingFields() =>
-        SettingsCompleteness.FindMissing(_settings.Current).Select(issue => issue.Tab).FirstOrDefault(tab => tab is not null)
-        ?? SettingsTab.ScreensAndAudio;
 }

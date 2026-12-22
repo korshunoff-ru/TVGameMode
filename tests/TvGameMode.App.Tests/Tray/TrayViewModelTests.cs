@@ -144,17 +144,6 @@ public sealed class TrayViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Settings_item_does_not_discard_an_open_draft()
-    {
-        _fixture.Pages.OpenSettings(null);
-        _fixture.ScreensAndAudio.TvProfile.Topology = Topology.Clone;
-
-        _fixture.Tray.OpenSettingsCommand.Execute(null);
-
-        _fixture.Session.Current.TvProfile.Topology.ShouldBe(Topology.Clone);
-    }
-
-    [Fact]
     public async Task Exit_item_stops_the_application_through_the_lifecycle()
     {
         await _fixture.Tray.ExitCommand.ExecuteAsync(null);

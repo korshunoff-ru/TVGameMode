@@ -15,6 +15,10 @@
   <StreamGeometry x:Key="IconCheck">M20,6 L9,17 L4,12</StreamGeometry>
   <StreamGeometry x:Key="IconChevronDown">M6,9 L12,15 L18,9</StreamGeometry>
   <StreamGeometry x:Key="IconChevronLeft">M15,18 L9,12 L15,6</StreamGeometry>
+  <StreamGeometry x:Key="IconChevronRight">M9,6 L15,12 L9,18</StreamGeometry>
+  <StreamGeometry x:Key="IconWifi">M3,10 A13,13 0 0 1 21,10 M6,13.5 A8.5,8.5 0 0 1 18,13.5 M9,17 A4,4 0 0 1 15,17 M12,20 H12.01</StreamGeometry>
+  <StreamGeometry x:Key="IconList">M5,7 H19 M5,12 H19 M5,17 H14</StreamGeometry>
+  <StreamGeometry x:Key="IconExternal">M14,5 H6 V19 H18 V11 M12,13 L20,5 M15,5 H20 V10</StreamGeometry>
   <StreamGeometry x:Key="IconRefresh">M23,4 L23,10 L17,10 M20.49,15 A9,9 0 1 1 18.37,5.64 L23,10</StreamGeometry>
   <StreamGeometry x:Key="IconInfo">M2,12 A10,10 0 1 1 22,12 A10,10 0 1 1 2,12 Z M12,16 V12 M12,8 H12.01</StreamGeometry>
   <StreamGeometry x:Key="IconAlert">M2,12 A10,10 0 1 1 22,12 A10,10 0 1 1 2,12 Z M12,8 V12 M12,16 H12.01</StreamGeometry>

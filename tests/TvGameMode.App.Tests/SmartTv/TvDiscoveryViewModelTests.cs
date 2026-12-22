@@ -1,7 +1,6 @@
 using TvGameMode.App.Resources;
 using TvGameMode.App.Tests.Support;
 using TvGameMode.App.ViewModels.SmartTv;
-using TvGameMode.App.ViewModels.Toasts;
 using TvGameMode.Core.Tests.Support;
 using TvGameMode.Core.Tv;
 
@@ -18,13 +17,13 @@ public sealed class TvDiscoveryViewModelTests : IDisposable
 
     public void Dispose() => _fixture.Dispose();
 
-    private Task ScanAsync() => _fixture.SmartTv.Discovery.ScanCommand.ExecuteAsync(null);
+    private Task ScanAsync() => _fixture.TvConnection.Discovery.ScanCommand.ExecuteAsync(null);
 
     [Fact]
-    public void Before_the_first_scan_a_hint_is_shown_instead_of_cards()
+    public void Before_the_first_scan_nothing_is_claimed()
     {
-        _fixture.SmartTv.Discovery.HintText.ShouldBe(Strings.SmartTvScanHint);
-        _fixture.SmartTv.Discovery.Cards.ShouldBeEmpty();
+        _fixture.TvConnection.Discovery.HintText.ShouldBeNull();
+        _fixture.TvConnection.Discovery.Cards.ShouldBeEmpty();
     }
 
     [Fact]
@@ -34,12 +33,12 @@ public sealed class TvDiscoveryViewModelTests : IDisposable
 
         await ScanAsync();
 
-        var cards = _fixture.SmartTv.Discovery.Cards;
+        var cards = _fixture.TvConnection.Discovery.Cards;
         cards.Select(card => card.Name).ShouldBe(["Mi TV 4S", "Bravia TV"]);
         cards[0].Address.ShouldBe("192.168.1.77");
         cards[0].StatusText.ShouldBe(Strings.TvStatusOnline);
         cards[1].StatusText.ShouldBe(Strings.TvStatusOffline);
-        _fixture.SmartTv.Discovery.HintText.ShouldBeNull();
+        _fixture.TvConnection.Discovery.HintText.ShouldBeNull();
     }
 
     [Fact]
@@ -49,7 +48,7 @@ public sealed class TvDiscoveryViewModelTests : IDisposable
 
         await ScanAsync();
 
-        var card = _fixture.SmartTv.Discovery.Cards.Single();
+        var card = _fixture.TvConnection.Discovery.Cards.Single();
         card.Name.ShouldBe("ТВ 192.168.1.77");
         card.Address.ShouldBe("192.168.1.77");
     }
@@ -60,11 +59,11 @@ public sealed class TvDiscoveryViewModelTests : IDisposable
         _fixture.Discovery.Discovered = [XiaomiTv with { Name = null }];
         await ScanAsync();
 
-        await _fixture.SmartTv.Discovery.SelectCommand.ExecuteAsync(_fixture.SmartTv.Discovery.Cards[0]);
+        await _fixture.TvConnection.Discovery.SelectCommand.ExecuteAsync(_fixture.TvConnection.Discovery.Cards[0]);
 
         _fixture.Session.Current.SmartTv.Name.ShouldBeNull();
         TvDisplayName.Of(_fixture.Session.Current.SmartTv).ShouldBe("ТВ 192.168.1.77");
-        _fixture.SmartTv.Discovery.Cards[0].IsSelected.ShouldBeTrue();
+        _fixture.TvConnection.Discovery.Cards[0].IsSelected.ShouldBeTrue();
     }
 
     [Fact]
@@ -72,8 +71,7 @@ public sealed class TvDiscoveryViewModelTests : IDisposable
     {
         await ScanAsync();
 
-        _fixture.SmartTv.Discovery.HintText.ShouldBe(Strings.SmartTvScanEmpty);
-        _fixture.Toasts.Toasts.Single().Kind.ShouldBe(ToastKind.Success);
+        _fixture.TvConnection.Discovery.HintText.ShouldBe(Strings.SmartTvScanEmpty);
     }
 
     [Fact]
@@ -83,7 +81,7 @@ public sealed class TvDiscoveryViewModelTests : IDisposable
         _fixture.Discovery.ResolvedMac = SettingsFactory.Mac("11:22:33:44:55:66");
         await ScanAsync();
 
-        await _fixture.SmartTv.Discovery.SelectCommand.ExecuteAsync(_fixture.SmartTv.Discovery.Cards[0]);
+        await _fixture.TvConnection.Discovery.SelectCommand.ExecuteAsync(_fixture.TvConnection.Discovery.Cards[0]);
 
         var tv = _fixture.Session.Current.SmartTv;
         tv.Name.ShouldBe("Mi TV 4S");
@@ -91,7 +89,7 @@ public sealed class TvDiscoveryViewModelTests : IDisposable
         tv.Uuid.ShouldBe("uuid-xiaomi");
         _fixture.SmartTv.Mac.ShouldBe("11:22:33:44:55:66");
         _fixture.SmartTv.Ip.ShouldBe("192.168.1.77");
-        _fixture.SmartTv.Discovery.Cards[0].IsSelected.ShouldBeTrue();
+        _fixture.TvConnection.Discovery.Cards[0].IsSelected.ShouldBeTrue();
     }
 
     [Fact]
@@ -100,13 +98,12 @@ public sealed class TvDiscoveryViewModelTests : IDisposable
         _fixture.Discovery.Discovered = [SonyTv];
         _fixture.Discovery.ResolvedMac = null;
         await ScanAsync();
-        _fixture.Toasts.Toasts.Clear();
 
-        await _fixture.SmartTv.Discovery.SelectCommand.ExecuteAsync(_fixture.SmartTv.Discovery.Cards[0]);
+        await _fixture.TvConnection.Discovery.SelectCommand.ExecuteAsync(_fixture.TvConnection.Discovery.Cards[0]);
 
         _fixture.SmartTv.Mac.ShouldBeEmpty();
         _fixture.Session.Current.SmartTv.Mac.ShouldBeNull();
-        _fixture.Toasts.Toasts.Single().Title.ShouldBe(Strings.ToastMacNotFoundTitle);
+        _fixture.SmartTv.WakeHint.ShouldBe(Strings.TvMacMissing);
     }
 
     [Fact]
@@ -115,9 +112,9 @@ public sealed class TvDiscoveryViewModelTests : IDisposable
         _fixture.Discovery.Discovered = [XiaomiTv, SonyTv];
         await ScanAsync();
 
-        await _fixture.SmartTv.Discovery.SelectCommand.ExecuteAsync(_fixture.SmartTv.Discovery.Cards[1]);
+        await _fixture.TvConnection.Discovery.SelectCommand.ExecuteAsync(_fixture.TvConnection.Discovery.Cards[1]);
 
-        _fixture.SmartTv.Discovery.Cards.Select(card => card.IsSelected).ShouldBe([false, true]);
+        _fixture.TvConnection.Discovery.Cards.Select(card => card.IsSelected).ShouldBe([false, true]);
     }
 
     [Fact]
@@ -125,10 +122,10 @@ public sealed class TvDiscoveryViewModelTests : IDisposable
     {
         _fixture.Discovery.Discovered = [XiaomiTv];
         await ScanAsync();
-        await _fixture.SmartTv.Discovery.SelectCommand.ExecuteAsync(_fixture.SmartTv.Discovery.Cards[0]);
+        await _fixture.TvConnection.Discovery.SelectCommand.ExecuteAsync(_fixture.TvConnection.Discovery.Cards[0]);
 
         _fixture.SmartTv.Ip = "192.168.1.99";
 
-        _fixture.SmartTv.Discovery.Cards[0].IsSelected.ShouldBeFalse();
+        _fixture.TvConnection.Discovery.Cards[0].IsSelected.ShouldBeFalse();
     }
 }

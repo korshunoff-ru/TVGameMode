@@ -6,7 +6,6 @@ using TvGameMode.Core.Domain;
 using TvGameMode.Core.Results;
 using TvGameMode.Core.Settings;
 using TvGameMode.Core.Switching;
-using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.Tests.Dashboard;
 
@@ -142,34 +141,22 @@ public sealed class DashboardStateTests : IDisposable
         _fixture.Panel.OpenLogCommand.Execute(null);
 
         _fixture.Pages.IsSettingsOpen.ShouldBeTrue();
-        _fixture.Settings.SelectedPage.ShouldBe(SettingsPage.Logs);
+        _fixture.Settings.SelectedPage.ShouldBe(SettingsPage.Log);
     }
 
     [Fact]
-    public async Task Banner_button_opens_the_first_tab_that_has_missing_fields()
+    public async Task Steam_link_without_a_connected_tv_offers_to_connect_instead_of_the_log()
     {
+        Detect(Mode.Pc);
         await _fixture.Coordinator.Store.UpdateAsync(
-            settings => settings with { Displays = new DisplayAssignment() },
+            settings => settings with { SmartTv = settings.SmartTv with { UseSteamLink = true } },
             CancellationToken.None);
-        SettingsTab? requested = null;
-        _fixture.Dashboard.OpenSettingsRequested += (_, tab) => requested = tab;
 
-        _fixture.Banner.OpenSettingsCommand.Execute(null);
+        _fixture.Panel.ConnectCommand.Execute(null);
 
-        requested.ShouldBe(SettingsTab.ScreensAndAudio);
-    }
-
-    [Fact]
-    public async Task Banner_button_falls_back_to_the_first_tab_when_only_the_combo_is_missing()
-    {
-        await _fixture.Coordinator.Store.UpdateAsync(settings => settings with { Combo = default }, CancellationToken.None);
-        SettingsTab? requested = null;
-        _fixture.Dashboard.OpenSettingsRequested += (_, tab) => requested = tab;
-
-        _fixture.Banner.OpenSettingsCommand.Execute(null);
-
-        _fixture.Banner.MissingText.ShouldContain(Strings.MissingCombo);
-        requested.ShouldBe(SettingsTab.ScreensAndAudio);
+        _fixture.Panel.NeedsConnection.ShouldBeTrue();
+        _fixture.Panel.HasLogLink.ShouldBeFalse();
+        _fixture.Settings.SelectedPage.ShouldBe(SettingsPage.TvConnection);
     }
 
     private void Detect(Mode? mode) => _fixture.Coordinator.Coordinator.ApplyDetectedMode(mode);

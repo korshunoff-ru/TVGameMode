@@ -1,4 +1,4 @@
-using TvGameMode.Core.Validation;
+using TvGameMode.App.ViewModels.Settings;
 
 namespace TvGameMode.App.ViewModels.Dashboard;
 
@@ -16,13 +16,12 @@ public sealed class DashboardViewModel
         Panel = panel;
         Progress = progress;
         Combo = combo;
-        banner.OpenSettingsRequested += (_, tab) => OpenSettingsRequested?.Invoke(this, tab);
-        panel.OpenLogRequested += (_, _) => OpenLogRequested?.Invoke(this, EventArgs.Empty);
+        banner.OpenSettingsRequested += (_, page) => OpenSettingsRequested?.Invoke(this, page);
+        panel.OpenLogRequested += (_, _) => OpenSettingsRequested?.Invoke(this, SettingsPage.Log);
+        panel.ConnectRequested += (_, _) => OpenSettingsRequested?.Invoke(this, SettingsPage.TvConnection);
     }
 
-    public event EventHandler<SettingsTab>? OpenSettingsRequested;
-
-    public event EventHandler? OpenLogRequested;
+    public event EventHandler<SettingsPage>? OpenSettingsRequested;
 
     public SetupBannerViewModel Banner { get; }
 

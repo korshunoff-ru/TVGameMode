@@ -126,8 +126,10 @@
   <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
 
   <sys:Double x:Key="FontSizeHeadline">26</sys:Double>
+  <sys:Double x:Key="FontSizePageTitle">23</sys:Double>
   <sys:Double x:Key="FontSizeMainButton">17</sys:Double>
   <sys:Double x:Key="FontSizeTitle">15</sys:Double>
+  <sys:Double x:Key="FontSizeRow">13.5</sys:Double>
   <sys:Double x:Key="FontSizeBody">13</sys:Double>
   <sys:Double x:Key="FontSizeControl">12.5</sys:Double>
   <sys:Double x:Key="FontSizeSmall">12</sys:Double>

@@ -11,12 +11,6 @@ namespace TvGameMode.App.ViewModels.SmartTv;
 
 public sealed partial class SmartTvViewModel : ObservableObject, ILanguageAware
 {
-    private readonly CultureCached<IReadOnlyList<ChoiceItem<bool>>> _methods = new(() =>
-    [
-        new(false, Strings.SmartTvMethodHdmi),
-        new(true, Strings.ValueSteamLink),
-    ]);
-
     private readonly TvDraft _draft;
     private readonly TvInputProbe _inputProbe;
     private readonly TvSteamLinkProbe _steamLinkProbe;
@@ -29,21 +23,9 @@ public sealed partial class SmartTvViewModel : ObservableObject, ILanguageAware
         _inputProbe = parts.InputProbe;
         _steamLinkProbe = parts.SteamLinkProbe;
         _hdmiOptions = HdmiOptionFactory.Create(TvInputSnapshot.Unknown, draft.Tv.HdmiInput);
-        Discovery = parts.Discovery;
-        Pairing = parts.Pairing;
-        Tests = parts.Tests;
-        AdbTools = parts.AdbTools;
         draft.Changed += (_, _) => OnPropertyChanged(string.Empty);
-        Tests.HdmiTestFinished += async (_, _) => await RefreshActiveInputAsync(CancellationToken.None);
+        parts.Tests.HdmiTestFinished += async (_, _) => await RefreshActiveInputAsync(CancellationToken.None);
     }
-
-    public TvDiscoveryViewModel Discovery { get; }
-
-    public TvPairingViewModel Pairing { get; }
-
-    public TvTestsViewModel Tests { get; }
-
-    public AdbToolsViewModel AdbTools { get; }
 
     public IReadOnlyList<DeviceOption> HdmiOptions
     {
@@ -51,9 +33,7 @@ public sealed partial class SmartTvViewModel : ObservableObject, ILanguageAware
         private set => SetProperty(ref _hdmiOptions, value);
     }
 
-    public IReadOnlyList<ChoiceItem<bool>> Methods => _methods.Value;
-
-    public void OnLanguageChanged() => OnPropertyChanged(nameof(Methods));
+    public void OnLanguageChanged() => OnPropertyChanged(string.Empty);
 
     [RelayCommand]
     private async Task RefreshActiveInputAsync(CancellationToken cancellationToken)
@@ -63,27 +43,18 @@ public sealed partial class SmartTvViewModel : ObservableObject, ILanguageAware
         await RefreshSteamLinkAsync(cancellationToken);
     }
 
-    public string? SteamLinkStatusText =>
+    public RowStatus? SteamLinkStatus =>
         (UseSteamLink, _isSteamLinkInstalled) switch
         {
-            (true, true) => Strings.SmartTvSteamLinkInstalled,
-            (true, false) => Strings.ToastSteamLinkMissing,
+            (true, true) => new RowStatus(Strings.SmartTvSteamLinkInstalled, RowTone.Success),
+            (true, false) => new RowStatus(Strings.ToastSteamLinkMissing, RowTone.Error),
             _ => null,
         };
-
-    public bool IsSteamLinkMissing => _isSteamLinkInstalled == false;
 
     private async Task RefreshSteamLinkAsync(CancellationToken cancellationToken)
     {
         _isSteamLinkInstalled = await _steamLinkProbe.IsInstalledAsync(_draft.Settings, cancellationToken);
-        OnPropertyChanged(nameof(SteamLinkStatusText));
-        OnPropertyChanged(nameof(IsSteamLinkMissing));
-    }
-
-    public bool IsEnabled
-    {
-        get => _draft.Tv.IsEnabled;
-        set => _draft.Edit(tv => tv with { IsEnabled = value });
+        OnPropertyChanged(nameof(SteamLinkStatus));
     }
 
     public string Ip
@@ -108,6 +79,8 @@ public sealed partial class SmartTvViewModel : ObservableObject, ILanguageAware
         set => _draft.Edit(tv => tv with { WakeOnLan = value });
     }
 
+    public string? WakeHint => _draft.Tv is { WakeOnLan: true, Mac: null } ? Strings.TvMacMissing : null;
+
     public double BootWaitSeconds
     {
         get => _draft.Tv.BootWait.TotalSeconds;
@@ -124,23 +97,7 @@ public sealed partial class SmartTvViewModel : ObservableObject, ILanguageAware
         }
     }
 
-    public bool UseSteamLink
-    {
-        get => _draft.Tv.UseSteamLink;
-        set => _draft.Edit(tv => tv with { UseSteamLink = value });
-    }
+    public bool UseSteamLink => _draft.Tv.UseSteamLink;
 
     public bool UsesHdmi => !UseSteamLink;
-
-    public bool TurnOffPcMonitor
-    {
-        get => _draft.Tv.TurnOffPcMonitor;
-        set => _draft.Edit(tv => tv with { TurnOffPcMonitor = value });
-    }
-
-    public bool TurnOffOnPc
-    {
-        get => _draft.Tv.TurnOffOnPc;
-        set => _draft.Edit(tv => tv with { TurnOffOnPc = value });
-    }
 }

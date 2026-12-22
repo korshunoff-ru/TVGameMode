@@ -3,7 +3,6 @@ using TvGameMode.App.Resources;
 using TvGameMode.App.ViewModels.Toasts;
 using TvGameMode.Core.Notifications;
 using TvGameMode.Core.Results;
-using TvGameMode.Core.Settings;
 
 namespace TvGameMode.App.Tests.Toasts;
 
@@ -14,17 +13,20 @@ public sealed class SwitchFailedToastTests
     {
         var toast = For(FailureKind.SteamLinkMissing);
 
-        toast.Body.ShouldBe(Strings.ToastSteamLinkMissing);
+        toast.ShouldNotBeNull().Body.ShouldBe(Strings.ToastSteamLinkMissing);
     }
 
-    [Fact]
-    public void Other_failed_switch_says_the_mode_is_unchanged()
+    [Theory]
+    [InlineData(NotificationTopic.SwitchFailed)]
+    [InlineData(NotificationTopic.SwitchedToTv)]
+    [InlineData(NotificationTopic.SwitchedToPc)]
+    public void Results_shown_on_the_main_screen_are_not_repeated_in_a_toast(NotificationTopic topic)
     {
-        var toast = For(FailureKind.Unexpected);
+        var toast = NotificationToasts.For(new Notification(NotificationKind.Error, topic, nameof(FailureKind.Unexpected)));
 
-        toast.Body.ShouldBe(Strings.ToastModeUnchanged);
+        toast.ShouldBeNull();
     }
 
-    private static ToastMessage For(FailureKind kind) =>
-        NotificationToasts.For(new Notification(NotificationKind.Error, NotificationTopic.SwitchFailed, kind.ToString()), new AppSettings());
+    private static ToastMessage? For(FailureKind kind) =>
+        NotificationToasts.For(new Notification(NotificationKind.Error, NotificationTopic.SwitchFailed, kind.ToString()));
 }

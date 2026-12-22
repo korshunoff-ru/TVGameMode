@@ -30,5 +30,5 @@ public sealed record SmartTvSettings
 
     public bool IsControllable => IsEnabled && Ip is not null;
 
-    public bool IsStreaming => IsControllable && UseSteamLink;
+    public bool IsStreaming => UseSteamLink;
 }

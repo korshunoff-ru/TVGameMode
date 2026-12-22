@@ -2,7 +2,6 @@ using NSubstitute;
 using TvGameMode.App.Tests.Support;
 using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.Shell;
-using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.Tests.Shell;
 
@@ -80,11 +79,31 @@ public sealed class MainWindowViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Banner_button_opens_settings_on_the_requested_tab()
+    public void Settings_open_on_the_requested_page()
     {
-        _fixture.Window.OpenSettings(SettingsTab.General);
+        _fixture.Window.OpenSettings(SettingsPage.App);
 
         _fixture.Pages.IsSettingsOpen.ShouldBeTrue();
-        _fixture.Settings.SelectedPage.ShouldBe(SettingsPage.General);
+        _fixture.Settings.SelectedPage.ShouldBe(SettingsPage.App);
+    }
+
+    [Fact]
+    public void Back_closes_the_settings()
+    {
+        _fixture.Window.OpenSettings(null);
+
+        _fixture.Window.GoBackCommand.Execute(null);
+
+        _fixture.Pages.IsSettingsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Switching_brings_the_main_screen_back()
+    {
+        _fixture.Window.OpenSettings(null);
+
+        await _fixture.Panel.ToggleCommand.ExecuteAsync(null);
+
+        _fixture.Pages.IsSettingsOpen.ShouldBeFalse();
     }
 }

@@ -13,10 +13,13 @@ public static class HomeMessageFormatter
         {
             { IsSwitching: true } => new HomeMessage(SwitchingTitle(state.TargetMode), string.Empty),
             { IsConfigured: false } => new HomeMessage(Strings.DashboardBannerTitle, MissingText(settings)),
+            _ when NeedsConnection(settings) => new HomeMessage(ModeTitle(state.ActiveMode), Strings.HomeSteamLinkNeedsTv, HomeMessageTone.Warning),
             { Status: StatusKind.Warning } => new HomeMessage(ModeTitle(state.ActiveMode), Strings.HomeWarning, HomeMessageTone.Warning),
             { Status: StatusKind.Error } => new HomeMessage(ModeTitle(state.ActiveMode), Strings.HomeError, HomeMessageTone.Error),
             _ => new HomeMessage(ModeTitle(state.ActiveMode), PromiseFormatter.Of(settings, state.ActiveMode)),
         };
+
+    public static bool NeedsConnection(AppSettings settings) => settings.SmartTv.UseSteamLink && !settings.IsTvConnected;
 
     private static string SwitchingTitle(Mode? target) =>
         target == Mode.Tv ? Strings.HomeSwitchingToTv : Strings.HomeSwitchingToPc;

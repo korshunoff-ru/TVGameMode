@@ -1,0 +1,41 @@
+<UserControl x:Class="TvGameMode.App.Views.ProfileFineTuningView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TvGameMode.App.Controls">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+  </UserControl.Resources>
+  <Expander Style="{StaticResource FineTuningStyle}" Header="{Binding Summary}">
+    <StackPanel>
+      <c:SettingRow Title="{DynamicResource Str_ActiveScreens}" IsStacked="True">
+        <c:SegmentedControl ItemsSource="{Binding TopologyOptions}" SelectedValue="{Binding Topology, Mode=TwoWay}" />
+      </c:SettingRow>
+      <c:SettingRow Title="{DynamicResource Str_TvIsMain}" Description="{DynamicResource Str_TvIsMainHint}" IsNested="True"
+                    Visibility="{Binding IsPrimaryVisible, Converter={StaticResource BoolToVisibility}}">
+        <c:ToggleSwitch IsChecked="{Binding TvIsPrimary, Mode=TwoWay}" />
+      </c:SettingRow>
+      <c:SettingRow Title="{DynamicResource Str_ResolutionLabel}">
+        <c:DeviceDropdown Style="{StaticResource RowDropdownStyle}" ItemsSource="{Binding ResolutionOptions}" SelectedValue="{Binding ResolutionId, Mode=TwoWay}" />
+      </c:SettingRow>
+      <c:SettingRow Title="{DynamicResource Str_HdrLabel}" Description="{Binding HdrDisabledReason}" IsActive="{Binding IsHdrEnabled}">
+        <c:SegmentedControl ItemsSource="{Binding HdrOptions}" SelectedValue="{Binding Hdr, Mode=TwoWay}" IsEnabled="{Binding IsHdrEnabled}" />
+      </c:SettingRow>
+      <c:SettingRow Title="{DynamicResource Str_ChangeVolumeLabel}">
+        <StackPanel Orientation="Horizontal">
+          <StackPanel Margin="0,0,14,0" Orientation="Horizontal" Visibility="{Binding ChangeVolume, Converter={StaticResource BoolToVisibility}}">
+            <Slider x:Name="Volume" Width="170" VerticalAlignment="Center"
+                    AutomationProperties.Name="{DynamicResource Str_VolumeLabel}"
+                    Value="{Binding VolumePercent, Mode=TwoWay, Delay=250}" />
+            <TextBlock Width="42" VerticalAlignment="Center" TextAlignment="Right"
+                       Text="{Binding Value, ElementName=Volume, StringFormat={}{0:0}%}" />
+          </StackPanel>
+          <c:ToggleSwitch IsChecked="{Binding ChangeVolume, Mode=TwoWay}" AutomationProperties.Name="{DynamicResource Str_ChangeVolumeLabel}" />
+        </StackPanel>
+      </c:SettingRow>
+      <c:SettingRow Title="{DynamicResource Str_PauseBeforeSound}" Description="{DynamicResource Str_PauseBeforeSoundHint}"
+                    Visibility="{Binding IsTv, Converter={StaticResource BoolToVisibility}}">
+        <c:Stepper Value="{Binding DisplayDelaySeconds, Mode=TwoWay}" Minimum="0" Maximum="10" Step="0.5" Unit="{DynamicResource Str_UnitSeconds}" />
+      </c:SettingRow>
+    </StackPanel>
+  </Expander>
+</UserControl>

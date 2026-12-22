@@ -9,7 +9,7 @@ public sealed class TvSteamLinkProbe(TvControllerResolver resolver, TvCommandRun
 {
     public async Task<bool?> IsInstalledAsync(AppSettings settings, CancellationToken cancellationToken)
     {
-        if (!settings.SmartTv.IsStreaming)
+        if (settings.SmartTv is not { IsStreaming: true, IsControllable: true })
             return null;
 
         var steamLink = resolver.Resolve(settings).SteamLink;

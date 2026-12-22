@@ -1,7 +1,7 @@
 using Serilog;
 using TvGameMode.App.Logging;
+using TvGameMode.App.Resources;
 using TvGameMode.App.Tests.Support;
-using TvGameMode.App.ViewModels.Toasts;
 
 namespace TvGameMode.App.Tests.Logs;
 
@@ -37,18 +37,31 @@ public sealed class LogsViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Copy_puts_every_visible_line_on_the_clipboard_in_the_log_format()
+    public async Task Copy_puts_every_visible_line_on_the_clipboard_in_the_log_format()
     {
         _logger.Information("First");
         _logger.Error("Second");
 
-        _fixture.Logs.CopyCommand.Execute(null);
+        var copying = _fixture.Logs.CopyCommand.ExecuteAsync(null);
+        _fixture.Time.Advance(TimeSpan.FromSeconds(1.5));
+        await copying;
 
         var lines = _fixture.Clipboard.Text!.Split(Environment.NewLine);
         lines.Length.ShouldBe(2);
         lines[0].ShouldMatch(@"^\[\d{2}:\d{2}:\d{2}\] \[INFO\] First$");
         lines[1].ShouldMatch(@"^\[\d{2}:\d{2}:\d{2}\] \[ERR\] Second$");
-        _fixture.Toasts.Toasts.Single().Kind.ShouldBe(ToastKind.Success);
+    }
+
+    [Fact]
+    public async Task Copy_button_confirms_for_a_moment_and_returns_to_its_text()
+    {
+        var copying = _fixture.Logs.CopyCommand.ExecuteAsync(null);
+        _fixture.Logs.CopyText.ShouldBe(Strings.LogCopied);
+
+        _fixture.Time.Advance(TimeSpan.FromSeconds(1.5));
+        await copying;
+
+        _fixture.Logs.CopyText.ShouldBe(Strings.LogsCopy);
     }
 
     [Fact]

@@ -4,16 +4,12 @@ namespace TvGameMode.App.ViewModels.SmartTv;
 
 public static class TvFieldScopes
 {
-    public static IReadOnlySet<SettingsField> Address { get; } = new HashSet<SettingsField> { SettingsField.TvIp };
+    public static IReadOnlySet<SettingsField> Address { get; } = Only(SettingsField.TvIp, SettingsField.TvMac);
 
-    public static IReadOnlySet<SettingsField> Wake { get; } = new HashSet<SettingsField> { SettingsField.TvIp, SettingsField.TvMac };
+    public static IReadOnlySet<SettingsField> Connection { get; } =
+        Only(SettingsField.TvIp, SettingsField.AdbConnectPort, SettingsField.AdbPath);
 
-    public static IReadOnlySet<SettingsField> Adb { get; } = new HashSet<SettingsField>
-    {
-        SettingsField.TvIp,
-        SettingsField.AdbConnectPort,
-        SettingsField.AdbPairPort,
-        SettingsField.AdbPairingCode,
-        SettingsField.AdbPath,
-    };
+    public static IReadOnlySet<SettingsField> Code { get; } = Only(SettingsField.AdbPairPort, SettingsField.AdbPairingCode);
+
+    public static IReadOnlySet<SettingsField> Only(params SettingsField[] fields) => fields.ToHashSet();
 }

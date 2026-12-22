@@ -1,6 +1,8 @@
+using System.Collections.Immutable;
 using TvGameMode.App.Resources;
 using TvGameMode.App.ViewModels.Dashboard;
 using TvGameMode.Core.Domain;
+using TvGameMode.Core.Security;
 using TvGameMode.Core.Settings;
 using TvGameMode.Core.Tests.Support;
 
@@ -17,6 +19,9 @@ public sealed class HomeFormatterTests
         Ip = SettingsFactory.Ip("192.168.1.42"),
         UseSteamLink = true,
     };
+
+    private static readonly ImmutableDictionary<PairingKey, Secret> Paired =
+        ImmutableDictionary<PairingKey, Secret>.Empty.Add(new PairingKey(SettingsFactory.Ip("192.168.1.42")), new Secret("key"));
 
     [Theory]
     [InlineData(Topology.Internal, true, false)]
@@ -83,7 +88,7 @@ public sealed class HomeFormatterTests
     [Fact]
     public void Steam_link_does_not_promise_to_change_screens_or_sound()
     {
-        var settings = Settings with { SmartTv = SteamLink };
+        var settings = Settings with { SmartTv = SteamLink, Pairings = Paired };
 
         PromiseFormatter.Of(settings, Mode.Pc).ShouldBe($"{Strings.PromiseSteamLink}.");
         SceneFormatter.CaptionOf(settings, Mode.Pc).ShouldBe(Strings.SceneUntouched);

@@ -192,9 +192,6 @@
   <data name="DashboardTvMode" xml:space="preserve">
     <value>TV mode</value>
   </data>
-  <data name="ValueUnchanged" xml:space="preserve">
-    <value>Unchanged</value>
-  </data>
   <data name="ProfilePcSubtitleNone" xml:space="preserve">
     <value>No monitor selected</value>
   </data>
@@ -213,23 +210,11 @@
   <data name="StepEnsureTvAwake" xml:space="preserve">
     <value>Checking the TV, Wake-on-LAN if needed…</value>
   </data>
-  <data name="AdbLicenseText" xml:space="preserve">
-    <value>Android TV needs adb.exe from the Android SDK Platform-Tools. It is not bundled because of the Android SDK license. By clicking &quot;Download&quot; you accept the license: {0}</value>
-  </data>
   <data name="AdbDownload" xml:space="preserve">
     <value>Download</value>
   </data>
   <data name="AdbDownloading" xml:space="preserve">
     <value>Downloading…</value>
-  </data>
-  <data name="ToastAdbInstalledTitle" xml:space="preserve">
-    <value>adb.exe installed</value>
-  </data>
-  <data name="ToastAdbInstalledBody" xml:space="preserve">
-    <value>Platform-Tools downloaded. You can pair with the TV now.</value>
-  </data>
-  <data name="ToastAdbDownloadFailedTitle" xml:space="preserve">
-    <value>Could not download Platform-Tools</value>
   </data>
   <data name="ToastAdbDownloadFailedBody" xml:space="preserve">
     <value>Check your internet connection or specify the path to adb.exe.</value>
@@ -294,26 +279,11 @@
   <data name="ToastRecordingGamepadLost" xml:space="preserve">
     <value>The gamepad was disconnected — recording cancelled.</value>
   </data>
-  <data name="ToastSwitchedToPc" xml:space="preserve">
-    <value>PC mode activated</value>
-  </data>
-  <data name="ToastSwitchedToTv" xml:space="preserve">
-    <value>TV mode activated</value>
-  </data>
-  <data name="ToastSwitchedWithWarnings" xml:space="preserve">
-    <value>Mode activated with warnings</value>
-  </data>
   <data name="ToastSeeLogs" xml:space="preserve">
     <value>See the logs for details.</value>
   </data>
   <data name="ToastSwitchFailed" xml:space="preserve">
     <value>The switch was not performed</value>
-  </data>
-  <data name="ToastModeUnchanged" xml:space="preserve">
-    <value>The mode stayed the same. See the logs for details.</value>
-  </data>
-  <data name="ToastSetupRequired" xml:space="preserve">
-    <value>Finish the setup first</value>
   </data>
   <data name="ToastTvDidNotRespond" xml:space="preserve">
     <value>The TV did not respond</value>
@@ -325,52 +295,7 @@
     <value>steam.exe not found</value>
   </data>
   <data name="ToastCheckSteamPath" xml:space="preserve">
-    <value>Check the path on the &quot;General&quot; tab.</value>
-  </data>
-  <data name="SettingsTabScreensAndAudio" xml:space="preserve">
-    <value>Screens and audio</value>
-  </data>
-  <data name="SettingsTabSmartTv" xml:space="preserve">
-    <value>Smart TV</value>
-  </data>
-  <data name="SettingsTabGeneral" xml:space="preserve">
-    <value>General</value>
-  </data>
-  <data name="SettingsTabLogs" xml:space="preserve">
-    <value>Logs</value>
-  </data>
-  <data name="SettingsBack" xml:space="preserve">
-    <value>Settings</value>
-  </data>
-  <data name="SettingsCancel" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
-  <data name="SettingsSave" xml:space="preserve">
-    <value>Save</value>
-  </data>
-  <data name="DisplaysTitle" xml:space="preserve">
-    <value>DISPLAYS</value>
-  </data>
-  <data name="DisplaysDescription" xml:space="preserve">
-    <value>Which monitor counts as &quot;PC&quot; and which as &quot;TV&quot;. Determined by EDID, not by connector.</value>
-  </data>
-  <data name="RefreshButton" xml:space="preserve">
-    <value>Refresh</value>
-  </data>
-  <data name="MonitorPcLabel" xml:space="preserve">
-    <value>PC monitor</value>
-  </data>
-  <data name="MonitorTvLabel" xml:space="preserve">
-    <value>TV display</value>
-  </data>
-  <data name="ScreenModeLabel" xml:space="preserve">
-    <value>Screen mode</value>
-  </data>
-  <data name="TvPrimaryTitle" xml:space="preserve">
-    <value>TV is the primary screen</value>
-  </data>
-  <data name="TvPrimaryDescription" xml:space="preserve">
-    <value>So that Big Picture and games open on the TV</value>
+    <value>Check the path in the “App” section.</value>
   </data>
   <data name="ResolutionLabel" xml:space="preserve">
     <value>Resolution and refresh rate</value>
@@ -378,26 +303,11 @@
   <data name="HdrLabel" xml:space="preserve">
     <value>HDR</value>
   </data>
-  <data name="AudioDeviceLabel" xml:space="preserve">
-    <value>Audio output device</value>
-  </data>
   <data name="ChangeVolumeLabel" xml:space="preserve">
     <value>Change volume</value>
   </data>
   <data name="VolumeLabel" xml:space="preserve">
     <value>Volume</value>
-  </data>
-  <data name="DisplayDelayLabel" xml:space="preserve">
-    <value>Pause after the display change</value>
-  </data>
-  <data name="DisplayDelayHint" xml:space="preserve">
-    <value>Time for Windows to bring up the HDMI audio device</value>
-  </data>
-  <data name="AudioExtraTitle" xml:space="preserve">
-    <value>Also change the communications device</value>
-  </data>
-  <data name="AudioExtraDescription" xml:space="preserve">
-    <value>The &quot;Communications&quot; role is used by Discord and calls. The &quot;Console&quot; and &quot;Multimedia&quot; roles are always changed.</value>
   </data>
   <data name="ResolutionKeep" xml:space="preserve">
     <value>Keep</value>
@@ -426,44 +336,8 @@
   <data name="HdrChooseDisplayFirst" xml:space="preserve">
     <value>Choose a display first</value>
   </data>
-  <data name="ToastDevicesRefreshedTitle" xml:space="preserve">
-    <value>List refreshed</value>
-  </data>
-  <data name="ToastDevicesRefreshedBody" xml:space="preserve">
-    <value>Displays and audio devices were queried again.</value>
-  </data>
-  <data name="ToastChangesNotSavedTitle" xml:space="preserve">
-    <value>Changes not saved</value>
-  </data>
-  <data name="ToastChangesNotSavedBody" xml:space="preserve">
-    <value>Settings were returned to the last saved state.</value>
-  </data>
-  <data name="ToastCheckFieldsTitle" xml:space="preserve">
-    <value>Check the highlighted fields</value>
-  </data>
-  <data name="ToastCheckFieldsBody" xml:space="preserve">
-    <value>Settings were not saved: there are input errors.</value>
-  </data>
   <data name="ToastAutostartFailedTitle" xml:space="preserve">
     <value>Could not configure autostart</value>
-  </data>
-  <data name="ToastSavedIncompleteTitle" xml:space="preserve">
-    <value>Saved, but the setup is incomplete</value>
-  </data>
-  <data name="ToastSetupCompletedTitle" xml:space="preserve">
-    <value>Setup complete</value>
-  </data>
-  <data name="ToastSetupCompletedBody" xml:space="preserve">
-    <value>You can now switch modes with the combination, from the window or from the tray.</value>
-  </data>
-  <data name="ToastSettingsSavedTitle" xml:space="preserve">
-    <value>Settings saved</value>
-  </data>
-  <data name="ToastSettingsSavedBody" xml:space="preserve">
-    <value>The parameters were applied to the profiles, the tray and autostart.</value>
-  </data>
-  <data name="GeneralSteamTitle" xml:space="preserve">
-    <value>STEAM</value>
   </data>
   <data name="GeneralSteamPathLabel" xml:space="preserve">
     <value>Path to steam.exe</value>
@@ -471,41 +345,11 @@
   <data name="GeneralBrowse" xml:space="preserve">
     <value>Browse…</value>
   </data>
-  <data name="GeneralStartSteam" xml:space="preserve">
-    <value>Start Steam if it is not running</value>
-  </data>
-  <data name="GeneralBigPicture" xml:space="preserve">
-    <value>Open in Big Picture</value>
-  </data>
-  <data name="GeneralCloseBigPicture" xml:space="preserve">
-    <value>Close Big Picture when returning to PC</value>
-  </data>
-  <data name="GeneralProgramTitle" xml:space="preserve">
-    <value>APPLICATION</value>
-  </data>
   <data name="GeneralAutostart" xml:space="preserve">
     <value>Start with Windows</value>
   </data>
-  <data name="GeneralStartMinimized" xml:space="preserve">
-    <value>Start minimized</value>
-  </data>
-  <data name="GeneralTrayIcon" xml:space="preserve">
-    <value>System tray icon</value>
-  </data>
-  <data name="GeneralCloseToTray" xml:space="preserve">
-    <value>Minimize to tray on close</value>
-  </data>
   <data name="GeneralNotifications" xml:space="preserve">
     <value>Windows notifications</value>
-  </data>
-  <data name="GeneralNotificationsHint" xml:space="preserve">
-    <value>About switches while the window is hidden. Errors are always shown.</value>
-  </data>
-  <data name="GeneralHoldTime" xml:space="preserve">
-    <value>Combination hold time</value>
-  </data>
-  <data name="GeneralHoldTimeHint" xml:space="preserve">
-    <value>Protects against accidental presses in games</value>
   </data>
   <data name="GeneralGamepad" xml:space="preserve">
     <value>Gamepad</value>
@@ -537,9 +381,6 @@
   <data name="SmartTvAdbPathLabel" xml:space="preserve">
     <value>Path to adb.exe</value>
   </data>
-  <data name="SmartTvAdbBrowse" xml:space="preserve">
-    <value>Choose adb.exe…</value>
-  </data>
   <data name="ErrorSteamPath" xml:space="preserve">
     <value>Specify the path to steam.exe or leave the field empty</value>
   </data>
@@ -561,12 +402,6 @@
   <data name="ErrorPairingCode" xml:space="preserve">
     <value>Exactly 6 digits</value>
   </data>
-  <data name="LogsTitle" xml:space="preserve">
-    <value>EVENT LOG</value>
-  </data>
-  <data name="LogsSubtitle" xml:space="preserve">
-    <value>tv_game_mode.log — last 500 lines • keys and codes are masked</value>
-  </data>
   <data name="LogsCopy" xml:space="preserve">
     <value>Copy</value>
   </data>
@@ -575,12 +410,6 @@
   </data>
   <data name="LogsClear" xml:space="preserve">
     <value>Clear</value>
-  </data>
-  <data name="ToastLogsCopiedTitle" xml:space="preserve">
-    <value>Copied</value>
-  </data>
-  <data name="ToastLogsCopiedBody" xml:space="preserve">
-    <value>{0} log lines are in the clipboard.</value>
   </data>
   <data name="TrayModeTv" xml:space="preserve">
     <value>Mode: TV ({0})</value>
@@ -612,24 +441,6 @@
   <data name="TrayMenuExit" xml:space="preserve">
     <value>Exit</value>
   </data>
-  <data name="SmartTvTitle" xml:space="preserve">
-    <value>TV control over the network</value>
-  </data>
-  <data name="SmartTvDescription" xml:space="preserve">
-    <value>Wake-on-LAN power on and HDMI input switching. Without it the switch uses Windows only.</value>
-  </data>
-  <data name="SmartTvDiscoveryLabel" xml:space="preserve">
-    <value>TVs on the local network (SSDP / mDNS)</value>
-  </data>
-  <data name="SmartTvScan" xml:space="preserve">
-    <value>Find TV</value>
-  </data>
-  <data name="SmartTvScanning" xml:space="preserve">
-    <value>Searching…</value>
-  </data>
-  <data name="SmartTvScanHint" xml:space="preserve">
-    <value>Click &quot;Find TV&quot; to look for TVs on the network, or enter the IP and MAC manually.</value>
-  </data>
   <data name="SmartTvScanEmpty" xml:space="preserve">
     <value>No TVs found. Check that the PC and the TV are on the same network.</value>
   </data>
@@ -637,46 +448,16 @@
     <value>IP address</value>
   </data>
   <data name="SmartTvMacLabel" xml:space="preserve">
-    <value>MAC address (for Wake-on-LAN)</value>
-  </data>
-  <data name="SmartTvAddressTip" xml:space="preserve">
-    <value>Tip: reserve the IP for the TV in your router settings. If the IP changes, the app will try to find the TV by UUID / MAC.</value>
-  </data>
-  <data name="SmartTvWakeOnLan" xml:space="preserve">
-    <value>Turn the TV on (Wake-on-LAN)</value>
-  </data>
-  <data name="SmartTvWakeOnLanHint" xml:space="preserve">
-    <value>A Magic Packet if the TV did not respond within 1 s</value>
-  </data>
-  <data name="SmartTvBootWait" xml:space="preserve">
-    <value>Wait for the TV to boot (max.)</value>
-  </data>
-  <data name="SmartTvBootWaitHint" xml:space="preserve">
-    <value>Maximum wait: the app continues as soon as the TV responds</value>
+    <value>MAC address</value>
   </data>
   <data name="SmartTvHdmiLabel" xml:space="preserve">
     <value>HDMI input</value>
-  </data>
-  <data name="SmartTvTurnOffOnPc" xml:space="preserve">
-    <value>Turn the TV off when returning to PC</value>
-  </data>
-  <data name="SmartTvTestWake" xml:space="preserve">
-    <value>Test: turn the TV on</value>
-  </data>
-  <data name="SmartTvTestHdmi" xml:space="preserve">
-    <value>Test: switch HDMI</value>
-  </data>
-  <data name="SmartTvTestsHint" xml:space="preserve">
-    <value>Tests use the current (unsaved) values</value>
   </data>
   <data name="SmartTvAdbConnectPort" xml:space="preserve">
     <value>Connection port</value>
   </data>
   <data name="SmartTvAdbPairPort" xml:space="preserve">
     <value>Pairing port</value>
-  </data>
-  <data name="SmartTvAdbCode" xml:space="preserve">
-    <value>Code (6 digits)</value>
   </data>
   <data name="HdmiInputName" xml:space="preserve">
     <value>HDMI {0}</value>
@@ -693,113 +474,23 @@
   <data name="TvStatusOffline" xml:space="preserve">
     <value>offline</value>
   </data>
-  <data name="PairingAndroidTitle" xml:space="preserve">
-    <value>Android TV / ADB pairing</value>
-  </data>
-  <data name="PairingAndroidHint" xml:space="preserve">
-    <value>Android 11+: enable &quot;Wireless debugging&quot; → &quot;Pair device with pairing code&quot;. The pairing port and code are shown in that window, the connection port is on the &quot;Wireless debugging&quot; screen. For older TVs with &quot;Network debugging&quot; leave the code empty and confirm the prompt on the TV screen.</value>
-  </data>
-  <data name="PairingAndroidAction" xml:space="preserve">
-    <value>Connect via ADB</value>
-  </data>
-  <data name="PairingAndroidPaired" xml:space="preserve">
-    <value>Authorized</value>
-  </data>
-  <data name="PairingAndroidUnpaired" xml:space="preserve">
-    <value>Not authorized</value>
-  </data>
-  <data name="ToastScanDoneTitle" xml:space="preserve">
-    <value>Search finished</value>
-  </data>
-  <data name="ToastScanDoneBody" xml:space="preserve">
-    <value>TVs found: {0}.</value>
-  </data>
-  <data name="ToastMacNotFoundTitle" xml:space="preserve">
-    <value>MAC not found</value>
-  </data>
-  <data name="ToastMacNotFoundBody" xml:space="preserve">
-    <value>The TV is off, so its MAC is not in the ARP table. Enter it manually: it is in the TV network settings.</value>
-  </data>
-  <data name="ToastIpMissingTitle" xml:space="preserve">
-    <value>No IP specified</value>
-  </data>
-  <data name="ToastIpMissingBody" xml:space="preserve">
-    <value>Select a TV from the list or enter an IP address first.</value>
-  </data>
-  <data name="ToastMacInvalidTitle" xml:space="preserve">
-    <value>Invalid MAC</value>
-  </data>
-  <data name="ToastMacInvalidBody" xml:space="preserve">
-    <value>Enter the TV MAC address in the AA:BB:CC:DD:EE:FF format.</value>
-  </data>
-  <data name="ToastAdbFieldsTitle" xml:space="preserve">
-    <value>Check the ADB fields</value>
-  </data>
-  <data name="ToastAdbFieldsBody" xml:space="preserve">
-    <value>Code: 6 digits, ports: 1–65535. The pairing port is required together with the code.</value>
-  </data>
-  <data name="ToastPairedTitle" xml:space="preserve">
-    <value>Pairing complete</value>
-  </data>
-  <data name="ToastPairedBody" xml:space="preserve">
-    <value>Status: {0}.</value>
-  </data>
-  <data name="ToastPairingRejectedTitle" xml:space="preserve">
-    <value>Request rejected</value>
-  </data>
   <data name="ToastPairingRejectedBody" xml:space="preserve">
     <value>The TV rejected the pairing request.</value>
-  </data>
-  <data name="ToastPairingTimedOutTitle" xml:space="preserve">
-    <value>The TV did not respond in time</value>
   </data>
   <data name="ToastPairingTimedOutBody" xml:space="preserve">
     <value>Confirm the prompt on the TV screen and try again.</value>
   </data>
-  <data name="ToastTvUnreachableTitle" xml:space="preserve">
-    <value>The TV is not responding</value>
-  </data>
   <data name="ToastTvUnreachableBody" xml:space="preserve">
     <value>Turn the TV on, check the address and try again.</value>
-  </data>
-  <data name="ToastAdbNotInstalledTitle" xml:space="preserve">
-    <value>ADB is not installed</value>
   </data>
   <data name="ToastAdbNotInstalledBody" xml:space="preserve">
     <value>Download Platform-Tools or specify the path to adb.exe.</value>
   </data>
-  <data name="ToastAdbFailedTitle" xml:space="preserve">
-    <value>ADB error</value>
-  </data>
   <data name="ToastAdbFailedBody" xml:space="preserve">
     <value>Check the ports and the pairing code on the TV screen.</value>
   </data>
-  <data name="ToastTvFailedTitle" xml:space="preserve">
-    <value>The TV command failed</value>
-  </data>
-  <data name="ToastWakeOkTitle" xml:space="preserve">
-    <value>The TV is on</value>
-  </data>
-  <data name="ToastWakeOkBody" xml:space="preserve">
-    <value>{0} responded.</value>
-  </data>
-  <data name="ToastWakeFailedTitle" xml:space="preserve">
-    <value>The TV did not turn on</value>
-  </data>
   <data name="ToastWakeFailedBody" xml:space="preserve">
     <value>Check &quot;Network power on&quot; in the TV settings and the cable connection.</value>
-  </data>
-  <data name="ToastHdmiNeedsPairingTitle" xml:space="preserve">
-    <value>Not paired</value>
-  </data>
-  <data name="ToastHdmiNeedsPairingBody" xml:space="preserve">
-    <value>Pair with the TV first.</value>
-  </data>
-  <data name="ToastHdmiOkTitle" xml:space="preserve">
-    <value>HDMI test</value>
-  </data>
-  <data name="ToastHdmiOkBody" xml:space="preserve">
-    <value>The input was switched to HDMI {0}.</value>
   </data>
   <data name="StepCaptureTvSource" xml:space="preserve">
     <value>Saving the TV source</value>
@@ -816,35 +507,11 @@
   <data name="StepOpenSteamLink" xml:space="preserve">
     <value>Opening Steam Link on the TV</value>
   </data>
-  <data name="SmartTvSteamLinkHint" xml:space="preserve">
-    <value>The screens and audio of the PC stay as they are: the Steam Link app is opened on the TV. Install it on the TV and pair it with this PC once.</value>
-  </data>
   <data name="ValueSteamLink" xml:space="preserve">
     <value>Steam Link</value>
   </data>
-  <data name="SmartTvMethodLabel" xml:space="preserve">
-    <value>How to play on the TV</value>
-  </data>
-  <data name="SmartTvMethodHdmi" xml:space="preserve">
-    <value>Picture over HDMI</value>
-  </data>
-  <data name="ScreensUnusedTitle" xml:space="preserve">
-    <value>Not used with Steam Link</value>
-  </data>
-  <data name="ScreensUnusedBody" xml:space="preserve">
-    <value>The screens and audio of the PC are not switched, so there is nothing to set up here. To switch them again, choose “Picture over HDMI” on the Smart TV tab.</value>
-  </data>
-  <data name="UnusedWithSteamLink" xml:space="preserve">
-    <value>Not used with Steam Link</value>
-  </data>
   <data name="ToastSteamLinkMissing" xml:space="preserve">
     <value>Steam Link is not installed on the TV. Install it from Google Play.</value>
-  </data>
-  <data name="SmartTvTurnOffPcMonitor" xml:space="preserve">
-    <value>Turn off the PC monitor</value>
-  </data>
-  <data name="SmartTvTurnOffPcMonitorHint" xml:space="preserve">
-    <value>The monitor goes dark once Steam Link is connected and comes back when you return. Moving the mouse or pressing a key wakes it earlier.</value>
   </data>
   <data name="StepTurnOffMonitor" xml:space="preserve">
     <value>Turning off the monitor</value>
@@ -950,5 +617,287 @@
   </data>
   <data name="ComboNoGamepad" xml:space="preserve">
     <value>Gamepad not connected</value>
+  </data>
+  <data name="SettingsHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="PagePlayOnTv" xml:space="preserve">
+    <value>Play on TV</value>
+  </data>
+  <data name="PagePlayOnTvLead" xml:space="preserve">
+    <value>What happens when you switch to the TV.</value>
+  </data>
+  <data name="PageBackToPc" xml:space="preserve">
+    <value>Back to PC</value>
+  </data>
+  <data name="PageBackToPcLead" xml:space="preserve">
+    <value>What happens when you finish playing.</value>
+  </data>
+  <data name="PageTvConnection" xml:space="preserve">
+    <value>TV connection</value>
+  </data>
+  <data name="PageTvConnectionLeadHdmi" xml:space="preserve">
+    <value>Optional. The app can turn the TV on, open the right HDMI input and turn the TV off after the game.</value>
+  </data>
+  <data name="PageTvConnectionLeadSteamLink" xml:space="preserve">
+    <value>Needed to open Steam Link on the TV.</value>
+  </data>
+  <data name="PageApp" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="PageLog" xml:space="preserve">
+    <value>Log</value>
+  </data>
+  <data name="PageLogLead" xml:space="preserve">
+    <value>Useful if something went wrong. Codes and keys never appear here.</value>
+  </data>
+  <data name="FineTuning" xml:space="preserve">
+    <value>Fine-tuning</value>
+  </data>
+  <data name="RefreshList" xml:space="preserve">
+    <value>Refresh list</value>
+  </data>
+  <data name="MethodTitle" xml:space="preserve">
+    <value>How the TV gets the picture</value>
+  </data>
+  <data name="MethodHdmi" xml:space="preserve">
+    <value>HDMI cable</value>
+  </data>
+  <data name="MethodHdmiHint" xml:space="preserve">
+    <value>Over HDMI. The TV works as a computer screen.</value>
+  </data>
+  <data name="MethodSteamLinkHint" xml:space="preserve">
+    <value>Over the network, through the Steam Link app. PC screens and sound stay the same.</value>
+  </data>
+  <data name="TvNotConnectedTitle" xml:space="preserve">
+    <value>TV not connected</value>
+  </data>
+  <data name="TvNotConnectedHint" xml:space="preserve">
+    <value>Steam Link can’t be opened without a TV connection</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="Disconnect" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="DeviceTv" xml:space="preserve">
+    <value>TV</value>
+  </data>
+  <data name="DeviceMonitor" xml:space="preserve">
+    <value>Monitor</value>
+  </data>
+  <data name="DeviceSound" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="TurnOffPcMonitor" xml:space="preserve">
+    <value>Turn off the PC monitor while playing</value>
+  </data>
+  <data name="TurnOffPcMonitorHint" xml:space="preserve">
+    <value>Mouse or keyboard will wake it earlier</value>
+  </data>
+  <data name="StartSteam" xml:space="preserve">
+    <value>Start Steam if it’s closed</value>
+  </data>
+  <data name="OpenBigPicture" xml:space="preserve">
+    <value>Open Big Picture</value>
+  </data>
+  <data name="OpenBigPictureHint" xml:space="preserve">
+    <value>Steam mode for a big screen and gamepad</value>
+  </data>
+  <data name="CloseBigPicture" xml:space="preserve">
+    <value>Close Big Picture</value>
+  </data>
+  <data name="TurnTvOff" xml:space="preserve">
+    <value>Turn the TV off</value>
+  </data>
+  <data name="TurnTvOffNeedsConnection" xml:space="preserve">
+    <value>Connect the TV first, in “TV connection”</value>
+  </data>
+  <data name="ActiveScreens" xml:space="preserve">
+    <value>Active screens</value>
+  </data>
+  <data name="TvIsMain" xml:space="preserve">
+    <value>TV is the main screen</value>
+  </data>
+  <data name="TvIsMainHint" xml:space="preserve">
+    <value>Games and Big Picture will open on it</value>
+  </data>
+  <data name="PauseBeforeSound" xml:space="preserve">
+    <value>Pause before sound</value>
+  </data>
+  <data name="PauseBeforeSoundHint" xml:space="preserve">
+    <value>Increase it if sound stays on the computer</value>
+  </data>
+  <data name="SummaryResolutionUnchanged" xml:space="preserve">
+    <value>resolution unchanged</value>
+  </data>
+  <data name="SummaryHdrOn" xml:space="preserve">
+    <value>HDR on</value>
+  </data>
+  <data name="SummaryHdrOff" xml:space="preserve">
+    <value>HDR off</value>
+  </data>
+  <data name="SummaryVolume" xml:space="preserve">
+    <value>volume {0}%</value>
+  </data>
+  <data name="SummaryVolumeUnchanged" xml:space="preserve">
+    <value>volume unchanged</value>
+  </data>
+  <data name="AppHoldTime" xml:space="preserve">
+    <value>Button hold time</value>
+  </data>
+  <data name="AppHoldTimeHint" xml:space="preserve">
+    <value>Prevents accidental switches in games</value>
+  </data>
+  <data name="AppStartMinimized" xml:space="preserve">
+    <value>Start without showing the window</value>
+  </data>
+  <data name="AppTrayIcon" xml:space="preserve">
+    <value>Tray icon</value>
+  </data>
+  <data name="AppCloseToTray" xml:space="preserve">
+    <value>Stay in the tray when the window is closed</value>
+  </data>
+  <data name="AppNotificationsHint" xml:space="preserve">
+    <value>Errors are always shown</value>
+  </data>
+  <data name="AppVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="AppFineTuningSummary" xml:space="preserve">
+    <value>Steam path, call audio</value>
+  </data>
+  <data name="AppCallAudio" xml:space="preserve">
+    <value>Switch call audio too</value>
+  </data>
+  <data name="AppCallAudioHint" xml:space="preserve">
+    <value>Discord and other calling apps</value>
+  </data>
+  <data name="GitHub" xml:space="preserve">
+    <value>GitHub</value>
+  </data>
+  <data name="LogCopied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="LogEmpty" xml:space="preserve">
+    <value>No entries yet</value>
+  </data>
+  <data name="TvOffText" xml:space="preserve">
+    <value>The TV must be on and in the same network as the computer. Works with Android TV and Google TV.</value>
+  </data>
+  <data name="TvFind" xml:space="preserve">
+    <value>Find TV</value>
+  </data>
+  <data name="TvEnterManually" xml:space="preserve">
+    <value>Enter address manually</value>
+  </data>
+  <data name="TvSearching" xml:space="preserve">
+    <value>Looking for TVs on the network</value>
+  </data>
+  <data name="TvSearchingHint" xml:space="preserve">
+    <value>This takes up to 4 seconds</value>
+  </data>
+  <data name="TvSearchAgain" xml:space="preserve">
+    <value>Search again</value>
+  </data>
+  <data name="TvNotListed" xml:space="preserve">
+    <value>My TV isn’t listed</value>
+  </data>
+  <data name="TvContinue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="TvAdbTitle" xml:space="preserve">
+    <value>A Google component is needed</value>
+  </data>
+  <data name="TvAdbText" xml:space="preserve">
+    <value>The TV is controlled by adb from Platform-Tools. It is downloaded once from dl.google.com. By pressing “Download” you accept the Android SDK license.</value>
+  </data>
+  <data name="TvAdbLicense" xml:space="preserve">
+    <value>Read the license</value>
+  </data>
+  <data name="TvAdbOwn" xml:space="preserve">
+    <value>Use my own adb.exe</value>
+  </data>
+  <data name="TvPairTitle" xml:space="preserve">
+    <value>{0}: allow control</value>
+  </data>
+  <data name="TvPairText" xml:space="preserve">
+    <value>On the TV open Settings, Developer options, Wireless debugging. The connection port is on that screen; the code and pairing port appear after “Pair device with pairing code”.</value>
+  </data>
+  <data name="TvPairCode" xml:space="preserve">
+    <value>Code, 6 digits</value>
+  </data>
+  <data name="TvPairNoCode" xml:space="preserve">
+    <value>My older TV has no code</value>
+  </data>
+  <data name="TvPairAnother" xml:space="preserve">
+    <value>Another TV</value>
+  </data>
+  <data name="TvPairWaiting" xml:space="preserve">
+    <value>Connecting. If the TV asks, allow debugging on its screen.</value>
+  </data>
+  <data name="TvConnectedStatus" xml:space="preserve">
+    <value>Connected, {0}</value>
+  </data>
+  <data name="TvTurnOn" xml:space="preserve">
+    <value>Turn the TV on</value>
+  </data>
+  <data name="TvMacMissing" xml:space="preserve">
+    <value>The MAC address is needed: enter it in “Fine-tuning”. It is in the TV’s network settings.</value>
+  </data>
+  <data name="TvHdmiHint" xml:space="preserve">
+    <value>The port your computer is plugged into</value>
+  </data>
+  <data name="TvHdmiActive" xml:space="preserve">
+    <value>Open on the TV now</value>
+  </data>
+  <data name="TvTest" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="TvTestHint" xml:space="preserve">
+    <value>The command is sent to the TV right away</value>
+  </data>
+  <data name="TvTestWake" xml:space="preserve">
+    <value>Turn on TV</value>
+  </data>
+  <data name="TvTestHdmi" xml:space="preserve">
+    <value>Open input</value>
+  </data>
+  <data name="TvTestWaiting" xml:space="preserve">
+    <value>Waiting for the TV</value>
+  </data>
+  <data name="TvTestSwitching" xml:space="preserve">
+    <value>Switching input</value>
+  </data>
+  <data name="TvTestWakeOk" xml:space="preserve">
+    <value>The TV responded</value>
+  </data>
+  <data name="TvTestHdmiOk" xml:space="preserve">
+    <value>HDMI {0} is open</value>
+  </data>
+  <data name="TvAdbPathPlaceholder" xml:space="preserve">
+    <value>Downloaded by the app</value>
+  </data>
+  <data name="TvBootWait" xml:space="preserve">
+    <value>How long to wait for power-on</value>
+  </data>
+  <data name="TvBootWaitHint" xml:space="preserve">
+    <value>No longer than this</value>
+  </data>
+  <data name="TvSummary" xml:space="preserve">
+    <value>{0}, wait up to {1:0.0} s</value>
+  </data>
+  <data name="TvMacOptionalLabel" xml:space="preserve">
+    <value>MAC address, to turn the TV on</value>
+  </data>
+  <data name="ToastNotSavedTitle" xml:space="preserve">
+    <value>Could not save the settings</value>
+  </data>
+  <data name="HomeSteamLinkNeedsTv" xml:space="preserve">
+    <value>Steam Link can’t start until the TV is connected.</value>
+  </data>
+  <data name="TvCommandFailed" xml:space="preserve">
+    <value>The command failed. Details are in the log.</value>
   </data>
 </root>

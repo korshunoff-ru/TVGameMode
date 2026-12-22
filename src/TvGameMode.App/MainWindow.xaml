@@ -19,7 +19,7 @@
                   UseAeroCaptionButtons="False" />
   </WindowChrome.WindowChrome>
   <Window.InputBindings>
-    <KeyBinding Key="Escape" Command="{Binding Pages.Dashboard.Combo.CancelCommand}" />
+    <KeyBinding Key="Escape" Command="{Binding GoBackCommand}" />
   </Window.InputBindings>
   <Window.Resources>
     <conv:InverseBooleanToVisibilityConverter x:Key="InverseBool" />

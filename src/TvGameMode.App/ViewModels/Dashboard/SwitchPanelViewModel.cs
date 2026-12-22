@@ -15,7 +15,7 @@ public sealed partial class SwitchPanelViewModel : ObservableObject, ILanguageAw
     private readonly IObservableSettingsStore _settings;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasProblem))]
+    [NotifyPropertyChangedFor(nameof(HasProblem), nameof(NeedsConnection), nameof(HasLogLink))]
     private HomeMessage _message;
 
     [ObservableProperty]
@@ -39,7 +39,13 @@ public sealed partial class SwitchPanelViewModel : ObservableObject, ILanguageAw
 
     public event EventHandler? OpenLogRequested;
 
+    public event EventHandler? ConnectRequested;
+
     public bool HasProblem => Message.Tone != HomeMessageTone.Neutral;
+
+    public bool NeedsConnection => HasProblem && HomeMessageFormatter.NeedsConnection(_settings.Current);
+
+    public bool HasLogLink => HasProblem && !NeedsConnection;
 
     private bool CanSwitch => _coordinator.State is { IsConfigured: true, IsSwitching: false };
 
@@ -60,6 +66,9 @@ public sealed partial class SwitchPanelViewModel : ObservableObject, ILanguageAw
 
     [RelayCommand]
     private void OpenLog() => OpenLogRequested?.Invoke(this, EventArgs.Empty);
+
+    [RelayCommand]
+    private void Connect() => ConnectRequested?.Invoke(this, EventArgs.Empty);
 
     private void Refresh()
     {

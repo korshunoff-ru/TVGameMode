@@ -18,7 +18,6 @@ public sealed partial class TvDiscoveryViewModel : ObservableObject, ILanguageAw
     private IReadOnlyList<TvCard> _cards = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ScanText))]
     private bool _isScanning;
 
     [ObservableProperty]
@@ -35,18 +34,7 @@ public sealed partial class TvDiscoveryViewModel : ObservableObject, ILanguageAw
 
     public IReadOnlyList<TvCard> Cards => _cards;
 
-    public string ScanText => IsScanning ? Strings.SmartTvScanning : Strings.SmartTvScan;
-
-    public string? HintText
-    {
-        get
-        {
-            if (!HasScanned)
-                return Strings.SmartTvScanHint;
-
-            return _found.Count == 0 ? Strings.SmartTvScanEmpty : null;
-        }
-    }
+    public string? HintText => HasScanned && _found.Count == 0 ? Strings.SmartTvScanEmpty : null;
 
     [RelayCommand(CanExecute = nameof(CanScan))]
     private async Task ScanAsync(CancellationToken cancellationToken)

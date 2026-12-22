@@ -1,6 +1,5 @@
 using TvGameMode.App.Resources;
 using TvGameMode.App.Tests.Support;
-using TvGameMode.App.ViewModels.Toasts;
 using TvGameMode.Core.Results;
 
 namespace TvGameMode.App.Tests.SmartTv;
@@ -16,20 +15,19 @@ public sealed class AdbToolsViewModelTests : IDisposable
 
     public void Dispose() => _fixture.Dispose();
 
-    private ViewModels.SmartTv.AdbToolsViewModel Tools => _fixture.SmartTv.AdbTools;
+    private ViewModels.SmartTv.AdbToolsViewModel Tools => _fixture.TvConnection.AdbTools;
 
     [Fact]
     public void Missing_adb_offers_the_download()
     {
         Tools.IsMissing.ShouldBeTrue();
-        Tools.LicenseText.ShouldContain("https://example.test/license");
     }
 
     [Fact]
     public void Installed_adb_hides_the_download_offer()
     {
         _fixture.Toolchain.IsDefaultInstalled = true;
-        _fixture.SmartTv.Pairing.AdbPath = string.Empty;
+        _fixture.TvConnection.Pairing.AdbPath = string.Empty;
 
         Tools.IsMissing.ShouldBeFalse();
     }
@@ -37,22 +35,22 @@ public sealed class AdbToolsViewModelTests : IDisposable
     [Fact]
     public void Existing_custom_adb_executable_hides_the_download_offer()
     {
+        _fixture.Files.Add(@"C:\Tools\adb.exe");
         _fixture.Toolchain.InstalledPaths.Add(@"C:\Tools\adb.exe");
 
-        _fixture.SmartTv.Pairing.AdbPath = @"C:\Tools\adb.exe";
+        _fixture.TvConnection.Pairing.AdbPath = @"C:\Tools\adb.exe";
 
         Tools.IsMissing.ShouldBeFalse();
     }
 
     [Fact]
-    public async Task Successful_download_installs_adb_and_reports_success()
+    public async Task Successful_download_installs_adb()
     {
         await Tools.DownloadCommand.ExecuteAsync(null);
 
         _fixture.Toolchain.InstallCount.ShouldBe(1);
         Tools.IsMissing.ShouldBeFalse();
-        _fixture.Toasts.Toasts.Last().Kind.ShouldBe(ToastKind.Success);
-        _fixture.Toasts.Toasts.Last().Title.ShouldBe(Strings.ToastAdbInstalledTitle);
+        Tools.FailureText.ShouldBeNull();
     }
 
     [Fact]
@@ -63,7 +61,7 @@ public sealed class AdbToolsViewModelTests : IDisposable
         await Tools.DownloadCommand.ExecuteAsync(null);
 
         Tools.IsMissing.ShouldBeTrue();
-        _fixture.Toasts.Toasts.Last().Kind.ShouldBe(ToastKind.Error);
+        Tools.FailureText.ShouldBe(Strings.ToastAdbDownloadFailedBody);
     }
 
     [Fact]
@@ -76,5 +74,13 @@ public sealed class AdbToolsViewModelTests : IDisposable
         await Tools.DownloadCommand.ExecuteAsync(null);
 
         Tools.IsMissing.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void License_link_opens_the_page_of_the_toolchain()
+    {
+        Tools.OpenLicenseCommand.Execute(null);
+
+        _fixture.Links.Opened.ShouldBe([_fixture.Toolchain.LicenseAddress]);
     }
 }

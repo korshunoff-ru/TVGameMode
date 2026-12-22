@@ -1,23 +1,34 @@
-using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TvGameMode.App.Infrastructure;
+using TvGameMode.App.Localization;
 using TvGameMode.App.Logging;
 using TvGameMode.App.Resources;
-using TvGameMode.App.ViewModels.Toasts;
+using TvGameMode.App.Services;
 
 namespace TvGameMode.App.ViewModels.Logs;
 
-public sealed partial class LogsViewModel(LogFeed feed, LogFileService files, IClipboardService clipboard, IToastService toasts)
+public sealed partial class LogsViewModel(LogFeed feed, LogFileService files, IClipboardService clipboard, TimeProvider time) : ObservableObject, ILanguageAware
 {
+    private static readonly TimeSpan CopiedLifetime = TimeSpan.FromSeconds(1.5);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CopyText))]
+    private bool _isCopied;
+
     public LogFeed Feed { get; } = feed;
 
+    public string CopyText => IsCopied ? Strings.LogCopied : Strings.LogsCopy;
+
+    public void OnLanguageChanged() => OnPropertyChanged(nameof(CopyText));
+
     [RelayCommand]
-    private void Copy()
+    private async Task CopyAsync(CancellationToken cancellationToken)
     {
-        var lines = Feed.Entries.Select(entry => entry.ToString()).ToList();
-        clipboard.SetText(string.Join(Environment.NewLine, lines));
-        var body = string.Format(CultureInfo.CurrentCulture, Strings.ToastLogsCopiedBody, lines.Count);
-        toasts.Show(new ToastMessage(ToastKind.Success, Strings.ToastLogsCopiedTitle, body));
+        clipboard.SetText(string.Join(Environment.NewLine, Feed.Entries.Select(entry => entry.ToString())));
+        IsCopied = true;
+        await Task.Delay(CopiedLifetime, time, cancellationToken);
+        IsCopied = false;
     }
 
     [RelayCommand]

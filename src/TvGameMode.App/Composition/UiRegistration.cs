@@ -32,7 +32,13 @@ public static class UiRegistration
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<SceneViewModel>())
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<SwitchPanelViewModel>())
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<ComboPanelViewModel>())
-            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<GeneralSettingsViewModel>())
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<AppPageViewModel>())
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<AboutViewModel>())
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<PlayOnTvViewModel>())
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<BackToPcViewModel>())
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<TvConnectionViewModel>())
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<TvTestsViewModel>())
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<LogsViewModel>())
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<TvDiscoveryViewModel>())
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<SmartTvViewModel>())
             .AddSingleton<LanguageApplier>()
@@ -61,20 +67,23 @@ public static class UiRegistration
     private static IServiceCollection AddSettings(this IServiceCollection services) =>
         services
             .AddSingleton<DeviceCatalog>()
-            .AddSingleton<SettingsDraftSession>()
-            .AddSingleton<InstalledPathsFiller>()
-            .AddSingleton<SettingsSaveService>()
+            .AddSingleton<SettingsSaver>()
+            .AddSingleton<SettingsSession>()
             .AddSingleton<ProfileEditorFactory>()
             .AddSingleton<IFilePicker, WpfFilePicker>()
-            .AddSingleton<ScreensAndAudioViewModel>()
-            .AddSingleton<GeneralSettingsViewModel>()
+            .AddSingleton<ILinkOpener, BrowserLinkOpener>()
+            .AddSingleton<DevicesViewModel>()
+            .AddSingleton<PlayOnTvViewModel>()
+            .AddSingleton<BackToPcViewModel>()
+            .AddSingleton<AboutViewModel>()
+            .AddSingleton<AppPageViewModel>()
             .AddSmartTv()
             .AddSingleton<IClipboardService, WpfClipboardService>()
             .AddSingleton<IFolderOpener, ExplorerFolderOpener>()
             .AddSingleton<LogFileService>()
             .AddSingleton<LogFeed>()
             .AddSingleton<LogsViewModel>()
-            .AddSingleton<SettingsTabs>()
+            .AddSingleton<SettingsPages>()
             .AddSingleton<SettingsViewModel>();
 
     private static IServiceCollection AddSmartTv(this IServiceCollection services) =>
@@ -92,7 +101,8 @@ public static class UiRegistration
             .AddSingleton<TvTestsViewModel>()
             .AddSingleton<AdbToolsViewModel>()
             .AddSingleton<SmartTvParts>()
-            .AddSingleton<SmartTvViewModel>();
+            .AddSingleton<SmartTvViewModel>()
+            .AddSingleton<TvConnectionViewModel>();
 
     private static IServiceCollection AddTray(this IServiceCollection services) =>
         services

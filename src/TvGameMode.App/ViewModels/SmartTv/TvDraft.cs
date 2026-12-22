@@ -1,6 +1,5 @@
 using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.Core.Domain;
-using TvGameMode.Core.Ports;
 using TvGameMode.Core.Security;
 using TvGameMode.Core.Settings;
 using TvGameMode.Core.Tv;
@@ -8,7 +7,7 @@ using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.ViewModels.SmartTv;
 
-public sealed class TvDraft(SettingsDraftSession session, SettingsValidator validator, IObservableSettingsStore store)
+public sealed class TvDraft(SettingsSession session)
 {
     public event EventHandler? Changed
     {
@@ -20,89 +19,102 @@ public sealed class TvDraft(SettingsDraftSession session, SettingsValidator vali
 
     public SmartTvInput Input => session.Input;
 
-    public AppSettings Settings => session.Current with { Pairings = store.Current.Pairings };
+    public AppSettings Settings => session.Current;
 
-    public bool IsPaired => Tv.Ip is { } ip && store.Current.Pairings.ContainsKey(new PairingKey(ip));
+    public bool IsConnected => session.Current.IsTvConnected;
 
     public string? ErrorOf(SettingsField field) => session.ErrorOf(field);
-
-    public IReadOnlyList<SettingsIssue> Check(IReadOnlySet<SettingsField> scope, bool requireMac = false)
-    {
-        var settings = requireMac ? session.Current with { SmartTv = Tv with { WakeOnLan = true } } : session.Current;
-        var found = validator.Validate(new SettingsDraft(settings, session.Input)).Where(issue => scope.Contains(issue.Field)).ToList();
-        session.ReplaceIssues(scope, found);
-        return found;
-    }
-
-    public Task StorePairingAsync(PairingKey key, Secret credential, CancellationToken cancellationToken) =>
-        store.UpdateAsync(settings => settings with { Pairings = settings.Pairings.SetItem(key, credential) }, cancellationToken);
 
     public void Edit(Func<SmartTvSettings, SmartTvSettings> change) =>
         session.Update(settings => settings with { SmartTv = change(settings.SmartTv) });
 
+    public IReadOnlyList<SettingsIssue> CheckAddress(bool requireMac) =>
+        session.Check(CandidateOf(Tv with { WakeOnLan = requireMac }), TvFieldScopes.Address);
+
+    public IReadOnlyList<SettingsIssue> CheckConnection() => session.Check(CandidateOf(Tv), TvFieldScopes.Connection);
+
+    public IReadOnlyList<SettingsIssue> CheckCode()
+    {
+        var found = session.Check(CandidateOf(Tv), TvFieldScopes.Code);
+        List<SettingsIssue> issues = [.. MissingCodeFields().Concat(found).DistinctBy(issue => issue.Field)];
+        session.ReplaceIssues(TvFieldScopes.Code, issues);
+        return issues;
+    }
+
+    public void ForgetCodeIssues() => session.ReplaceIssues(TvFieldScopes.Code, []);
+
     public void SetIp(string text)
     {
-        session.ClearIssue(SettingsField.TvIp);
-        var ip = IpAddressV4.TryCreate(text, out var parsed) ? parsed : (IpAddressV4?)null;
-        session.Update(
-            settings => settings with { SmartTv = DetachIfMoved(settings.SmartTv, ip) },
-            input => input with { Ip = text });
+        session.UpdateInput(input => input with { Ip = text });
+        if (IsValid(SettingsField.TvIp) && IpAddressV4.TryCreate(text, out var ip))
+            Edit(tv => tv.Ip == ip ? tv : tv with { Ip = ip, Name = null, Uuid = null });
     }
 
     public void SetMac(string text)
     {
-        session.ClearIssue(SettingsField.TvMac);
+        session.UpdateInput(input => input with { Mac = text });
+        if (!IsValid(SettingsField.TvMac))
+            return;
+
         var mac = MacAddress.TryCreate(text, out var parsed) ? parsed : (MacAddress?)null;
-        session.Update(
-            settings => settings with { SmartTv = settings.SmartTv with { Mac = mac } },
-            input => input with { Mac = text });
+        Edit(tv => tv with { Mac = mac });
     }
 
     public void SetAdbConnectPort(string text)
     {
-        session.ClearIssue(SettingsField.AdbConnectPort);
-        session.Update(
-            settings => settings with { SmartTv = WithConnectPort(settings.SmartTv, text) },
-            input => input with { AdbConnectPort = text });
+        session.UpdateInput(input => input with { AdbConnectPort = text });
+        if (IsValid(SettingsField.AdbConnectPort) && Port.TryParse(text, out var port))
+            Edit(tv => tv with { Adb = tv.Adb with { ConnectPort = port } });
     }
 
     public void SetAdbPath(string text)
     {
-        session.ClearIssue(SettingsField.AdbPath);
         var path = string.IsNullOrWhiteSpace(text) ? Defaults.AdbPath : text.Trim();
-        Edit(tv => tv with { Adb = tv.Adb with { Path = path } });
+        var candidate = CandidateOf(Tv with { Adb = Tv.Adb with { Path = path } });
+        if (session.Check(candidate, TvFieldScopes.Only(SettingsField.AdbPath)).Count == 0)
+            Edit(tv => tv with { Adb = tv.Adb with { Path = path } });
     }
 
-    public void SetAdbPairPort(string text)
-    {
-        session.ClearIssue(SettingsField.AdbPairPort);
-        session.UpdateInput(input => input with { AdbPairPort = text });
-    }
+    public void SetAdbPairPort(string text) => session.UpdateInput(input => input with { AdbPairPort = text });
 
-    public void SetAdbPairingCode(string text)
-    {
-        session.ClearIssue(SettingsField.AdbPairingCode);
-        session.UpdateInput(input => input with { AdbPairingCode = text });
-    }
+    public void SetAdbPairingCode(string text) => session.UpdateInput(input => input with { AdbPairingCode = text });
 
     public void ClearAdbPairingInput() =>
         session.UpdateInput(input => input with { AdbPairPort = null, AdbPairingCode = null });
 
     public void Select(DiscoveredTv found, MacAddress? mac)
     {
-        session.ClearIssue(SettingsField.TvIp);
-        session.ClearIssue(SettingsField.TvMac);
-        session.Update(
-            settings => settings with { SmartTv = Selected(settings.SmartTv, found, mac) },
-            input => input with { Ip = found.Ip.Value, Mac = mac?.Value ?? string.Empty });
+        Edit(tv => tv with { Name = found.Name, Ip = found.Ip, Uuid = found.Uuid, Mac = mac });
+        session.UpdateInput(input => input with { Ip = found.Ip.Value, Mac = mac?.Value });
+        session.ReplaceIssues(TvFieldScopes.Address, []);
     }
 
-    private static SmartTvSettings DetachIfMoved(SmartTvSettings tv, IpAddressV4? ip) =>
-        tv.Ip == ip ? tv : tv with { Ip = ip, Name = null, Uuid = null };
+    public void Connect(PairingKey key, Secret credential) =>
+        session.Update(settings => settings with
+        {
+            SmartTv = settings.SmartTv with { IsEnabled = true },
+            Pairings = settings.Pairings.SetItem(key, credential),
+        });
 
-    private static SmartTvSettings WithConnectPort(SmartTvSettings tv, string text) =>
-        Port.TryParse(text, out var port) ? tv with { Adb = tv.Adb with { ConnectPort = port } } : tv;
+    public void Disconnect(PairingKey key) =>
+        session.Update(settings => settings with
+        {
+            SmartTv = settings.SmartTv with { IsEnabled = false, TurnOffOnPc = false },
+            Pairings = settings.Pairings.Remove(key),
+        });
 
-    private static SmartTvSettings Selected(SmartTvSettings tv, DiscoveredTv found, MacAddress? mac) =>
-        tv with { Name = found.Name, Ip = found.Ip, Uuid = found.Uuid, Mac = mac };
+    private bool IsValid(SettingsField field) =>
+        session.Check(CandidateOf(Tv with { WakeOnLan = false }), TvFieldScopes.Only(field)).Count == 0;
+
+    private AppSettings CandidateOf(SmartTvSettings tv) =>
+        session.Current with { SmartTv = tv with { IsEnabled = true } };
+
+    private IEnumerable<SettingsIssue> MissingCodeFields()
+    {
+        if (string.IsNullOrWhiteSpace(Input.AdbPairingCode))
+            yield return new SettingsIssue(SettingsField.AdbPairingCode, SettingsIssueKind.Missing);
+
+        if (string.IsNullOrWhiteSpace(Input.AdbPairPort))
+            yield return new SettingsIssue(SettingsField.AdbPairPort, SettingsIssueKind.Missing);
+    }
 }

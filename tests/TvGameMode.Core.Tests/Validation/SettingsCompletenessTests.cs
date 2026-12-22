@@ -42,18 +42,16 @@ public sealed class SettingsCompletenessTests
         var issue = SettingsCompleteness.FindMissing(settings).ShouldHaveSingleItem();
 
         issue.Field.ShouldBe(SettingsField.PcMonitor);
-        issue.Tab.ShouldBe(SettingsTab.ScreensAndAudio);
     }
 
     [Fact]
-    public void Combo_of_one_button_counts_as_missing_and_has_no_settings_tab()
+    public void Combo_of_one_button_counts_as_missing()
     {
         var settings = SettingsFactory.Configured() with { Combo = new Combo(GamepadButtons.A) };
 
         var issue = SettingsCompleteness.FindMissing(settings).ShouldHaveSingleItem();
 
         issue.Field.ShouldBe(SettingsField.Combo);
-        issue.Tab.ShouldBeNull();
     }
 
     [Fact]

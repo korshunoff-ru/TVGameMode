@@ -1,67 +1,59 @@
 <UserControl x:Class="TvGameMode.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:c="clr-namespace:TvGameMode.App.Controls"
              xmlns:conv="clr-namespace:TvGameMode.App.Converters"
              xmlns:settings="clr-namespace:TvGameMode.App.ViewModels.Settings"
              xmlns:views="clr-namespace:TvGameMode.App.Views">
   <UserControl.Resources>
-    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     <conv:EqualsToVisibilityConverter x:Key="PageVisibility" />
+    <conv:EqualsToBooleanConverter x:Key="PageSelected" />
+    <Style x:Key="PageScrollStyle" TargetType="ScrollViewer">
+      <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Padding" Value="24,8,36,24" />
+    </Style>
   </UserControl.Resources>
   <Grid>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="*" />
-      <RowDefinition Height="Auto" />
-    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="204" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
 
-    <Border Grid.Row="0"
-            Background="{StaticResource SettingsHeaderBrush}"
-            BorderBrush="{StaticResource DividerBrush}"
-            BorderThickness="0,0,0,1"
-            Padding="20,16,20,0">
-      <Grid>
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <Button Command="{Binding CancelCommand}" VerticalAlignment="Center" Margin="0,0,0,12" Style="{StaticResource LinkButtonStyle}">
-          <StackPanel Orientation="Horizontal">
-            <c:Icon Width="16" Height="16" Margin="0,0,6,0" Foreground="{StaticResource TextPrimaryBrush}" Data="{StaticResource IconChevronLeft}" StrokeThickness="2.2" />
-            <TextBlock FontSize="14" FontWeight="SemiBold" Text="{DynamicResource Str_SettingsBack}" />
-          </StackPanel>
-        </Button>
-        <ListBox Grid.Column="1" HorizontalAlignment="Right"
-                 ItemsSource="{Binding Pages}"
-                 SelectedValue="{Binding SelectedPage, Mode=TwoWay}"
-                 Style="{StaticResource TabStripStyle}" />
-      </Grid>
-    </Border>
+    <DockPanel Margin="12,6,12,14" LastChildFill="False">
+      <Button DockPanel.Dock="Top" Margin="0,0,0,12"
+              Command="{Binding HomeCommand}" Content="{DynamicResource Str_SettingsHome}"
+              Style="{StaticResource NavButtonStyle}" Tag="{StaticResource IconChevronLeft}" />
+      <RadioButton DockPanel.Dock="Top" Content="{DynamicResource Str_PagePlayOnTv}" Tag="{StaticResource IconTv}" Style="{StaticResource NavItemStyle}"
+                   IsChecked="{Binding SelectedPage, Converter={StaticResource PageSelected}, ConverterParameter={x:Static settings:SettingsPage.PlayOnTv}}" />
+      <RadioButton DockPanel.Dock="Top" Content="{DynamicResource Str_PageBackToPc}" Tag="{StaticResource IconMonitor}" Style="{StaticResource NavItemStyle}"
+                   IsChecked="{Binding SelectedPage, Converter={StaticResource PageSelected}, ConverterParameter={x:Static settings:SettingsPage.BackToPc}}" />
+      <RadioButton DockPanel.Dock="Top" Content="{DynamicResource Str_PageTvConnection}" Tag="{StaticResource IconWifi}" Style="{StaticResource NavItemStyle}"
+                   IsChecked="{Binding SelectedPage, Converter={StaticResource PageSelected}, ConverterParameter={x:Static settings:SettingsPage.TvConnection}}" />
+      <RadioButton DockPanel.Dock="Top" Content="{DynamicResource Str_PageApp}" Tag="{StaticResource IconGear}" Style="{StaticResource NavItemStyle}"
+                   IsChecked="{Binding SelectedPage, Converter={StaticResource PageSelected}, ConverterParameter={x:Static settings:SettingsPage.App}}" />
+      <RadioButton DockPanel.Dock="Bottom" Content="{DynamicResource Str_PageLog}" Tag="{StaticResource IconList}" Style="{StaticResource NavItemStyle}"
+                   IsChecked="{Binding SelectedPage, Converter={StaticResource PageSelected}, ConverterParameter={x:Static settings:SettingsPage.Log}}" />
+    </DockPanel>
 
-    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-      <Grid Margin="20">
-        <views:ScreensAndAudioView DataContext="{Binding Tabs.ScreensAndAudio}"
-                                   Visibility="{Binding DataContext.SelectedPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.ScreensAndAudio}}" />
-        <views:SmartTvView DataContext="{Binding Tabs.SmartTv}"
-                           Visibility="{Binding DataContext.SelectedPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.SmartTv}}" />
-        <views:GeneralView DataContext="{Binding Tabs.General}"
-                           Visibility="{Binding DataContext.SelectedPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.General}}" />
-        <views:LogsView DataContext="{Binding Tabs.Logs}"
-                        Visibility="{Binding DataContext.SelectedPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.Logs}}" />
-      </Grid>
-    </ScrollViewer>
-
-    <Border Grid.Row="2"
-            Background="{StaticResource SettingsFooterBrush}"
-            BorderBrush="{StaticResource DividerBrush}"
-            BorderThickness="0,1,0,0"
-            Padding="20,14"
-            Visibility="{Binding IsFooterVisible, Converter={StaticResource BoolToVisibility}}">
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-        <Button Margin="0,0,10,0" Command="{Binding CancelCommand}" Content="{DynamicResource Str_SettingsCancel}" Style="{StaticResource SecondaryButtonStyle}" Padding="16,8" />
-        <Button Command="{Binding SaveCommand}" Content="{DynamicResource Str_SettingsSave}" Style="{StaticResource PrimaryButtonStyle}" Padding="20,8" />
-      </StackPanel>
-    </Border>
+    <Grid Grid.Column="1">
+      <ScrollViewer Style="{StaticResource PageScrollStyle}"
+                    Visibility="{Binding SelectedPage, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.PlayOnTv}}">
+        <views:PlayOnTvView DataContext="{Binding Pages.PlayOnTv}" />
+      </ScrollViewer>
+      <ScrollViewer Style="{StaticResource PageScrollStyle}"
+                    Visibility="{Binding SelectedPage, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.BackToPc}}">
+        <views:BackToPcView DataContext="{Binding Pages.BackToPc}" />
+      </ScrollViewer>
+      <ScrollViewer Style="{StaticResource PageScrollStyle}"
+                    Visibility="{Binding SelectedPage, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.TvConnection}}">
+        <views:TvConnectionView DataContext="{Binding Pages.TvConnection}" />
+      </ScrollViewer>
+      <ScrollViewer Style="{StaticResource PageScrollStyle}"
+                    Visibility="{Binding SelectedPage, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.App}}">
+        <views:AppPageView DataContext="{Binding Pages.App}" />
+      </ScrollViewer>
+      <views:LogsView Margin="24,8,36,24" DataContext="{Binding Pages.Log}"
+                      Visibility="{Binding DataContext.SelectedPage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource PageVisibility}, ConverterParameter={x:Static settings:SettingsPage.Log}}" />
+    </Grid>
   </Grid>
 </UserControl>

@@ -45,7 +45,11 @@
           <Button HorizontalAlignment="Left"
                   Command="{Binding Panel.OpenLogCommand}" Content="{DynamicResource Str_HomeOpenLog}"
                   Style="{StaticResource UnderlinedLinkButtonStyle}"
-                  Visibility="{Binding Panel.HasProblem, Converter={StaticResource BoolToVisibility}}" />
+                  Visibility="{Binding Panel.HasLogLink, Converter={StaticResource BoolToVisibility}}" />
+          <Button HorizontalAlignment="Left"
+                  Command="{Binding Panel.ConnectCommand}" Content="{DynamicResource Str_Connect}"
+                  Style="{StaticResource UnderlinedLinkButtonStyle}"
+                  Visibility="{Binding Panel.NeedsConnection, Converter={StaticResource BoolToVisibility}}" />
           <Button HorizontalAlignment="Left"
                   Command="{Binding Banner.OpenSettingsCommand}" Content="{DynamicResource Str_DashboardBannerOpenSettings}"
                   Style="{StaticResource UnderlinedLinkButtonStyle}"

@@ -1,0 +1,31 @@
+<UserControl x:Class="TvGameMode.App.Views.BackToPcView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TvGameMode.App.Controls"
+             xmlns:views="clr-namespace:TvGameMode.App.Views">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+  </UserControl.Resources>
+  <StackPanel>
+    <TextBlock Style="{StaticResource PageTitleStyle}" Text="{DynamicResource Str_PageBackToPc}" />
+    <TextBlock Style="{StaticResource PageLeadStyle}" Text="{DynamicResource Str_PageBackToPcLead}" />
+    <StackPanel Visibility="{Binding UsesHdmi, Converter={StaticResource BoolToVisibility}}">
+      <c:SettingRow Title="{DynamicResource Str_DeviceMonitor}">
+        <c:DeviceDropdown Style="{StaticResource RowDropdownStyle}" ItemsSource="{Binding Devices.PcMonitorOptions}"
+                          SelectedValue="{Binding Devices.PcMonitorId, Mode=TwoWay}" RefreshCommand="{Binding Devices.RefreshCommand}" />
+      </c:SettingRow>
+      <c:SettingRow Title="{DynamicResource Str_DeviceSound}">
+        <c:DeviceDropdown Style="{StaticResource RowDropdownStyle}" ItemsSource="{Binding Devices.PcProfile.AudioOptions}"
+                          SelectedValue="{Binding Devices.PcProfile.AudioId, Mode=TwoWay}" RefreshCommand="{Binding Devices.RefreshCommand}" />
+      </c:SettingRow>
+    </StackPanel>
+    <c:SettingRow Title="{DynamicResource Str_CloseBigPicture}">
+      <c:ToggleSwitch IsChecked="{Binding CloseBigPicture, Mode=TwoWay}" />
+    </c:SettingRow>
+    <c:SettingRow Title="{DynamicResource Str_TurnTvOff}" Description="{Binding TurnTvOffHint}" IsActive="{Binding IsTvConnected}">
+      <c:ToggleSwitch IsChecked="{Binding TurnTvOff, Mode=TwoWay}" IsEnabled="{Binding IsTvConnected}" />
+    </c:SettingRow>
+    <views:ProfileFineTuningView DataContext="{Binding Devices.PcProfile}"
+                                 Visibility="{Binding DataContext.UsesHdmi, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}" />
+  </StackPanel>
+</UserControl>
