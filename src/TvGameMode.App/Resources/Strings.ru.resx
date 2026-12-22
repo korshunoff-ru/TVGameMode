@@ -966,4 +966,16 @@
   <data name="ToastSteamLinkMissing" xml:space="preserve">
     <value>На ТВ не установлено приложение Steam Link. Установите его из Google Play.</value>
   </data>
+  <data name="SmartTvTurnOffPcMonitor" xml:space="preserve">
+    <value>Гасить монитор ПК</value>
+  </data>
+  <data name="SmartTvTurnOffPcMonitorHint" xml:space="preserve">
+    <value>Монитор гаснет после подключения Steam Link и включается при выходе. Движение мыши или нажатие клавиши включит его раньше.</value>
+  </data>
+  <data name="StepTurnOffMonitor" xml:space="preserve">
+    <value>Гасим монитор</value>
+  </data>
+  <data name="StepWakeMonitor" xml:space="preserve">
+    <value>Включаем монитор</value>
+  </data>
 </root>

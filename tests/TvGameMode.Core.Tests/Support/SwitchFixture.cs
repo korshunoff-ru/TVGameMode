@@ -114,6 +114,8 @@ public sealed class SwitchFixture
             new OpenSteamLinkStep(resolver, runner, Time),
             new CloseSteamLinkStep(resolver, runner),
             new StopStreamingStep(Steam),
+            new TurnOffMonitorStep(new FakeMonitorPower(Log), Time),
+            new WakeMonitorStep(new FakeMonitorPower(Log)),
             new TurnOffTvStep(resolver, runner),
         ];
     }

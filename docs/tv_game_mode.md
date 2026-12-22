@@ -195,7 +195,7 @@ With Steam Link (§5.1a) only the button combination is required. Smart TV and S
 
 #### Tab 2: "Smart TV"
 * **The main toggle "Control the TV over the network"** (off by default). If it is off, the block is **hidden** and switching is done by Windows means only.
-* **"How to play on the TV"** (segmented, first in the block): `Picture over HDMI` (default) or `Steam Link` (§5.1a). With Steam Link the HDMI input and `Test: switch HDMI` are hidden.
+* **"How to play on the TV"** (segmented, first in the block): `Picture over HDMI` (default) or `Steam Link` (§5.1a). With Steam Link the HDMI input and `Test: switch HDMI` are hidden, and the toggle **"Turn off the PC monitor"** appears (off by default).
 * **`Find TV`:** SSDP (`M-SEARCH`, 3 s) and mDNS (`_androidtvremote2._tcp`, `_googlecast._tcp`) at the same time, a common timeout of 4 s. Before the first search a hint "Press "Find TV"" is shown. Cards of the found TVs: name, IP, platform, an `online/offline` badge. A click on a card fills in the name, IP, platform and UUID, and the MAC is taken from the ARP table. If the MAC is not found, a hint "Enter the MAC manually: it is in the TV network settings" is shown.
 * **Manual input:** `IP address` (IPv4) and `MAC address` (`AA:BB:CC:DD:EE:FF` or with `-`). If the IP is changed manually, the card selection is cleared, the name becomes `TV <IP>` and the pairing status is reset (it is bound to the pair "platform + IP").
 * **IP change by DHCP:** if the TV does not answer at the saved IP, the app searches for it in the background by UUID (SSDP) or MAC (ARP), updates the IP itself and writes `WARN` to the log. The hint recommends reserving the IP for the TV on the router.
@@ -269,6 +269,7 @@ The picture reaches the TV only when Steam is already there.
 With the Steam Link method, the screens and audio of the PC are not changed, so no display or audio device is required for the setup. Both cards of the main screen show them as `Unchanged`.
 
 * **To the TV:** steps 1 and 2 of §5.1, then Steam is started (without Big Picture) if it is closed and autostart is on, then the app `com.valvesoftware.steamlink` is opened on the TV and after 5 s `OK` is pressed to connect. A missing or not opened app, or an unreachable TV, fails the switch. For a missing app the notification says to install Steam Link from Google Play.
+* **PC monitor** *(if "Turn off the PC monitor" is on)*: 5 s after the connect step the monitor is powered off (`SC_MONITORPOWER`), the display configuration is not changed. On the return it is woken first, before anything else. Mouse or keyboard input wakes it earlier.
 * **To the PC:** first, if Steam is running, `steam://stopstreaming`, so that the PC ends the stream at once instead of waiting for the lost TV. Then stop the Steam Link app on the TV (`am force-stop`), which ends the stream: an app left in the background keeps streaming the PC desktop. Then return the remembered source, then *(if "Close Big Picture" is on)* close Big Picture, then turn the TV off if enabled. Closing Big Picture earlier would show the PC desktop on the TV.
 * The mode is taken from `lastMode`, because the displays do not show it.
 

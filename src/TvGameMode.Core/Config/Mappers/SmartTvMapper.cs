@@ -23,6 +23,7 @@ internal static class SmartTvMapper
             HdmiInput = document.HdmiInput,
             TurnOffOnPc = document.TurnOffOnPc,
             UseSteamLink = document.SteamLink,
+            TurnOffPcMonitor = document.TurnOffPcMonitor,
             Adb = ReadAdb(document.Adb),
         };
     }
@@ -40,6 +41,7 @@ internal static class SmartTvMapper
             HdmiInput = settings.HdmiInput,
             TurnOffOnPc = settings.TurnOffOnPc,
             SteamLink = settings.UseSteamLink,
+            TurnOffPcMonitor = settings.TurnOffPcMonitor,
             Adb = new AdbDocument { ConnectPort = settings.Adb.ConnectPort.Value, Path = settings.Adb.Path },
         };
 

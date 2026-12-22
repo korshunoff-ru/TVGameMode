@@ -67,6 +67,32 @@ public sealed class SwitchSteamLinkTests
     }
 
     [Fact]
+    public async Task Pc_monitor_is_turned_off_after_steam_link_connects_when_asked()
+    {
+        TurnOffPcMonitor();
+
+        var run = _fixture.RunAsync(Mode.Tv);
+        await _fixture.Time.AdvanceWhenTimerCreatedAsync(5, TimeSpan.FromSeconds(5));
+        await _fixture.Time.AdvanceWhenTimerCreatedAsync(7, TimeSpan.FromSeconds(5));
+        await run;
+
+        _fixture.Log.Entries.TakeLast(2).ShouldBe(["tv.steamlink.connect", "monitor.off"]);
+    }
+
+    [Fact]
+    public async Task Pc_monitor_is_woken_first_when_returning()
+    {
+        TurnOffPcMonitor();
+
+        await _fixture.RunAsync(Mode.Pc);
+
+        _fixture.Log.Entries[0].ShouldBe("monitor.on");
+    }
+
+    private void TurnOffPcMonitor() =>
+        _fixture.Settings = _fixture.Settings with { SmartTv = _fixture.Settings.SmartTv with { TurnOffPcMonitor = true } };
+
+    [Fact]
     public void Steam_link_needs_no_displays_and_no_audio()
     {
         var settings = _fixture.Settings with

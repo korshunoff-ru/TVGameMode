@@ -24,6 +24,8 @@ public sealed record SmartTvSettings
 
     public bool UseSteamLink { get; init; } = Defaults.UseSteamLink;
 
+    public bool TurnOffPcMonitor { get; init; } = Defaults.TurnOffPcMonitor;
+
     public AdbSettings Adb { get; init; } = new();
 
     public bool IsControllable => IsEnabled && Ip is not null;

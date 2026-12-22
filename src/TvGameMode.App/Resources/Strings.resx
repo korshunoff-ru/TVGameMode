@@ -966,4 +966,16 @@
   <data name="ToastSteamLinkMissing" xml:space="preserve">
     <value>Steam Link is not installed on the TV. Install it from Google Play.</value>
   </data>
+  <data name="SmartTvTurnOffPcMonitor" xml:space="preserve">
+    <value>Turn off the PC monitor</value>
+  </data>
+  <data name="SmartTvTurnOffPcMonitorHint" xml:space="preserve">
+    <value>The monitor goes dark once Steam Link is connected and comes back when you return. Moving the mouse or pressing a key wakes it earlier.</value>
+  </data>
+  <data name="StepTurnOffMonitor" xml:space="preserve">
+    <value>Turning off the monitor</value>
+  </data>
+  <data name="StepWakeMonitor" xml:space="preserve">
+    <value>Turning on the monitor</value>
+  </data>
 </root>

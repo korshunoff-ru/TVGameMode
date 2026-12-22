@@ -111,6 +111,12 @@ public sealed partial class SmartTvViewModel : ObservableObject, ILanguageAware
 
     public bool UsesHdmi => !UseSteamLink;
 
+    public bool TurnOffPcMonitor
+    {
+        get => _draft.Tv.TurnOffPcMonitor;
+        set => _draft.Edit(tv => tv with { TurnOffPcMonitor = value });
+    }
+
     public bool TurnOffOnPc
     {
         get => _draft.Tv.TurnOffOnPc;

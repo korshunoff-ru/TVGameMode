@@ -84,6 +84,14 @@
         <c:SegmentedControl ItemsSource="{Binding Methods}" SelectedValue="{Binding UseSteamLink, Mode=TwoWay}" />
         <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" Text="{DynamicResource Str_SmartTvSteamLinkHint}"
                    Visibility="{Binding UseSteamLink, Converter={StaticResource BoolToVisibility}}" />
+        <StackPanel Margin="0,14,0,0" Visibility="{Binding UseSteamLink, Converter={StaticResource BoolToVisibility}}">
+          <Grid>
+            <TextBlock Style="{StaticResource ToggleRowLabel}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextOnDarkBrush}"
+                       Text="{DynamicResource Str_SmartTvTurnOffPcMonitor}" />
+            <c:ToggleSwitch IsChecked="{Binding TurnOffPcMonitor, Mode=TwoWay}" />
+          </Grid>
+          <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" Text="{DynamicResource Str_SmartTvTurnOffPcMonitorHint}" />
+        </StackPanel>
 
         <Grid Margin="0,14,0,0" DataContext="{Binding Discovery}">
           <Grid.ColumnDefinitions>

@@ -16,6 +16,7 @@ public static class TimeoutPolicy
     private const int PipelineReserveSeconds = 20;
     private const int BigPictureWaitSeconds = 30;
     private const int SteamLinkStartSeconds = 5;
+    private const int MonitorOffSeconds = 5;
     private const int BigPicturePollMilliseconds = 500;
 
     public static TimeSpan TvCommand { get; } = TimeSpan.FromSeconds(TvCommandSeconds);
@@ -27,6 +28,8 @@ public static class TimeoutPolicy
     public static TimeSpan BigPictureWait { get; } = TimeSpan.FromSeconds(BigPictureWaitSeconds);
 
     public static TimeSpan BigPicturePollInterval { get; } = TimeSpan.FromMilliseconds(BigPicturePollMilliseconds);
+
+    public static TimeSpan MonitorOffDelay { get; } = TimeSpan.FromSeconds(MonitorOffSeconds);
 
     public static TimeSpan SteamLinkStartDelay { get; } = TimeSpan.FromSeconds(SteamLinkStartSeconds);
 

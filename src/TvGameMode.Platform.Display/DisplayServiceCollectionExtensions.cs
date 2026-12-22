@@ -8,5 +8,6 @@ public static class DisplayServiceCollectionExtensions
     public static IServiceCollection AddDisplayPlatform(this IServiceCollection services) =>
         services
             .AddSingleton<DisplayApplier>()
-            .AddSingleton<IDisplayService, CcdDisplayService>();
+            .AddSingleton<IDisplayService, CcdDisplayService>()
+            .AddSingleton<IMonitorPower, WindowsMonitorPower>();
 }

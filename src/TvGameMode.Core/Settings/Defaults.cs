@@ -18,6 +18,7 @@ public static class Defaults
     public const int HdmiInput = 1;
     public const bool TurnOffOnPc = false;
     public const bool UseSteamLink = false;
+    public const bool TurnOffPcMonitor = false;
     public const string? AdbPath = null;
 
     public const bool SteamStartIfClosed = true;
