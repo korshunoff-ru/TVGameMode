@@ -33,6 +33,7 @@ public static class UiRegistration
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<ComboPanelViewModel>())
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<GeneralSettingsViewModel>())
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<TvDiscoveryViewModel>())
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<SmartTvViewModel>())
             .AddSingleton<LanguageApplier>()
             .AddSingleton<LanguageBootstrapper>()
             .AddSingleton<LanguageSwitcher>()

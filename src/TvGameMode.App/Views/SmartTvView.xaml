@@ -80,7 +80,12 @@
       </Grid>
 
       <StackPanel Margin="0,16,0,0" Visibility="{Binding IsEnabled, Converter={StaticResource BoolToVisibility}}">
-        <Grid DataContext="{Binding Discovery}">
+        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_SmartTvMethodLabel}" />
+        <c:SegmentedControl ItemsSource="{Binding Methods}" SelectedValue="{Binding UseSteamLink, Mode=TwoWay}" />
+        <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" Text="{DynamicResource Str_SmartTvSteamLinkHint}"
+                   Visibility="{Binding UseSteamLink, Converter={StaticResource BoolToVisibility}}" />
+
+        <Grid Margin="0,14,0,0" DataContext="{Binding Discovery}">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
@@ -172,7 +177,7 @@
             <c:Stepper Value="{Binding BootWaitSeconds, Mode=TwoWay}" Minimum="1" Maximum="20" Step="0.5"
                        Unit="{DynamicResource Str_UnitSeconds}" />
           </Grid>
-          <Grid Grid.Column="2">
+          <Grid Grid.Column="2" Visibility="{Binding UsesHdmi, Converter={StaticResource BoolToVisibility}}">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto" />
               <ColumnDefinition Width="*" />
@@ -181,13 +186,6 @@
             <c:DeviceDropdown Grid.Column="1" ItemsSource="{Binding HdmiOptions}" SelectedValue="{Binding HdmiInputId, Mode=TwoWay}" />
           </Grid>
         </Grid>
-
-        <Grid Margin="0,14,0,0">
-          <TextBlock Style="{StaticResource ToggleRowLabel}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextOnDarkBrush}"
-                     Text="{DynamicResource Str_SmartTvUseSteamLink}" />
-          <c:ToggleSwitch IsChecked="{Binding UseSteamLink, Mode=TwoWay}" />
-        </Grid>
-        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" Text="{DynamicResource Str_SmartTvSteamLinkHint}" />
 
         <Grid Margin="0,14,0,0">
           <TextBlock Style="{StaticResource ToggleRowLabel}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextOnDarkBrush}"
@@ -277,7 +275,9 @@
             <Button Margin="0,0,8,0" Padding="14,7" Command="{Binding TestWakeCommand}"
                     Content="{DynamicResource Str_SmartTvTestWake}" Style="{StaticResource SecondaryButtonStyle}" />
             <Button Margin="0,0,12,0" Padding="14,7" Command="{Binding TestHdmiCommand}"
-                    Content="{DynamicResource Str_SmartTvTestHdmi}" Style="{StaticResource SecondaryButtonStyle}" />
+                    Content="{DynamicResource Str_SmartTvTestHdmi}"
+                    Visibility="{Binding DataContext.UsesHdmi, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}"
+                    Style="{StaticResource SecondaryButtonStyle}" />
             <TextBlock VerticalAlignment="Center" Style="{StaticResource SubtleCaptionTextStyle}" Text="{DynamicResource Str_SmartTvTestsHint}" />
           </StackPanel>
         </Border>

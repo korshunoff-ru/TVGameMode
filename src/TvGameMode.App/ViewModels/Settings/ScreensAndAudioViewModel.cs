@@ -36,6 +36,10 @@ public sealed class ScreensAndAudioViewModel : ObservableObject
 
     public ProfileEditorViewModel TvProfile { get; }
 
+    public bool IsUsed => !IsUnused;
+
+    public bool IsUnused => _session.Current.SmartTv.IsStreaming;
+
     public IReadOnlyList<DeviceOption> PcMonitorOptions => _pcMonitorOptions;
 
     public IReadOnlyList<DeviceOption> TvMonitorOptions => _tvMonitorOptions;
@@ -82,6 +86,8 @@ public sealed class ScreensAndAudioViewModel : ObservableObject
         OnPropertyChanged(nameof(PcMonitorId));
         OnPropertyChanged(nameof(TvMonitorId));
         OnPropertyChanged(nameof(AlsoSetCommunications));
+        OnPropertyChanged(nameof(IsUsed));
+        OnPropertyChanged(nameof(IsUnused));
     }
 
     private void Replace(ref IReadOnlyList<DeviceOption> field, IReadOnlyList<DeviceOption> next, string propertyName)

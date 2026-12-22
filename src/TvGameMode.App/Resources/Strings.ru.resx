@@ -936,13 +936,25 @@
   <data name="StepOpenSteamLink" xml:space="preserve">
     <value>Открываем Steam Link на ТВ</value>
   </data>
-  <data name="SmartTvUseSteamLink" xml:space="preserve">
-    <value>Играть через Steam Link</value>
-  </data>
   <data name="SmartTvSteamLinkHint" xml:space="preserve">
     <value>Экраны и звук ПК не меняются: на ТВ открывается приложение Steam Link. Установите его на ТВ и один раз подключите к этому компьютеру.</value>
   </data>
   <data name="ValueSteamLink" xml:space="preserve">
     <value>Steam Link</value>
+  </data>
+  <data name="SmartTvMethodLabel" xml:space="preserve">
+    <value>Как играть на ТВ</value>
+  </data>
+  <data name="SmartTvMethodHdmi" xml:space="preserve">
+    <value>Картинка по HDMI</value>
+  </data>
+  <data name="ScreensUnusedTitle" xml:space="preserve">
+    <value>Не используется со Steam Link</value>
+  </data>
+  <data name="ScreensUnusedBody" xml:space="preserve">
+    <value>Экраны и звук ПК не переключаются, поэтому настраивать здесь нечего. Чтобы переключать их снова, выберите «Картинка по HDMI» на вкладке Smart TV.</value>
+  </data>
+  <data name="UnusedWithSteamLink" xml:space="preserve">
+    <value>Не используется со Steam Link</value>
   </data>
 </root>

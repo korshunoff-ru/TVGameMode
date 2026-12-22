@@ -51,11 +51,12 @@ public sealed class SwitchSteamLinkTests
     }
 
     [Fact]
-    public void Steam_link_needs_no_tv_display_and_tv_audio()
+    public void Steam_link_needs_no_displays_and_no_audio()
     {
         var settings = _fixture.Settings with
         {
-            Displays = _fixture.Settings.Displays with { Tv = null },
+            Displays = _fixture.Settings.Displays with { Pc = null, Tv = null },
+            PcProfile = _fixture.Settings.PcProfile with { Audio = null },
             TvProfile = _fixture.Settings.TvProfile with { Audio = null },
         };
 

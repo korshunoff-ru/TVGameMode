@@ -30,8 +30,23 @@
           <c:ToggleSwitch IsChecked="{Binding StartSteamIfClosed, Mode=TwoWay}" />
         </Grid>
         <Grid Margin="0,10,0,0">
-          <TextBlock Style="{StaticResource ToggleRowLabel}" Text="{DynamicResource Str_GeneralBigPicture}" />
-          <c:ToggleSwitch IsChecked="{Binding BigPicture, Mode=TwoWay}" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{DynamicResource Str_GeneralBigPicture}" />
+            <TextBlock FontSize="11" Foreground="{StaticResource WarningBrush}" Text="{Binding BigPictureDisabledReason}">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding BigPictureDisabledReason}" Value="{x:Null}">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </StackPanel>
+          <c:ToggleSwitch IsChecked="{Binding BigPicture, Mode=TwoWay}"
+                          IsEnabled="{Binding IsBigPictureUsed}"
+                          DisabledReason="{Binding BigPictureDisabledReason}" />
         </Grid>
         <Grid Margin="0,10,0,0">
           <TextBlock Style="{StaticResource ToggleRowLabel}" Text="{DynamicResource Str_GeneralCloseBigPicture}" />

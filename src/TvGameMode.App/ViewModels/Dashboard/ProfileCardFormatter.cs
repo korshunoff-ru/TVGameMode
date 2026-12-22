@@ -16,8 +16,8 @@ public static class ProfileCardFormatter
     {
         var profile = mode == Mode.Tv ? settings.TvProfile : settings.PcProfile;
         var display = mode == Mode.Tv ? settings.Displays.Tv : settings.Displays.Pc;
-        if (mode == Mode.Tv && settings.SmartTv.IsStreaming)
-            return FormatStreaming(settings);
+        if (settings.SmartTv.IsStreaming)
+            return FormatStreaming(settings, mode);
 
         var (volume, fraction) = FormatVolume(profile);
         return new ProfileCardContent(
@@ -31,18 +31,15 @@ public static class ProfileCardFormatter
             mode == Mode.Tv ? FormatTvSteam(settings.Steam) : FormatPcSteam(settings.Steam));
     }
 
-    private static ProfileCardContent FormatStreaming(AppSettings settings)
+    private static ProfileCardContent FormatStreaming(AppSettings settings, Mode mode)
     {
         var untouched = new FieldText(Strings.ValueUnchanged, ValueTone.Muted);
-        return new ProfileCardContent(
-            TvDisplayName.Of(settings.SmartTv),
-            new FieldText(Strings.ValueSteamLink),
-            untouched,
-            untouched,
-            untouched,
-            0,
-            FormatPower(settings.SmartTv),
-            new FieldText(Strings.ValueSteamLink));
+        var content = new ProfileCardContent(PcSubtitle(settings), untouched, untouched, untouched, untouched, 0, null, FormatPcSteam(settings.Steam));
+        if (mode == Mode.Pc)
+            return content;
+
+        var steamLink = new FieldText(Strings.ValueSteamLink);
+        return content with { Subtitle = TvDisplayName.Of(settings.SmartTv), Screen = steamLink, Power = FormatPower(settings.SmartTv), Steam = steamLink };
     }
 
     private static string PcSubtitle(AppSettings settings) => settings.Displays.Pc?.Name ?? Strings.ProfilePcSubtitleNone;
@@ -112,8 +109,10 @@ public static class ProfileCardFormatter
         List<string> parts =
         [
             tv.WakeOnLan ? Strings.PowerWolOn : Strings.PowerWolOff,
-            string.Format(CultureInfo.CurrentCulture, Strings.PowerHdmi, tv.HdmiInput),
         ];
+        if (!tv.IsStreaming)
+            parts.Add(string.Format(CultureInfo.CurrentCulture, Strings.PowerHdmi, tv.HdmiInput));
+
         if (tv.TurnOffOnPc)
             parts.Add(Strings.PowerOffOnPc);
 

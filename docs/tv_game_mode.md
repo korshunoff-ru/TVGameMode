@@ -92,7 +92,7 @@ The app is considered **configured** when all of these fields are set:
 * An audio device for both profiles.
 * A button combination (at least 2 buttons).
 
-Smart TV and Steam are optional. While the app is not configured, switching from the UI, the tray and by the combination is blocked.
+With Steam Link (§5.1a) only the button combination is required. Smart TV and Steam are optional. While the app is not configured, switching from the UI, the tray and by the combination is blocked.
 
 ### 3.4. Window, tray and closing
 * **"Minimize"** (`—`): an ordinary minimize to the taskbar.
@@ -181,6 +181,7 @@ Smart TV and Steam are optional. While the app is not configured, switching from
 * On the "Logs" tab the `Cancel / Save` footer is hidden.
 
 #### Tab 1: "Screens and audio"
+* With Steam Link the cards below are replaced by a note that the screens and audio are not used.
 * **"Displays" card:** dropdowns **`PC monitor`** and **`TV display`** listing the connected monitors (EDID name, connector, native resolution). The same display cannot be chosen twice. The **`Refresh`** button queries both the displays and the audio devices again. The list also refreshes by itself on the `WM_DISPLAYCHANGE` and `IMMNotificationClient` events.
 * **Separate "TV mode" and "PC mode" cards:**
   * **Screen mode** (segmented): `PC only`, `TV only`, `Extend`, `Duplicate`. They correspond to `SDC_TOPOLOGY_INTERNAL / EXTERNAL / EXTEND / CLONE` in the CCD API, but are applied to the monitors chosen in "Displays", not to the "internal"/"external" ones from the Windows point of view.
@@ -194,6 +195,7 @@ Smart TV and Steam are optional. While the app is not configured, switching from
 
 #### Tab 2: "Smart TV"
 * **The main toggle "Control the TV over the network"** (off by default). If it is off, the block is **hidden** and switching is done by Windows means only.
+* **"How to play on the TV"** (segmented, first in the block): `Picture over HDMI` (default) or `Steam Link` (§5.1a). With Steam Link the HDMI input and `Test: switch HDMI` are hidden.
 * **`Find TV`:** SSDP (`M-SEARCH`, 3 s) and mDNS (`_androidtvremote2._tcp`, `_googlecast._tcp`) at the same time, a common timeout of 4 s. Before the first search a hint "Press "Find TV"" is shown. Cards of the found TVs: name, IP, platform, an `online/offline` badge. A click on a card fills in the name, IP, platform and UUID, and the MAC is taken from the ARP table. If the MAC is not found, a hint "Enter the MAC manually: it is in the TV network settings" is shown.
 * **Manual input:** `IP address` (IPv4) and `MAC address` (`AA:BB:CC:DD:EE:FF` or with `-`). If the IP is changed manually, the card selection is cleared, the name becomes `TV <IP>` and the pairing status is reset (it is bound to the pair "platform + IP").
 * **IP change by DHCP:** if the TV does not answer at the saved IP, the app searches for it in the background by UUID (SSDP) or MAC (ARP), updates the IP itself and writes `WARN` to the log. The hint recommends reserving the IP for the TV on the router.
@@ -208,7 +210,7 @@ Smart TV and Steam are optional. While the app is not configured, switching from
 * **Steam block:**
   * `Path to steam.exe` and a `Browse…` button. If no path is saved, the field is prefilled with the installed Steam found through the registry. If the file at the path does not exist, the field is highlighted as an error on save.
   * `Start Steam if it is not running` (on by default).
-  * `Open in Big Picture` (on by default).
+  * `Open in Big Picture` (on by default; disabled with Steam Link, with the hint "Not used with Steam Link").
   * `Close Big Picture when returning to the PC` (off by default).
 * **Application block:**
   * `Start with Windows` (on by default) and `Start minimized` (on by default, disabled without autostart).
@@ -264,7 +266,7 @@ The picture reaches the TV only when Steam is already there.
 9. **Finish:** `lastMode = tv` is saved to the config, the UI, the tray and the log are updated, and a notification is shown (by the rules of §4.3).
 
 ### 5.1a. Playing through Steam Link
-With "Play through Steam Link" on, the screens and audio of the PC are not changed, and the TV display and TV audio device are not required for the setup.
+With the Steam Link method, the screens and audio of the PC are not changed, so no display or audio device is required for the setup. Both cards of the main screen show them as `Unchanged`.
 
 * **To the TV:** steps 1 and 2 of §5.1, then Steam is started (without Big Picture) if it is closed and autostart is on, then the app `com.valvesoftware.steamlink` is opened on the TV and after 5 s `OK` is pressed to connect. A missing or not opened app, or an unreachable TV, fails the switch.
 * **To the PC:** *(if "Close Big Picture" is on)* close Big Picture, return the remembered source, turn the TV off if enabled.

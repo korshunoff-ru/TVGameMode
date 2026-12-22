@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TvGameMode.App.Localization;
 using TvGameMode.App.Resources;
 using TvGameMode.App.ViewModels.Common;
 using TvGameMode.Core.Tv;
@@ -8,8 +9,14 @@ using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.ViewModels.SmartTv;
 
-public sealed partial class SmartTvViewModel : ObservableObject
+public sealed partial class SmartTvViewModel : ObservableObject, ILanguageAware
 {
+    private readonly CultureCached<IReadOnlyList<ChoiceItem<bool>>> _methods = new(() =>
+    [
+        new(false, Strings.SmartTvMethodHdmi),
+        new(true, Strings.ValueSteamLink),
+    ]);
+
     private readonly TvDraft _draft;
     private readonly TvInputProbe _inputProbe;
     private IReadOnlyList<DeviceOption> _hdmiOptions;
@@ -40,6 +47,10 @@ public sealed partial class SmartTvViewModel : ObservableObject
         get => _hdmiOptions;
         private set => SetProperty(ref _hdmiOptions, value);
     }
+
+    public IReadOnlyList<ChoiceItem<bool>> Methods => _methods.Value;
+
+    public void OnLanguageChanged() => OnPropertyChanged(nameof(Methods));
 
     [RelayCommand]
     private async Task RefreshActiveInputAsync(CancellationToken cancellationToken)
@@ -97,6 +108,8 @@ public sealed partial class SmartTvViewModel : ObservableObject
         get => _draft.Tv.UseSteamLink;
         set => _draft.Edit(tv => tv with { UseSteamLink = value });
     }
+
+    public bool UsesHdmi => !UseSteamLink;
 
     public bool TurnOffOnPc
     {

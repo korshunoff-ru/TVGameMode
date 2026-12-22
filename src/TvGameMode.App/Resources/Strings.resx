@@ -936,13 +936,25 @@
   <data name="StepOpenSteamLink" xml:space="preserve">
     <value>Opening Steam Link on the TV</value>
   </data>
-  <data name="SmartTvUseSteamLink" xml:space="preserve">
-    <value>Play through Steam Link</value>
-  </data>
   <data name="SmartTvSteamLinkHint" xml:space="preserve">
     <value>The screens and audio of the PC stay as they are: the Steam Link app is opened on the TV. Install it on the TV and pair it with this PC once.</value>
   </data>
   <data name="ValueSteamLink" xml:space="preserve">
     <value>Steam Link</value>
+  </data>
+  <data name="SmartTvMethodLabel" xml:space="preserve">
+    <value>How to play on the TV</value>
+  </data>
+  <data name="SmartTvMethodHdmi" xml:space="preserve">
+    <value>Picture over HDMI</value>
+  </data>
+  <data name="ScreensUnusedTitle" xml:space="preserve">
+    <value>Not used with Steam Link</value>
+  </data>
+  <data name="ScreensUnusedBody" xml:space="preserve">
+    <value>The screens and audio of the PC are not switched, so there is nothing to set up here. To switch them again, choose “Picture over HDMI” on the Smart TV tab.</value>
+  </data>
+  <data name="UnusedWithSteamLink" xml:space="preserve">
+    <value>Not used with Steam Link</value>
   </data>
 </root>

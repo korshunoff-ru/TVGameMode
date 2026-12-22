@@ -7,10 +7,11 @@ public static class SettingsCompleteness
     public static IReadOnlyList<SettingsIssue> FindMissing(AppSettings settings)
     {
         List<SettingsField> missing = [];
-        AddIf(missing, settings.Displays.Pc is null, SettingsField.PcMonitor);
-        AddIf(missing, !settings.SmartTv.IsStreaming && settings.Displays.Tv is null, SettingsField.TvMonitor);
-        AddIf(missing, settings.PcProfile.Audio is null, SettingsField.PcAudio);
-        AddIf(missing, !settings.SmartTv.IsStreaming && settings.TvProfile.Audio is null, SettingsField.TvAudio);
+        var switchesScreens = !settings.SmartTv.IsStreaming;
+        AddIf(missing, switchesScreens && settings.Displays.Pc is null, SettingsField.PcMonitor);
+        AddIf(missing, switchesScreens && settings.Displays.Tv is null, SettingsField.TvMonitor);
+        AddIf(missing, switchesScreens && settings.PcProfile.Audio is null, SettingsField.PcAudio);
+        AddIf(missing, switchesScreens && settings.TvProfile.Audio is null, SettingsField.TvAudio);
         AddIf(missing, !settings.Combo.IsAssigned, SettingsField.Combo);
         return [.. missing.Select(field => new SettingsIssue(field, SettingsIssueKind.Missing))];
     }

@@ -3,58 +3,70 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:TvGameMode.App.Controls"
              xmlns:views="clr-namespace:TvGameMode.App.Views">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+  </UserControl.Resources>
   <StackPanel>
-    <Border Padding="16" Margin="0,0,0,16" Style="{StaticResource CardStyle}">
+    <Border Padding="16" Style="{StaticResource CardStyle}" Visibility="{Binding IsUnused, Converter={StaticResource BoolToVisibility}}">
       <StackPanel>
+        <TextBlock Style="{StaticResource SectionTitleStyle}" Foreground="{StaticResource TextOnDarkBrush}" Text="{DynamicResource Str_ScreensUnusedTitle}" />
+        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" Text="{DynamicResource Str_ScreensUnusedBody}" />
+      </StackPanel>
+    </Border>
+
+    <StackPanel Visibility="{Binding IsUsed, Converter={StaticResource BoolToVisibility}}">
+      <Border Padding="16" Margin="0,0,0,16" Style="{StaticResource CardStyle}">
+        <StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Style="{StaticResource SectionTitleStyle}" Foreground="{StaticResource TextOnDarkBrush}" Text="{DynamicResource Str_DisplaysTitle}" />
+              <TextBlock Margin="0,2,0,0" Style="{StaticResource CaptionTextStyle}" Text="{DynamicResource Str_DisplaysDescription}" />
+            </StackPanel>
+            <Button Grid.Column="1" VerticalAlignment="Top" Command="{Binding RefreshCommand}" Style="{StaticResource HeaderLinkButtonStyle}">
+              <StackPanel Orientation="Horizontal">
+                <c:Icon Width="14" Height="14" Margin="0,0,4,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Data="{StaticResource IconRefresh}" />
+                <TextBlock Text="{DynamicResource Str_RefreshButton}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="12" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+              <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_MonitorPcLabel}" />
+              <c:DeviceDropdown ItemsSource="{Binding PcMonitorOptions}" SelectedValue="{Binding PcMonitorId, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_MonitorTvLabel}" />
+              <c:DeviceDropdown ItemsSource="{Binding TvMonitorOptions}" SelectedValue="{Binding TvMonitorId, Mode=TwoWay}" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <views:ProfileEditorView Margin="0,0,0,16" DataContext="{Binding TvProfile}" />
+      <views:ProfileEditorView Margin="0,0,0,16" DataContext="{Binding PcProfile}" />
+
+      <Border Padding="16" Style="{StaticResource CardStyle}">
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
-          <StackPanel>
-            <TextBlock Style="{StaticResource SectionTitleStyle}" Foreground="{StaticResource TextOnDarkBrush}" Text="{DynamicResource Str_DisplaysTitle}" />
-            <TextBlock Margin="0,2,0,0" Style="{StaticResource CaptionTextStyle}" Text="{DynamicResource Str_DisplaysDescription}" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock FontWeight="Medium" Text="{DynamicResource Str_AudioExtraTitle}" />
+            <TextBlock Style="{StaticResource CaptionTextStyle}" Text="{DynamicResource Str_AudioExtraDescription}" />
           </StackPanel>
-          <Button Grid.Column="1" VerticalAlignment="Top" Command="{Binding RefreshCommand}" Style="{StaticResource HeaderLinkButtonStyle}">
-            <StackPanel Orientation="Horizontal">
-              <c:Icon Width="14" Height="14" Margin="0,0,4,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Data="{StaticResource IconRefresh}" />
-              <TextBlock Text="{DynamicResource Str_RefreshButton}" />
-            </StackPanel>
-          </Button>
+          <c:ToggleSwitch Grid.Column="1" Margin="12,0,0,0" IsChecked="{Binding AlsoSetCommunications, Mode=TwoWay}" />
         </Grid>
-        <Grid Margin="0,12,0,0">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="12" />
-            <ColumnDefinition Width="*" />
-          </Grid.ColumnDefinitions>
-          <StackPanel Grid.Column="0">
-            <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_MonitorPcLabel}" />
-            <c:DeviceDropdown ItemsSource="{Binding PcMonitorOptions}" SelectedValue="{Binding PcMonitorId, Mode=TwoWay}" />
-          </StackPanel>
-          <StackPanel Grid.Column="2">
-            <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_MonitorTvLabel}" />
-            <c:DeviceDropdown ItemsSource="{Binding TvMonitorOptions}" SelectedValue="{Binding TvMonitorId, Mode=TwoWay}" />
-          </StackPanel>
-        </Grid>
-      </StackPanel>
-    </Border>
-
-    <views:ProfileEditorView Margin="0,0,0,16" DataContext="{Binding TvProfile}" />
-    <views:ProfileEditorView Margin="0,0,0,16" DataContext="{Binding PcProfile}" />
-
-    <Border Padding="16" Style="{StaticResource CardStyle}">
-      <Grid>
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-        <StackPanel VerticalAlignment="Center">
-          <TextBlock FontWeight="Medium" Text="{DynamicResource Str_AudioExtraTitle}" />
-          <TextBlock Style="{StaticResource CaptionTextStyle}" Text="{DynamicResource Str_AudioExtraDescription}" />
-        </StackPanel>
-        <c:ToggleSwitch Grid.Column="1" Margin="12,0,0,0" IsChecked="{Binding AlsoSetCommunications, Mode=TwoWay}" />
-      </Grid>
-    </Border>
+      </Border>
+    </StackPanel>
   </StackPanel>
 </UserControl>

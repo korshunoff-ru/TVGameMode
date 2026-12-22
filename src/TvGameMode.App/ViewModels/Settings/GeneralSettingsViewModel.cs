@@ -60,6 +60,10 @@ public sealed class GeneralSettingsViewModel : ObservableObject, ILanguageAware
         set => EditSteam(steam => steam with { BigPicture = value });
     }
 
+    public bool IsBigPictureUsed => !_session.Current.SmartTv.IsStreaming;
+
+    public string? BigPictureDisabledReason => IsBigPictureUsed ? null : Strings.UnusedWithSteamLink;
+
     public bool CloseBigPictureOnPc
     {
         get => _session.Current.Steam.CloseBigPictureOnPc;
