@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $publishDirectory = Join-Path $root "$OutputDirectory/portable"
 $zipPath = Join-Path $root "$OutputDirectory/TvGameMode-portable-$Runtime.zip"
-$versionArguments = if ($Version) { @("-p:Version=$Version") } else { @() }
+$versionArguments = @(if ($Version) { "-p:Version=$Version" })
 
 if (Test-Path $publishDirectory) { Remove-Item $publishDirectory -Recurse -Force }
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
