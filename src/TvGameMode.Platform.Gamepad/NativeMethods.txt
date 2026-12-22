@@ -1,0 +1,7 @@
+CM_Get_Device_ID_List_Size
+CM_Get_Device_ID_List
+CM_Locate_DevNode
+CM_Get_DevNode_Property
+CM_GETIDLIST_FILTER_ENUMERATOR
+CM_GETIDLIST_FILTER_PRESENT
+DEVPKEY_Device_BusReportedDeviceDesc

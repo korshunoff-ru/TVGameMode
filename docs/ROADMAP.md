@@ -523,6 +523,14 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Depends on:** T-81
   - **Done when:** a test: a connected gamepad shows its name.
 
+- [x] **T-90 Real name of an Xbox-compatible gamepad**
+  - **Why:** a user request: an 8BitDo gamepad in the XInput mode was shown as `Xbox 360 Controller for Windows`, the name of the Windows driver.
+  - **What:** if a gamepad of another vendor carries an Xbox name, the name is taken from what the USB device reports about itself; without a useful name the driver name stays.
+  - **Spec:** §3.2.
+  - **Depends on:** T-89
+  - **Done when:** tests of the naming rule; `sandbox gamepad watch` shows the real name.
+  - **Verified:** `sandbox gamepad watch` with an 8BitDo Ultimate 2 Wireless gives `8BitDo Ultimate 2 Wireless Controller for PC`. **Not verified:** other gamepads and Bluetooth, where the driver name stays.
+
 ---
 
 ## Open questions

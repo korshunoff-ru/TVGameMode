@@ -9,7 +9,15 @@ internal static unsafe class SdlDeviceInfo
     private const string UnknownName = "Unknown gamepad";
     private const int GuidTextLength = 32;
 
-    public static GamepadDevice Describe(SDL_JoystickID id) =>
+    public static GamepadDevice Describe(SDL_JoystickID id)
+    {
+        var device = ReadDevice(id);
+        return GamepadNaming.IsCompatibilityName(device)
+            ? GamepadNaming.WithReportedName(device, UsbProductName.Find(device))
+            : device;
+    }
+
+    private static GamepadDevice ReadDevice(SDL_JoystickID id) =>
         new(
             ReadGuid(id),
             SDL3.SDL_GetGamepadNameForID(id) ?? UnknownName,

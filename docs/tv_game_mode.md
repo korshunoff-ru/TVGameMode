@@ -85,7 +85,7 @@ A Windows desktop utility. A gamepad button combination (or a click in the windo
 * It fires when all the combination buttons are held for at least `holdTime`. The next trigger is possible only after **all** buttons are released.
 * Available buttons: `A B X Y LB RB LT RT Back Start Guide LS RS D↑ D↓ D← D→`. Triggers (`LT`/`RT`) count as pressed when deflected by more than 50%. On DualSense the buttons are shown under their Xbox names.
 * The combination is **ignored** when: a switch is in progress; a new combination is being recorded; the app is not configured (then a `warn` notification is shown: "Finish the setup first").
-* The input source is chosen in the "Gamepad" setting: "Any connected" or a specific device. The device is stored by its SDL GUID. Virtual duplicates created by Steam Input (VID `0x28DE`) are filtered out so that one press is not counted twice.
+* The input source is chosen in the "Gamepad" setting: "Any connected" or a specific device. The device is stored by its SDL GUID. Virtual duplicates created by Steam Input (VID `0x28DE`) are filtered out so that one press is not counted twice. If a gamepad of another vendor carries an Xbox name from the Windows driver, the name reported by the USB device itself is shown.
 
 ### 3.3. The "Configured" state
 The app is considered **configured** when all of these fields are set:
