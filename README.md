@@ -28,17 +28,17 @@ No administrator rights required.
 
 <div align="center">
 
-![Main screen: PC and TV profiles and the switch combination](docs/images/dashboard.png)
+![Main screen: PC and TV profiles and the switch combination](docs/images/en/dashboard.png)
 
 *Main screen: two profiles, one button combination.*
 
-![Settings: displays and audio](docs/images/settings-screens-audio.png)
+![Settings: displays and audio](docs/images/en/settings-screens-audio.png)
 
-*Settings → Screens and audio. The interface is currently in Russian.*
+*Settings → Screens and audio.*
 
 </div>
 
-> **Note:** the application UI is currently in Russian. All strings live in a resource file (`Strings.resx`), so adding an English UI is straightforward.
+> **Languages:** the interface is available in English and Russian. It follows the Windows language by default and can be switched with the selector in the window header. A new language is one more `Strings.<culture>.resx` file, with no code changes.
 
 ## Features
 
