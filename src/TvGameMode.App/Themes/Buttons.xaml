@@ -4,7 +4,6 @@
     <ResourceDictionary Source="Tokens.xaml" />
   </ResourceDictionary.MergedDictionaries>
 
-
   <ControlTemplate x:Key="ButtonTemplate" TargetType="Button">
     <Border x:Name="Root"
             Background="{TemplateBinding Background}"
@@ -94,11 +93,6 @@
     <Setter Property="FontWeight" Value="Medium" />
   </Style>
 
-  <Style x:Key="SmallPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-    <Setter Property="Padding" Value="14,0" />
-    <Setter Property="Height" Value="32" />
-  </Style>
-
   <Style x:Key="FieldButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
     <Setter Property="Height" Value="{StaticResource FieldHeight}" />
     <Setter Property="Margin" Value="8,21,0,0" />
@@ -161,23 +155,6 @@
         </DataTemplate>
       </Setter.Value>
     </Setter>
-  </Style>
-
-  <Style x:Key="SuccessLinkButtonStyle" TargetType="Button" BasedOn="{StaticResource LinkButtonStyle}">
-    <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-    <Style.Triggers>
-      <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
-      </Trigger>
-      <Trigger Property="IsEnabled" Value="False">
-        <Setter Property="Foreground" Value="{StaticResource TextSubtleBrush}" />
-      </Trigger>
-    </Style.Triggers>
-  </Style>
-
-  <Style x:Key="HeaderLinkButtonStyle" TargetType="Button" BasedOn="{StaticResource LinkButtonStyle}">
-    <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
   </Style>
 
   <Style x:Key="WindowButtonStyle" TargetType="Button">

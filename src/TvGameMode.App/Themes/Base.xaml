@@ -20,12 +20,6 @@
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
 
-  <Style x:Key="SubtleCaptionTextStyle" TargetType="TextBlock">
-    <Setter Property="FontSize" Value="{StaticResource FontSizeMicro}" />
-    <Setter Property="Foreground" Value="{StaticResource TextSubtleBrush}" />
-    <Setter Property="TextWrapping" Value="Wrap" />
-  </Style>
-
   <Style x:Key="LabelTextStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
     <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
   </Style>
@@ -33,16 +27,6 @@
   <Style x:Key="SectionTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
     <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
     <Setter Property="FontWeight" Value="Bold" />
-  </Style>
-
-  <Style x:Key="CardTitleStyle" TargetType="TextBlock">
-    <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-  </Style>
-
-  <Style x:Key="MissingTextStyle" TargetType="TextBlock">
-    <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
-    <Setter Property="FontWeight" Value="Medium" />
   </Style>
 
   <Style x:Key="CardStyle" TargetType="Border">
@@ -151,11 +135,6 @@
         </ControlTemplate>
       </Setter.Value>
     </Setter>
-  </Style>
-
-  <Style x:Key="VolumeBarStyle" TargetType="ProgressBar" BasedOn="{StaticResource ThinProgressBarStyle}">
-    <Setter Property="Height" Value="8" />
-    <Setter Property="Background" Value="{StaticResource InsetBrush}" />
   </Style>
 
   <Style TargetType="Slider">

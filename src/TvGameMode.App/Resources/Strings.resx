@@ -162,12 +162,6 @@
   <data name="HdrOff" xml:space="preserve">
     <value>Off</value>
   </data>
-  <data name="DashboardPcMode" xml:space="preserve">
-    <value>PC mode</value>
-  </data>
-  <data name="DashboardTvMode" xml:space="preserve">
-    <value>TV mode</value>
-  </data>
   <data name="ProfilePcSubtitleNone" xml:space="preserve">
     <value>No monitor selected</value>
   </data>
@@ -980,5 +974,11 @@
   </data>
   <data name="UpdateFailed" xml:space="preserve">
     <value>Couldn’t check for updates. The details are in the log</value>
+  </data>
+  <data name="TrayMenuToPc" xml:space="preserve">
+    <value>To PC</value>
+  </data>
+  <data name="TrayMenuToTv" xml:space="preserve">
+    <value>To TV</value>
   </data>
 </root>

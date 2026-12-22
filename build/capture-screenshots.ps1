@@ -43,6 +43,7 @@ function New-DemoConfig([string]$language, [string]$directory) {
     $config.smartTv.uuid = "00000000-0000-0000-0000-000000000000"
     $config.app.autostart = $false
     $config.app.startMinimized = $false
+    $config.app | Add-Member -NotePropertyName autoUpdate -NotePropertyValue $false -Force
     $config.app | Add-Member -NotePropertyName language -NotePropertyValue $language -Force
     $config.PSObject.Properties.Remove("secrets")
     New-Item -ItemType Directory -Force (Join-Path $directory "data"), (Join-Path $directory "logs") | Out-Null
@@ -114,13 +115,13 @@ foreach ($language in $Languages) {
         [Win]::GetWindowRect($handle, [ref]$rect) | Out-Null
         $scale = ($rect.Right - $rect.Left) / $LogicalWindowWidth
         Click-InWindow $handle ([int]($rect.Right - 100 * $scale)) ([int]($rect.Top + 26 * $scale))
-        Save-Window $handle (Join-Path $target "settings-screens-audio.png")
+        Save-Window $handle (Join-Path $target "settings-play-on-tv.png")
 
-        Click-Text $handle (Read-Label $language "SettingsTabSmartTv")
-        Save-Window $handle (Join-Path $target "settings-smart-tv.png")
+        Click-Text $handle (Read-Label $language "PageBackToPc")
+        Save-Window $handle (Join-Path $target "settings-back-to-pc.png")
 
-        Click-Text $handle (Read-Label $language "SettingsTabGeneral")
-        Save-Window $handle (Join-Path $target "settings-general.png")
+        Click-Text $handle (Read-Label $language "PageTvConnection")
+        Save-Window $handle (Join-Path $target "settings-tv-connection.png")
         Write-Host "Captured $language into $target"
     }
     finally {

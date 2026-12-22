@@ -106,13 +106,13 @@
     <value>Dell S2721DGF</value>
   </data>
   <data name="GalleryDemoMonitorDescription" xml:space="preserve">
-    <value>DisplayPort • 2560×1440 @ 165 Hz</value>
+    <value>DisplayPort • 2560×1440 @ 165 Гц</value>
   </data>
   <data name="GalleryDemoTv" xml:space="preserve">
     <value>Mi TV</value>
   </data>
   <data name="GalleryDemoTvDescription" xml:space="preserve">
-    <value>HDMI • 3840×2160 @ 120 Hz • HDR</value>
+    <value>HDMI • 3840×2160 @ 120 Гц • HDR</value>
   </data>
   <data name="GalleryDemoOffline" xml:space="preserve">
     <value>Bravia TV</value>
@@ -162,12 +162,6 @@
   <data name="HdrOff" xml:space="preserve">
     <value>Выкл</value>
   </data>
-  <data name="DashboardPcMode" xml:space="preserve">
-    <value>Режим ПК</value>
-  </data>
-  <data name="DashboardTvMode" xml:space="preserve">
-    <value>Режим ТВ</value>
-  </data>
   <data name="ProfilePcSubtitleNone" xml:space="preserve">
     <value>Монитор не выбран</value>
   </data>
@@ -175,7 +169,7 @@
     <value>Дисплей ТВ не выбран</value>
   </data>
   <data name="VideoModeFormat" xml:space="preserve">
-    <value>{0}×{1} @ {2} Hz</value>
+    <value>{0}×{1} @ {2} Гц</value>
   </data>
   <data name="ProgressStarting" xml:space="preserve">
     <value>Переключение…</value>
@@ -980,5 +974,11 @@
   </data>
   <data name="UpdateFailed" xml:space="preserve">
     <value>Не удалось проверить обновления. Подробности в журнале</value>
+  </data>
+  <data name="TrayMenuToPc" xml:space="preserve">
+    <value>На ПК</value>
+  </data>
+  <data name="TrayMenuToTv" xml:space="preserve">
+    <value>На ТВ</value>
   </data>
 </root>

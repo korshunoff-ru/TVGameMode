@@ -188,7 +188,7 @@ Every adapter is verified manually through the Sandbox on real hardware. The man
 
 ## Stage 3 — Interface (WPF)
 
-The reference for look and behaviour is the mockup `docs/tv_game_mode.html`. ViewModels are tested in `App.Tests`.
+The reference for look and behaviour is the mockup `docs/tv_game_mode_redesign.html`. ViewModels are tested in `App.Tests`.
 
 - [x] **T-30 ∥ Theme and controls**
   - **Why:** one set of controls following the design code. Screens are assembled from them, not laid out again.
@@ -507,12 +507,14 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Done:** `UpdateService` in `Core`, the GitHub feed, the download and the installer in `Platform.Shell/Updates`. The running app is never overwritten by itself: it starts the new version from `updates\staging`, which waits for the old process, copies itself over it and restores the previous files on a failure. An archive is tried once. A build that is not a single-file portable one (installed or started from the sources) has no update controls, because the releases contain only the portable archive.
   - **Not checked by hand:** a real update from one published release to the next one.
 
-- [ ] **T-88 Tray menu, screenshots and cleanup**
+- [x] **T-88 Tray menu, screenshots and cleanup**
   - **Why:** the remaining parts must match the new design.
   - **What:** tray texts, new README screenshots, removal of unused views, styles and strings, the old mockup is replaced by the new one.
   - **Spec:** §4.4.
   - **Depends on:** T-81, T-83, T-84, T-85, T-86
   - **Done when:** no unused resources; the README shows the new interface.
+  - **Done:** the tray items `To PC` / `To TV`; unused styles, brushes and strings removed; the old mockup removed; both README files describe the wizard, the new settings and auto-update; new screenshots in `docs/images`; `build/capture-screenshots.ps1` follows the new navigation.
+  - **Not checked by hand:** the screenshots were rendered off-screen from the real views with demo data, so `build/capture-screenshots.ps1` was not run after the change; the tray menu was not opened on a real desktop.
 
 ---
 

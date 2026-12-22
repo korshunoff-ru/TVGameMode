@@ -80,7 +80,7 @@
         <TextBlock Margin="8,0,0,0" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding Header}" />
       </StackPanel>
     </Border>
-    <MenuItem Header="{DynamicResource Str_DashboardPcMode}" Command="{Binding SwitchToPcCommand}" Style="{StaticResource TrayMenuItemStyle}">
+    <MenuItem Header="{DynamicResource Str_TrayMenuToPc}" Command="{Binding SwitchToPcCommand}" Style="{StaticResource TrayMenuItemStyle}">
       <MenuItem.Icon>
         <c:Icon Foreground="{StaticResource TextSecondaryBrush}" Data="{StaticResource IconMonitor}" />
       </MenuItem.Icon>
@@ -89,7 +89,7 @@
                 Visibility="{Binding IsPcChecked, Converter={StaticResource BoolToVisibility}}" />
       </MenuItem.Tag>
     </MenuItem>
-    <MenuItem Header="{DynamicResource Str_DashboardTvMode}" Command="{Binding SwitchToTvCommand}" Style="{StaticResource TrayMenuItemStyle}">
+    <MenuItem Header="{DynamicResource Str_TrayMenuToTv}" Command="{Binding SwitchToTvCommand}" Style="{StaticResource TrayMenuItemStyle}">
       <MenuItem.Icon>
         <c:Icon Foreground="{StaticResource TextSecondaryBrush}" Data="{StaticResource IconTv}" />
       </MenuItem.Icon>

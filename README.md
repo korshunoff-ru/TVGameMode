@@ -31,13 +31,13 @@ No administrator rights required.
 
 <div align="center">
 
-![Main screen: PC and TV profiles and the switch combination](docs/images/en/dashboard.png)
+![Main screen: the monitor, the TV and one switch button](docs/images/en/dashboard.png)
 
-*Main screen: two profiles, one button combination.*
+*Main screen: where the picture is now, one button to switch, and the gamepad combination.*
 
-![Settings: displays and audio](docs/images/en/settings-screens-audio.png)
+![Settings: what happens when you switch to the TV](docs/images/en/settings-play-on-tv.png)
 
-*Settings → Screens and audio.*
+*Settings → Play on TV.*
 
 </div>
 
@@ -45,7 +45,7 @@ No administrator rights required.
 
 ## Two ways to play on the TV
 
-Chosen on the **Smart TV** tab.
+Chosen in **Settings → Play on TV**.
 
 | | Picture over HDMI (default) | Steam Link |
 | :--- | :--- | :--- |
@@ -66,7 +66,8 @@ Install [Steam Link](https://play.google.com/store/apps/details?id=com.valvesoft
 - **Steam Link** (optional): play on the TV over the network, without a cable and without switching the PC screens.
 - **Smart TV control over the network** (optional): power on (Wake-on-LAN or ADB), HDMI input selection, power off. Pairing is done from the UI.
 - **Tray and autostart.** Mode menu, switching animation, start minimized.
-- **Notifications, log and TV discovery.** Structured log with a tab in the settings, TV discovery via SSDP/mDNS/ARP, and automatic IP update when your router hands out a new address.
+- **Automatic updates** (portable build). New versions are downloaded from GitHub Releases, checked against their SHA-256 file and installed on restart. Turned off with one checkbox in **Settings → App**.
+- **Notifications, log and TV discovery.** Structured log on its own page in the settings, TV discovery via SSDP/mDNS/ARP, and automatic IP update when your router hands out a new address.
 
 ## Supported TVs
 
@@ -76,7 +77,7 @@ On Android TV the list of HDMI inputs is read from the TV itself, and the input 
 
 ## Installation
 
-**[Download the latest portable build from Releases](https://github.com/korshunoff-ru/TVGameMode/releases/latest)**, unzip it and run `TvGameMode.App.exe`. No installation and no .NET are required. The build is not code-signed, so Windows SmartScreen may warn on the first start: click **More info** → **Run anyway**. The `.sha256` file next to the archive lets you verify the download.
+**[Download the latest portable build from Releases](https://github.com/korshunoff-ru/TVGameMode/releases/latest)**, unzip it and run `TvGameMode.App.exe`. No installation and no .NET are required. The build is not code-signed, so Windows SmartScreen may warn on the first start: click **More info** → **Run anyway**. The `.sha256` file next to the archive lets you verify the download. After that the portable build keeps itself up to date.
 
 You can also build the packages yourself:
 
@@ -91,10 +92,13 @@ Requirements: Windows 10 22H2 or Windows 11, x64.
 
 ## Quick start
 
-1. Start the app. On the **Screens and audio** tab choose the PC display, the TV display and an audio device for each profile.
-2. On the main screen record your **button combination** (for example `Back + Start`).
-3. Optionally, on the **Smart TV** tab enter the IP or discover the TV on the network and pair with it over ADB. Choose how to play: picture over HDMI or Steam Link. The "Test: turn the TV on" and "Test: switch HDMI" buttons check the connection without saving anything.
-4. Press Save. Once all required settings are filled in, the app is considered configured and the combination starts working.
+1. Start the app. The first-run wizard finds the monitor, the TV and their sound devices by itself: check that they are right.
+2. Hold the **button combination** on the gamepad (for example `Back + Start`), and the wizard records it.
+3. Optionally connect the TV over the network, so that the app can turn it on and open the right HDMI input. This step can be skipped and done later in **Settings → TV connection**.
+
+That is all: the combination works right away. Settings are stored as soon as you change them, there is no Save button.
+
+![Settings: TV connection](docs/images/en/settings-tv-connection.png)
 
 The configuration is stored in `%APPDATA%\TVGameMode\config.json`. Pairing tokens and keys are encrypted with DPAPI and never written to the log.
 
@@ -142,7 +146,7 @@ The project documents are written in Russian.
 | File | Contents |
 | :--- | :--- |
 | [`docs/tv_game_mode.md`](docs/tv_game_mode.md) | the technical specification: the single source of requirements |
-| [`docs/tv_game_mode.html`](docs/tv_game_mode.html) | interactive UI mockup |
+| [`docs/tv_game_mode_redesign.html`](docs/tv_game_mode_redesign.html) | interactive UI mockup |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | tasks, status and open questions |
 | [`docs/edge-cases.md`](docs/edge-cases.md) | edge cases and how they are handled |
 | [`CLAUDE.md`](CLAUDE.md) | coding rules and working agreement for the project |

@@ -4,9 +4,6 @@
 
   <Color x:Key="WindowColor">#14171D</Color>
   <Color x:Key="TitleBarColor">#14171D</Color>
-  <Color x:Key="StatusBarColor">#12151B</Color>
-  <Color x:Key="SettingsHeaderColor">#151820</Color>
-  <Color x:Key="SettingsFooterColor">#14171E</Color>
   <Color x:Key="CardColor">#1E232D</Color>
   <Color x:Key="CardBorderColor">#2A313E</Color>
   <Color x:Key="InsetColor">#13161C</Color>
@@ -27,9 +24,6 @@
 
   <SolidColorBrush x:Key="WindowBrush" Color="{StaticResource WindowColor}" />
   <SolidColorBrush x:Key="TitleBarBrush" Color="{StaticResource TitleBarColor}" />
-  <SolidColorBrush x:Key="StatusBarBrush" Color="{StaticResource StatusBarColor}" />
-  <SolidColorBrush x:Key="SettingsHeaderBrush" Color="{StaticResource SettingsHeaderColor}" />
-  <SolidColorBrush x:Key="SettingsFooterBrush" Color="{StaticResource SettingsFooterColor}" />
   <SolidColorBrush x:Key="CardBrush" Color="{StaticResource CardColor}" />
   <SolidColorBrush x:Key="CardBorderBrush" Color="{StaticResource CardBorderColor}" />
   <SolidColorBrush x:Key="InsetBrush" Color="{StaticResource InsetColor}" />
@@ -51,14 +45,11 @@
   <SolidColorBrush x:Key="AccentSoftBrush" Color="#1A9FFF" Opacity="0.14" />
   <SolidColorBrush x:Key="AccentTrackBrush" Color="#1A9FFF" Opacity="0.28" />
   <SolidColorBrush x:Key="AccentMutedBorderBrush" Color="#1A9FFF" Opacity="0.55" />
-  <SolidColorBrush x:Key="WarningSoftBrush" Color="#FBBF24" Opacity="0.10" />
-  <SolidColorBrush x:Key="WarningBorderBrush" Color="#FBBF24" Opacity="0.35" />
   <SolidColorBrush x:Key="WarningFieldBorderBrush" Color="#FBBF24" Opacity="0.55" />
   <SolidColorBrush x:Key="WarningIconBackgroundBrush" Color="#FBBF24" Opacity="0.20" />
   <SolidColorBrush x:Key="SuccessIconBackgroundBrush" Color="#4ADE80" Opacity="0.20" />
   <SolidColorBrush x:Key="DangerIconBackgroundBrush" Color="#F87171" Opacity="0.20" />
   <SolidColorBrush x:Key="InfoIconBackgroundBrush" Color="#1A9FFF" Opacity="0.20" />
-  <SolidColorBrush x:Key="DangerGlowBrush" Color="#F87171" Opacity="0.15" />
 
   <SolidColorBrush x:Key="SecondaryButtonBrush" Color="#252B37" />
   <SolidColorBrush x:Key="SecondaryButtonBorderBrush" Color="#323B4B" />
@@ -83,7 +74,6 @@
   <SolidColorBrush x:Key="ToastBrush" Color="#1B2029" Opacity="0.95" />
   <SolidColorBrush x:Key="ToastBorderBrush" Color="#323C4E" />
   <SolidColorBrush x:Key="ProgressTrackBrush" Color="#232A36" />
-  <SolidColorBrush x:Key="KeyCapPickedBrush" Color="#7DD3FC" />
   <SolidColorBrush x:Key="TrayMenuBrush" Color="#1B1F28" />
   <SolidColorBrush x:Key="TrayMenuBorderBrush" Color="#2E3646" />
 
@@ -115,11 +105,7 @@
   <CornerRadius x:Key="PopupRadius">10</CornerRadius>
   <CornerRadius x:Key="ButtonRadius">8</CornerRadius>
 
-  <Thickness x:Key="CardPadding">20</Thickness>
-  <Thickness x:Key="PanelPadding">16</Thickness>
-  <Thickness x:Key="InputPadding">11,7</Thickness>
   <Thickness x:Key="FocusRingMargin">-3</Thickness>
-  <Thickness x:Key="FocusRingThickness">2</Thickness>
 
   <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
   <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
@@ -130,7 +116,6 @@
   <sys:Double x:Key="FontSizePickTitle">16</sys:Double>
   <sys:Double x:Key="FontSizePageTitle">23</sys:Double>
   <sys:Double x:Key="FontSizeMainButton">17</sys:Double>
-  <sys:Double x:Key="FontSizeTitle">15</sys:Double>
   <sys:Double x:Key="FontSizeRow">13.5</sys:Double>
   <sys:Double x:Key="FontSizeBody">13</sys:Double>
   <sys:Double x:Key="FontSizeControl">12.5</sys:Double>
