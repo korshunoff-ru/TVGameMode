@@ -162,30 +162,6 @@
   <data name="HdrOff" xml:space="preserve">
     <value>Off</value>
   </data>
-  <data name="DashboardBannerTitle" xml:space="preserve">
-    <value>The app is not set up yet</value>
-  </data>
-  <data name="DashboardBannerMissing" xml:space="preserve">
-    <value>Missing: {0}.</value>
-  </data>
-  <data name="DashboardBannerOpenSettings" xml:space="preserve">
-    <value>Open settings</value>
-  </data>
-  <data name="MissingPcMonitor" xml:space="preserve">
-    <value>PC monitor</value>
-  </data>
-  <data name="MissingTvMonitor" xml:space="preserve">
-    <value>TV display</value>
-  </data>
-  <data name="MissingPcAudio" xml:space="preserve">
-    <value>PC audio</value>
-  </data>
-  <data name="MissingTvAudio" xml:space="preserve">
-    <value>TV audio</value>
-  </data>
-  <data name="MissingCombo" xml:space="preserve">
-    <value>button combination (on the main screen)</value>
-  </data>
   <data name="DashboardPcMode" xml:space="preserve">
     <value>PC mode</value>
   </data>
@@ -899,5 +875,89 @@
   </data>
   <data name="TvCommandFailed" xml:space="preserve">
     <value>The command failed. Details are in the log.</value>
+  </data>
+  <data name="WizardStep" xml:space="preserve">
+    <value>Step {0} of {1}</value>
+  </data>
+  <data name="WizardNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="WizardBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="WizardDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="WizardSkip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="WizardConnectLater" xml:space="preserve">
+    <value>Connect later</value>
+  </data>
+  <data name="WizardMethodTitle" xml:space="preserve">
+    <value>How is your TV connected?</value>
+  </data>
+  <data name="WizardMethodLead" xml:space="preserve">
+    <value>You can change this at any time.</value>
+  </data>
+  <data name="WizardHdmiTitle" xml:space="preserve">
+    <value>With an HDMI cable</value>
+  </data>
+  <data name="WizardHdmiText" xml:space="preserve">
+    <value>Screen and sound move to the TV entirely. Best quality and response.</value>
+  </data>
+  <data name="WizardSteamLinkTitle" xml:space="preserve">
+    <value>Over the network, with Steam Link</value>
+  </data>
+  <data name="WizardSteamLinkText" xml:space="preserve">
+    <value>No cable needed. Works with Android TV and the Steam Link app.</value>
+  </data>
+  <data name="WizardScreensTitle" xml:space="preserve">
+    <value>Did we get this right?</value>
+  </data>
+  <data name="WizardScreensLead" xml:space="preserve">
+    <value>We found your screens and matched the sound. If they’re mixed up, swap them.</value>
+  </data>
+  <data name="WizardScreensChooseTitle" xml:space="preserve">
+    <value>Choose your screens and sound</value>
+  </data>
+  <data name="WizardScreensChooseLead" xml:space="preserve">
+    <value>We couldn’t match everything. Make sure the TV is on and connected, then fill in what is missing.</value>
+  </data>
+  <data name="WizardComputer" xml:space="preserve">
+    <value>Computer</value>
+  </data>
+  <data name="WizardScreen" xml:space="preserve">
+    <value>Screen</value>
+  </data>
+  <data name="WizardSwap" xml:space="preserve">
+    <value>Swap</value>
+  </data>
+  <data name="WizardComboTitle" xml:space="preserve">
+    <value>Which buttons should switch?</value>
+  </data>
+  <data name="WizardComboLead" xml:space="preserve">
+    <value>Press two to four gamepad buttons. Pick a combination that games don’t use.</value>
+  </data>
+  <data name="WizardComboExample" xml:space="preserve">
+    <value>For example, LB, RB and Start</value>
+  </data>
+  <data name="WizardConnectTitleHdmi" xml:space="preserve">
+    <value>Turn the TV on automatically?</value>
+  </data>
+  <data name="WizardConnectTitleSteamLink" xml:space="preserve">
+    <value>Connect your TV</value>
+  </data>
+  <data name="WizardConnectLeadHdmi" xml:space="preserve">
+    <value>The app can turn the TV on and open the right input. You can skip this step.</value>
+  </data>
+  <data name="WizardConnectLeadSteamLink" xml:space="preserve">
+    <value>The app will open Steam Link on it. Steam Link must be installed and connected to this computer once.</value>
+  </data>
+  <data name="HomeNotConfigured" xml:space="preserve">
+    <value>The app is not set up yet</value>
+  </data>
+  <data name="WizardComboHold" xml:space="preserve">
+    <value>Hold them for {0:0.#} s to switch</value>
   </data>
 </root>

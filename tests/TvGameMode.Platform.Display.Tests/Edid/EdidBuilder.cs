@@ -5,6 +5,8 @@ internal sealed class EdidBuilder
     private const int BlockSize = 128;
     private const int ChecksumIndex = 127;
     private const int ExtensionCountIndex = 126;
+    private const int WidthIndex = 21;
+    private const int HeightIndex = 22;
     private const int FirstDescriptorOffset = 54;
     private const int DescriptorSize = 18;
     private const int CtaDataBlocksStart = 4;
@@ -20,10 +22,18 @@ internal sealed class EdidBuilder
     private readonly List<byte> _ctaDataBlocks = [];
     private readonly List<byte[]> _ctaDescriptors = [];
     private bool _hasCta;
+    private byte _width;
+    private byte _height;
 
     public EdidBuilder WithBaseTiming(int slot, TimingSpec timing)
     {
         _baseDescriptors[slot] = Descriptor(timing);
+        return this;
+    }
+
+    public EdidBuilder WithImageSize(byte width, byte height)
+    {
+        (_width, _height) = (width, height);
         return this;
     }
 
@@ -89,6 +99,8 @@ internal sealed class EdidBuilder
         for (var slot = 0; slot < _baseDescriptors.Length; slot++)
             (_baseDescriptors[slot] ?? new byte[DescriptorSize]).CopyTo(block, FirstDescriptorOffset + (slot * DescriptorSize));
 
+        block[WidthIndex] = _width;
+        block[HeightIndex] = _height;
         block[ExtensionCountIndex] = _hasCta ? (byte)1 : (byte)0;
         Seal(block, corruptChecksum);
         return block;

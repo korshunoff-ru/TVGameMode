@@ -50,10 +50,6 @@
                   Command="{Binding Panel.ConnectCommand}" Content="{DynamicResource Str_Connect}"
                   Style="{StaticResource UnderlinedLinkButtonStyle}"
                   Visibility="{Binding Panel.NeedsConnection, Converter={StaticResource BoolToVisibility}}" />
-          <Button HorizontalAlignment="Left"
-                  Command="{Binding Banner.OpenSettingsCommand}" Content="{DynamicResource Str_DashboardBannerOpenSettings}"
-                  Style="{StaticResource UnderlinedLinkButtonStyle}"
-                  Visibility="{Binding Banner.IsVisible, Converter={StaticResource BoolToVisibility}}" />
         </StackPanel>
         <StackPanel Visibility="{Binding Progress.IsSwitching, Converter={StaticResource BoolToVisibility}}">
           <StackPanel Orientation="Horizontal">

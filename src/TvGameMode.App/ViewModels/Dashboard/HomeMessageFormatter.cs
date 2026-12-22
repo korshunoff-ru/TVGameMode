@@ -2,7 +2,6 @@ using TvGameMode.App.Resources;
 using TvGameMode.Core.Coordination;
 using TvGameMode.Core.Domain;
 using TvGameMode.Core.Settings;
-using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.ViewModels.Dashboard;
 
@@ -12,7 +11,7 @@ public static class HomeMessageFormatter
         state switch
         {
             { IsSwitching: true } => new HomeMessage(SwitchingTitle(state.TargetMode), string.Empty),
-            { IsConfigured: false } => new HomeMessage(Strings.DashboardBannerTitle, MissingText(settings)),
+            { IsConfigured: false } => new HomeMessage(Strings.HomeNotConfigured, string.Empty),
             _ when NeedsConnection(settings) => new HomeMessage(ModeTitle(state.ActiveMode), Strings.HomeSteamLinkNeedsTv, HomeMessageTone.Warning),
             { Status: StatusKind.Warning } => new HomeMessage(ModeTitle(state.ActiveMode), Strings.HomeWarning, HomeMessageTone.Warning),
             { Status: StatusKind.Error } => new HomeMessage(ModeTitle(state.ActiveMode), Strings.HomeError, HomeMessageTone.Error),
@@ -31,7 +30,4 @@ public static class HomeMessageFormatter
             Mode.Tv => Strings.HomeOnTv,
             _ => Strings.HomeUnknown,
         };
-
-    private static string MissingText(AppSettings settings) =>
-        SetupBannerViewModel.FormatMissing(SettingsCompleteness.FindMissing(settings));
 }

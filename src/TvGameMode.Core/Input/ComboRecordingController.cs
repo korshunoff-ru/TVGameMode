@@ -30,6 +30,8 @@ public sealed class ComboRecordingController : IDisposable
 
     public Task? LastSaving { get; private set; }
 
+    public ComboRecordingMode Mode { get; private set; }
+
     public bool IsRecording => _recorder.IsRecording;
 
     public Combo Recorded => _recorder.Current;
@@ -40,7 +42,11 @@ public sealed class ComboRecordingController : IDisposable
 
     public bool HasGamepad => _gamepad.ListDevices().Count > 0;
 
-    public void Start() => _recorder.Start();
+    public void Start(ComboRecordingMode mode = ComboRecordingMode.Limited)
+    {
+        Mode = mode;
+        _recorder.Start(mode);
+    }
 
     public void Clear() => _recorder.Clear();
 

@@ -2,7 +2,6 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:TvGameMode.App.Controls"
-        xmlns:conv="clr-namespace:TvGameMode.App.Converters"
         xmlns:views="clr-namespace:TvGameMode.App.Views"
         Title="{DynamicResource Str_AppName}"
         Icon="Resources/App.ico"
@@ -22,7 +21,6 @@
     <KeyBinding Key="Escape" Command="{Binding GoBackCommand}" />
   </Window.InputBindings>
   <Window.Resources>
-    <conv:InverseBooleanToVisibilityConverter x:Key="InverseBool" />
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
   </Window.Resources>
   <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
@@ -67,6 +65,7 @@
                               SelectedValue="{Binding SelectedId, Mode=TwoWay}"
                               ToolTip="{DynamicResource Str_TooltipLanguage}" />
             <Button WindowChrome.IsHitTestVisibleInChrome="True" Command="{Binding Header.ToggleSettingsCommand}"
+                    Visibility="{Binding Header.IsSettingsAvailable, Converter={StaticResource BoolToVisibility}}"
                     ToolTip="{DynamicResource Str_TooltipSettings}">
               <Button.Style>
                 <Style TargetType="Button" BasedOn="{StaticResource WindowButtonStyle}">
@@ -95,9 +94,11 @@
 
       <Grid x:Name="ContentHost" Grid.Row="1">
         <views:DashboardView DataContext="{Binding Pages.Dashboard}"
-                             Visibility="{Binding DataContext.Pages.IsSettingsOpen, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InverseBool}}" />
+                             Visibility="{Binding DataContext.Pages.IsHomeOpen, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}" />
         <views:SettingsView DataContext="{Binding Pages.Settings}"
                             Visibility="{Binding DataContext.Pages.IsSettingsOpen, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}" />
+        <views:SetupWizardView DataContext="{Binding Pages.Wizard}"
+                               Visibility="{Binding DataContext.Pages.IsWizardOpen, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}" />
       </Grid>
 
       <c:ToastHost Grid.Row="1"

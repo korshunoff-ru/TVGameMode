@@ -1,0 +1,70 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:TvGameMode.App.Controls">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Tokens.xaml" />
+    <ResourceDictionary Source="Base.xaml" />
+    <ResourceDictionary Source="IconControl.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <Style x:Key="WizardTitleStyle" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+    <Setter Property="FontSize" Value="{StaticResource FontSizeWizardTitle}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,0,0,6" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style x:Key="PickIconStyle" TargetType="c:Icon" BasedOn="{StaticResource {x:Type c:Icon}}">
+    <Setter Property="Width" Value="34" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    <Setter Property="StrokeThickness" Value="1.3" />
+  </Style>
+
+  <Style x:Key="PickTitleStyle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="{StaticResource FontSizePickTitle}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,10,0,6" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style x:Key="PickLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource LabelTextStyle}">
+    <Setter Property="Margin" Value="0,8,0,5" />
+  </Style>
+
+  <Style x:Key="PickCardStyle" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource CardBrush}" />
+    <Setter Property="CornerRadius" Value="{StaticResource PopupRadius}" />
+    <Setter Property="Margin" Value="8,0" />
+    <Setter Property="Padding" Value="22" />
+  </Style>
+
+  <Style x:Key="PickStyle" TargetType="RadioButton">
+    <Setter Property="Background" Value="{StaticResource CardBrush}" />
+    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+    <Setter Property="Margin" Value="8,0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="GroupName" Value="SetupMethod" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource AccentFocusVisual}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="2"
+                  CornerRadius="{StaticResource PopupRadius}" Padding="22">
+            <ContentPresenter VerticalAlignment="Top" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Root" Property="Background" Value="{StaticResource SecondaryButtonBrush}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

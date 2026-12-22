@@ -16,8 +16,9 @@ public sealed partial class MainWindowViewModel
         _toastCenter = toastCenter;
         header.WindowActionRequested += (_, action) => WindowActionRequested?.Invoke(this, action);
         header.SettingsToggleRequested += (_, _) => pages.ToggleSettings();
-        pages.PropertyChanged += (_, _) => header.IsSettingsOpen = pages.IsSettingsOpen;
+        pages.PropertyChanged += (_, _) => ShowPage();
         pages.Dashboard.OpenSettingsRequested += (_, page) => pages.OpenSettings(page);
+        ShowPage();
     }
 
     public event EventHandler<WindowAction>? WindowActionRequested;
@@ -34,4 +35,10 @@ public sealed partial class MainWindowViewModel
 
     [RelayCommand]
     private void GoBack() => Pages.GoBack();
+
+    private void ShowPage()
+    {
+        Header.IsSettingsOpen = Pages.IsSettingsOpen;
+        Header.IsSettingsAvailable = !Pages.IsWizardOpen;
+    }
 }

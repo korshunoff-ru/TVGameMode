@@ -24,8 +24,17 @@ internal sealed class WasapiAudioService : IAudioService, IDisposable
 
     public event EventHandler? EndpointsChanged;
 
-    public IReadOnlyList<AudioEndpoint> ListEndpoints() =>
-        [.. _enumerator.EnumerateAudioEndPoints(DataFlow.Render, ListedStates).Select(Describe).OfType<AudioEndpoint>()];
+    public IReadOnlyList<AudioEndpoint> ListEndpoints()
+    {
+        var defaultId = FindDefaultId();
+        return
+        [
+            .. _enumerator.EnumerateAudioEndPoints(DataFlow.Render, ListedStates)
+                .Select(Describe)
+                .OfType<AudioEndpoint>()
+                .Select(endpoint => endpoint with { IsDefault = endpoint.Id.Value == defaultId }),
+        ];
+    }
 
     public AudioEndpoint? FindActive(AudioEndpointId id)
     {
@@ -50,6 +59,15 @@ internal sealed class WasapiAudioService : IAudioService, IDisposable
     {
         _enumerator.UnregisterEndpointNotificationCallback(_notifications);
         _enumerator.Dispose();
+    }
+
+    private string? FindDefaultId()
+    {
+        if (!_enumerator.HasDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia))
+            return null;
+
+        using var device = _enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+        return device.ID;
     }
 
     private static AudioEndpoint? Describe(MMDevice device) =>

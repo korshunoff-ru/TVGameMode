@@ -8,6 +8,7 @@ using TvGameMode.App.ViewModels.Dashboard;
 using TvGameMode.App.ViewModels.Gallery;
 using TvGameMode.App.ViewModels.Logs;
 using TvGameMode.App.ViewModels.Settings;
+using TvGameMode.App.ViewModels.Setup;
 using TvGameMode.App.ViewModels.Shell;
 using TvGameMode.App.ViewModels.SmartTv;
 using TvGameMode.App.ViewModels.Toasts;
@@ -41,6 +42,7 @@ public static class UiRegistration
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<LogsViewModel>())
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<TvDiscoveryViewModel>())
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<SmartTvViewModel>())
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<SetupWizardViewModel>())
             .AddSingleton<LanguageApplier>()
             .AddSingleton<LanguageBootstrapper>()
             .AddSingleton<LanguageSwitcher>()
@@ -57,7 +59,6 @@ public static class UiRegistration
 
     private static IServiceCollection AddDashboard(this IServiceCollection services) =>
         services
-            .AddSingleton<SetupBannerViewModel>()
             .AddSingleton<SceneViewModel>()
             .AddSingleton<SwitchPanelViewModel>()
             .AddSingleton<SwitchProgressViewModel>()
@@ -114,6 +115,9 @@ public static class UiRegistration
         services
             .AddSingleton<GamepadIndicatorViewModel>()
             .AddSingleton<HeaderViewModel>()
+            .AddSingleton<SetupScreensViewModel>()
+            .AddSingleton<SetupComboViewModel>()
+            .AddSingleton<SetupWizardViewModel>()
             .AddSingleton<ShellPagesViewModel>()
             .AddSingleton<MainWindowViewModel>()
             .AddSingleton<MainWindow>()

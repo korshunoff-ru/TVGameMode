@@ -14,6 +14,9 @@ public sealed partial class HeaderViewModel(
     [ObservableProperty]
     private bool _isSettingsOpen;
 
+    [ObservableProperty]
+    private bool _isSettingsAvailable = true;
+
     public event EventHandler<WindowAction>? WindowActionRequested;
 
     public event EventHandler? SettingsToggleRequested;

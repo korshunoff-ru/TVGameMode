@@ -73,16 +73,13 @@ public sealed partial class ComboPanelViewModel : ObservableObject, ILanguageAwa
     {
         IsRecording = _controller.IsRecording;
         var combo = IsRecording ? _controller.Recorded : _controller.Saved;
-        Buttons = IsRecording ? WithEmptySlots(ComboFormatter.Names(combo)) : ComboFormatter.Names(combo);
+        Buttons = IsRecording ? ComboFormatter.Slots(combo) : ComboFormatter.Names(combo);
         CanFinish = IsRecording && combo.IsAssigned;
         IsUnavailable = !IsRecording && !_gamepad.IsConnected;
         HintText = DescribeHint(combo);
         RecordCommand.NotifyCanExecuteChanged();
         DoneCommand.NotifyCanExecuteChanged();
     }
-
-    private static IReadOnlyList<string> WithEmptySlots(IReadOnlyList<string> names) =>
-        [.. names, .. Enumerable.Repeat(string.Empty, Math.Max(0, Combo.MaxButtons - names.Count))];
 
     private string DescribeHint(Combo combo)
     {
@@ -100,6 +97,9 @@ public sealed partial class ComboPanelViewModel : ObservableObject, ILanguageAwa
     private void OnFinished(ComboRecordingOutcome outcome)
     {
         Refresh();
+        if (_controller.Mode == ComboRecordingMode.Unlimited)
+            return;
+
         var message = outcome switch
         {
             ComboRecordingOutcome.TimedOut => new ToastMessage(ToastKind.Warning, Strings.ToastRecordingCancelledTitle, Strings.ToastRecordingTimeout),

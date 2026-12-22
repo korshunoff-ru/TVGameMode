@@ -451,7 +451,7 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Spec:** §4.1, §4.2.
   - **Depends on:** T-80
   - **Done when:** ViewModel tests for every state (PC, TV, unknown, switching, warning, error, no gamepad) are green; the screen was compared with the mockup.
-  - **Done:** `SceneView`, `SwitchPanelView`, the combination line and the compact language selector; the status bar, the profile cards and the Steam polling every 3 s (only the status bar used it) are removed. States were compared with the mockup by an off-screen render. An unconfigured app shows what is missing in the text slot until T-85 brings the wizard.
+  - **Done:** `SceneView`, `SwitchPanelView`, the combination line and the compact language selector; the status bar, the profile cards and the Steam polling every 3 s (only the status bar used it) are removed. States were compared with the mockup by an off-screen render.
   - **Not checked by eye:** the window on a real screen, the language popup, DPI other than 125%.
 
 - [x] **T-82 Settings shell: side navigation and saving at once**
@@ -480,12 +480,14 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Done:** `TvConnectionPanel` with the states search, choice, Platform-Tools, pairing and connected; the result of a check is shown in its row. Covered by `TvConnectionViewModelTests`.
   - **Not checked by hand:** search, pairing and checks on the Mi TV.
 
-- [ ] **T-85 First-run wizard**
+- [x] **T-85 First-run wizard**
   - **Why:** a banner with a list of missing fields leaves the user to search for them.
   - **What:** steps: connection method, screens and sound with automatic matching, combination, TV connection (can be skipped).
   - **Spec:** §3.3, §4.2.
   - **Depends on:** T-83, T-84
   - **Done when:** a clean config leads to a working setup without opening the settings; tests for both methods.
+  - **Done:** `SetupWizardViewModel` with the steps from `SetupSteps`; `DeviceMatcher` in `Core` fills only what is empty (the size comes from the EDID, the PC sound is the default device). With one display or without HDMI nothing is guessed and the step asks to choose. When the TV is connected with a cable, the last step also shows the HDMI input. The banner and its texts are removed. Compared with the mockup by an off-screen render.
+  - **Not checked by hand:** matching on real displays and recording from a real gamepad.
 
 - [x] **T-86 Section "App" and the GitHub link**
   - **Why:** a user requirement.

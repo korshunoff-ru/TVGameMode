@@ -162,30 +162,6 @@
   <data name="HdrOff" xml:space="preserve">
     <value>Выкл</value>
   </data>
-  <data name="DashboardBannerTitle" xml:space="preserve">
-    <value>Программа ещё не настроена</value>
-  </data>
-  <data name="DashboardBannerMissing" xml:space="preserve">
-    <value>Не хватает: {0}.</value>
-  </data>
-  <data name="DashboardBannerOpenSettings" xml:space="preserve">
-    <value>Открыть настройки</value>
-  </data>
-  <data name="MissingPcMonitor" xml:space="preserve">
-    <value>монитор ПК</value>
-  </data>
-  <data name="MissingTvMonitor" xml:space="preserve">
-    <value>дисплей ТВ</value>
-  </data>
-  <data name="MissingPcAudio" xml:space="preserve">
-    <value>звук ПК</value>
-  </data>
-  <data name="MissingTvAudio" xml:space="preserve">
-    <value>звук ТВ</value>
-  </data>
-  <data name="MissingCombo" xml:space="preserve">
-    <value>комбинация кнопок (на главном экране)</value>
-  </data>
   <data name="DashboardPcMode" xml:space="preserve">
     <value>Режим ПК</value>
   </data>
@@ -899,5 +875,89 @@
   </data>
   <data name="TvCommandFailed" xml:space="preserve">
     <value>Команда не выполнена. Подробности в журнале.</value>
+  </data>
+  <data name="WizardStep" xml:space="preserve">
+    <value>Шаг {0} из {1}</value>
+  </data>
+  <data name="WizardNext" xml:space="preserve">
+    <value>Далее</value>
+  </data>
+  <data name="WizardBack" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="WizardDone" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="WizardSkip" xml:space="preserve">
+    <value>Пропустить</value>
+  </data>
+  <data name="WizardConnectLater" xml:space="preserve">
+    <value>Подключу позже</value>
+  </data>
+  <data name="WizardMethodTitle" xml:space="preserve">
+    <value>Как подключён телевизор?</value>
+  </data>
+  <data name="WizardMethodLead" xml:space="preserve">
+    <value>Ответ можно изменить в любой момент.</value>
+  </data>
+  <data name="WizardHdmiTitle" xml:space="preserve">
+    <value>Кабелем HDMI</value>
+  </data>
+  <data name="WizardHdmiText" xml:space="preserve">
+    <value>Экран и звук целиком перейдут на телевизор. Лучшее качество и отклик.</value>
+  </data>
+  <data name="WizardSteamLinkTitle" xml:space="preserve">
+    <value>По сети, через Steam Link</value>
+  </data>
+  <data name="WizardSteamLinkText" xml:space="preserve">
+    <value>Кабель не нужен. Подойдёт Android TV с приложением Steam Link.</value>
+  </data>
+  <data name="WizardScreensTitle" xml:space="preserve">
+    <value>Всё определилось верно?</value>
+  </data>
+  <data name="WizardScreensLead" xml:space="preserve">
+    <value>Мы нашли экраны и подобрали к ним звук. Если перепутали, поменяйте их местами.</value>
+  </data>
+  <data name="WizardScreensChooseTitle" xml:space="preserve">
+    <value>Выберите экраны и звук</value>
+  </data>
+  <data name="WizardScreensChooseLead" xml:space="preserve">
+    <value>Не всё удалось определить. Проверьте, что телевизор включён и подключён, и выберите недостающее.</value>
+  </data>
+  <data name="WizardComputer" xml:space="preserve">
+    <value>Компьютер</value>
+  </data>
+  <data name="WizardScreen" xml:space="preserve">
+    <value>Экран</value>
+  </data>
+  <data name="WizardSwap" xml:space="preserve">
+    <value>Поменять местами</value>
+  </data>
+  <data name="WizardComboTitle" xml:space="preserve">
+    <value>Чем переключать?</value>
+  </data>
+  <data name="WizardComboLead" xml:space="preserve">
+    <value>Нажмите на геймпаде от двух до четырёх кнопок. Выберите сочетание, которое не встречается в играх.</value>
+  </data>
+  <data name="WizardComboExample" xml:space="preserve">
+    <value>Например, LB, RB и Start</value>
+  </data>
+  <data name="WizardConnectTitleHdmi" xml:space="preserve">
+    <value>Включать телевизор автоматически?</value>
+  </data>
+  <data name="WizardConnectTitleSteamLink" xml:space="preserve">
+    <value>Подключите телевизор</value>
+  </data>
+  <data name="WizardConnectLeadHdmi" xml:space="preserve">
+    <value>Программа сможет сама включить телевизор и открыть нужный вход. Этот шаг можно пропустить.</value>
+  </data>
+  <data name="WizardConnectLeadSteamLink" xml:space="preserve">
+    <value>Программа сама откроет на нём Steam Link. Приложение должно быть установлено и один раз подключено к этому компьютеру.</value>
+  </data>
+  <data name="HomeNotConfigured" xml:space="preserve">
+    <value>Программа ещё не настроена</value>
+  </data>
+  <data name="WizardComboHold" xml:space="preserve">
+    <value>Удерживайте их {0:0.#} с, чтобы переключиться</value>
   </data>
 </root>

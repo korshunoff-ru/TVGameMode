@@ -28,5 +28,11 @@ public static class ComboFormatter
     public static IReadOnlyList<string> Names(Combo combo) =>
         [.. ButtonNames.Where(entry => combo.Buttons.HasFlag(entry.Button)).Select(entry => entry.Name)];
 
+    public static IReadOnlyList<string> Slots(Combo combo)
+    {
+        var names = Names(combo);
+        return [.. names, .. Enumerable.Repeat(string.Empty, Math.Max(0, Combo.MaxButtons - names.Count))];
+    }
+
     public static string Text(Combo combo) => string.Join(" + ", Names(combo));
 }

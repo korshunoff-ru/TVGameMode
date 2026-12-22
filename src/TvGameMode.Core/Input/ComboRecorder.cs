@@ -15,6 +15,7 @@ public sealed class ComboRecorder : IDisposable
     private readonly PressedButtons _pressed = new();
     private readonly ITimer _idleTimer;
     private GamepadButtons _recorded;
+    private TimeSpan _timeout = IdleTimeout;
 
     public ComboRecorder(IGamepadService gamepad, ISettingsAccessor settings, ComboDetector detector, TimeProvider time)
     {
@@ -33,14 +34,15 @@ public sealed class ComboRecorder : IDisposable
 
     public Combo Current => new(_recorded);
 
-    public void Start()
+    public void Start(ComboRecordingMode mode = ComboRecordingMode.Limited)
     {
         lock (_gate)
         {
+            _timeout = mode == ComboRecordingMode.Limited ? IdleTimeout : Timeout.InfiniteTimeSpan;
             _recorded = GamepadButtons.None;
             IsRecording = true;
             _detector.Suspend();
-            _idleTimer.Change(IdleTimeout, Timeout.InfiniteTimeSpan);
+            _idleTimer.Change(_timeout, Timeout.InfiniteTimeSpan);
         }
 
         Changed?.Invoke(this, Current);
@@ -54,7 +56,7 @@ public sealed class ComboRecorder : IDisposable
                 return;
 
             _recorded = GamepadButtons.None;
-            _idleTimer.Change(IdleTimeout, Timeout.InfiniteTimeSpan);
+            _idleTimer.Change(_timeout, Timeout.InfiniteTimeSpan);
         }
 
         Changed?.Invoke(this, Current);
@@ -103,7 +105,7 @@ public sealed class ComboRecorder : IDisposable
         }
 
         if (before != _recorded)
-            _idleTimer.Change(IdleTimeout, Timeout.InfiniteTimeSpan);
+            _idleTimer.Change(_timeout, Timeout.InfiniteTimeSpan);
 
         return before != _recorded;
     }

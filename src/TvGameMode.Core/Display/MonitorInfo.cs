@@ -9,4 +9,9 @@ public sealed record MonitorInfo(
     VideoMode NativeMode,
     bool SupportsHdr,
     IReadOnlyList<VideoMode> Modes,
-    string? EdidCode = null);
+    string? EdidCode = null)
+{
+    public const string HdmiConnector = "HDMI";
+
+    public int DiagonalCentimeters { get; init; }
+}

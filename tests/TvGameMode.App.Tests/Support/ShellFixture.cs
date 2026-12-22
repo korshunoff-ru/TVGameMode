@@ -7,6 +7,7 @@ using TvGameMode.App.Services;
 using TvGameMode.App.ViewModels.Dashboard;
 using TvGameMode.App.ViewModels.Logs;
 using TvGameMode.App.ViewModels.Settings;
+using TvGameMode.App.ViewModels.Setup;
 using TvGameMode.App.ViewModels.Shell;
 using TvGameMode.App.ViewModels.SmartTv;
 using TvGameMode.App.ViewModels.Toasts;
@@ -47,10 +48,9 @@ public sealed class ShellFixture : IDisposable
         _recorder = new ComboRecorder(Gamepad, Coordinator.Store, _detector, Time);
         Recording = new ComboRecordingController(_recorder, Coordinator.Store, Gamepad, Coordinator.Coordinator);
         Combo = new ComboPanelViewModel(Recording, Coordinator.Coordinator, Indicator, Toasts, Ui);
-        Banner = new SetupBannerViewModel(Coordinator.Store, Ui);
         Scene = new SceneViewModel(Coordinator.Coordinator, Coordinator.Store, Ui);
         Panel = new SwitchPanelViewModel(Coordinator.Coordinator, Coordinator.Store, Ui);
-        Dashboard = new DashboardViewModel(Banner, Scene, Panel, new SwitchProgressViewModel(Coordinator.Coordinator, Ui), Combo);
+        Dashboard = new DashboardViewModel(Scene, Panel, new SwitchProgressViewModel(Coordinator.Coordinator, Ui), Combo);
         RefreshDevices();
         var saver = new SettingsSaver(Coordinator.Store, Coordinator.Coordinator, Autostart, Toasts, NullLogger<SettingsSaver>.Instance);
         Session = new SettingsSession(Coordinator.Store, saver, CreateValidator(), Ui);
@@ -76,7 +76,8 @@ public sealed class ShellFixture : IDisposable
         LogFiles = new LogFileService(new AppDirectories(LogDirectory, LogDirectory), Folders, NullLogger<LogFileService>.Instance);
         Logs = new LogsViewModel(new LogFeed(LogBuffer, Ui), LogFiles, Clipboard, Time);
         Settings = new SettingsViewModel(Session, new SettingsPages(PlayOnTv, BackToPc, TvConnection, AppPage, Logs));
-        Pages = new ShellPagesViewModel(Dashboard, Settings, Coordinator.Coordinator, Ui);
+        var wizard = new SetupWizardViewModel(Session, new SetupScreensViewModel(Session, Catalog, Devices), new SetupComboViewModel(Recording, Indicator, Ui), TvConnection);
+        Pages = new ShellPagesViewModel(Dashboard, Settings, wizard, Coordinator.Coordinator, Ui);
         Window = new MainWindowViewModel(Header, Pages, Toasts);
         Tray = new TrayViewModel(new TrayMenuActions(Window, Coordinator.Coordinator, Lifecycle), Coordinator.Coordinator, Coordinator.Store, Ui);
     }
@@ -116,8 +117,6 @@ public sealed class ShellFixture : IDisposable
     public ComboRecordingController Recording { get; }
 
     public ComboPanelViewModel Combo { get; }
-
-    public SetupBannerViewModel Banner { get; }
 
     public SceneViewModel Scene { get; }
 

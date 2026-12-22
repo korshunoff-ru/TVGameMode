@@ -1,5 +1,6 @@
 using TvGameMode.Core.Display;
 using TvGameMode.Core.Domain;
+using TvGameMode.Platform.Display.Edid;
 using TvGameMode.Platform.Display.Native;
 using Windows.Win32.Devices.Display;
 
@@ -28,7 +29,10 @@ internal static class MonitorDescriber
             modes.Native,
             HdrController.IsSupported(facts.Key),
             modes.Supported,
-            EdidCodes.Create(facts.Name.edidManufactureId, facts.Name.edidProductCodeId));
+            EdidCodes.Create(facts.Name.edidManufactureId, facts.Name.edidProductCodeId))
+        {
+            DiagonalCentimeters = EdidSize.DiagonalCentimeters(EdidRegistry.Read(facts.Id.Value)),
+        };
 
     private static string FriendlyName(DISPLAYCONFIG_TARGET_DEVICE_NAME name) =>
         name.monitorFriendlyDeviceName.ToString() is { Length: > 0 } text ? text : UnknownName;

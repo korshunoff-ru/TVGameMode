@@ -22,12 +22,15 @@ public sealed class DevicesViewModel : ObservableObject
         PcProfile = profiles.Create(Mode.Pc);
         TvProfile = profiles.Create(Mode.Tv);
         RefreshCommand = new AsyncRelayCommand(catalog.RefreshQuietlyAsync);
+        SwapCommand = new RelayCommand(Swap);
         session.Changed += (_, _) => Refresh();
         catalog.Changed += (_, _) => Refresh();
         Refresh();
     }
 
     public AsyncRelayCommand RefreshCommand { get; }
+
+    public RelayCommand SwapCommand { get; }
 
     public ProfileEditorViewModel PcProfile { get; }
 
@@ -48,6 +51,17 @@ public sealed class DevicesViewModel : ObservableObject
         get => _session.Current.Displays.Tv?.Id.Value;
         set => SelectMonitor(value, selection => _session.Current.Displays with { Tv = selection });
     }
+
+    private void Swap() =>
+        _session.Update(settings => DraftNormalizer.Normalize(WithSwappedRoles(settings), _catalog.Monitors));
+
+    private static AppSettings WithSwappedRoles(AppSettings settings) =>
+        settings with
+        {
+            Displays = new DisplayAssignment { Pc = settings.Displays.Tv, Tv = settings.Displays.Pc },
+            PcProfile = settings.PcProfile with { Audio = settings.TvProfile.Audio },
+            TvProfile = settings.TvProfile with { Audio = settings.PcProfile.Audio },
+        };
 
     private void SelectMonitor(string? id, Func<MonitorSelection, DisplayAssignment> assign)
     {

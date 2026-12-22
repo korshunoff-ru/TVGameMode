@@ -16,14 +16,11 @@ public sealed class DashboardStateTests : IDisposable
     public void Dispose() => _fixture.Dispose();
 
     [Fact]
-    public async Task Unconfigured_dashboard_names_the_missing_items_and_blocks_switching()
+    public async Task Unconfigured_dashboard_blocks_switching()
     {
         await MakeUnconfiguredAsync();
 
-        _fixture.Banner.IsVisible.ShouldBeTrue();
-        _fixture.Panel.Message.Title.ShouldBe(Strings.DashboardBannerTitle);
-        _fixture.Panel.Message.Text.ShouldContain(Strings.MissingPcMonitor);
-        _fixture.Panel.Message.Text.ShouldContain(Strings.MissingCombo);
+        _fixture.Panel.Message.Title.ShouldBe(Strings.HomeNotConfigured);
         _fixture.Panel.ToggleCommand.CanExecute(null).ShouldBeFalse();
         _fixture.Panel.SwitchToTvCommand.CanExecute(null).ShouldBeFalse();
     }
@@ -37,7 +34,6 @@ public sealed class DashboardStateTests : IDisposable
         _fixture.Panel.MainText.ShouldBe(Strings.HomePlayOnTv);
         _fixture.Panel.ReapplyText.ShouldBe(Strings.HomeReapplyPc);
         _fixture.Panel.ToggleCommand.CanExecute(null).ShouldBeTrue();
-        _fixture.Banner.IsVisible.ShouldBeFalse();
     }
 
     [Fact]
