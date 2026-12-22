@@ -554,7 +554,8 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Spec:** §3.1, §3.4, §4.1, §4.2a, §4.3, §4.5.
   - **Depends on:** T-92
   - **Done when:** tests for every item; the notice window has no logic to test.
-  - **Not checked by hand:** the notice in a real session, a real update through the button (there is no newer release yet).
+  - **Verified:** the wizard, the summary, the PC mode and the notice near the tray in the real app.
+  - **Not checked by hand:** a real update through the button (there is no newer release yet).
 
 - [x] **T-94 Steam Link chosen after the HDMI wizard is not saved**
   - **Why:** a user report: the choice in "Play on TV" returned to HDMI after leaving the settings. The finished wizard stayed on the fourth step, the Steam Link path has only three, and the exception interrupted saving.
@@ -562,6 +563,13 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Spec:** §4.2a, §4.3.
   - **Depends on:** T-85
   - **Done when:** a test: Steam Link chosen in the settings right after the HDMI wizard is stored.
+  - **Verified:** the same path in the real app, the choice stays after reopening the settings.
+
+- [x] **T-95 Documents and screenshots of the new version**
+  - **Why:** a user request: README, the other documents and the screenshots described the previous version.
+  - **What:** both READMEs, the release notes, the issue template, `CONTRIBUTING.md`, `SECURITY.md`; `build/capture-screenshots.ps1` also takes the welcome screen and shows a connected demo TV.
+  - **Depends on:** T-93, T-94
+  - **Done when:** the screenshots are taken from the released build of the app.
 
 ---
 

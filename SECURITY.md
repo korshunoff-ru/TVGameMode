@@ -12,4 +12,4 @@ Describe what you found, how to reproduce it and which version is affected. You 
 
 ## What the app handles
 
-The app stores the TV authorization mark encrypted with DPAPI for the current Windows user, and never writes the ADB pairing code to the log. It makes network requests only to the TV you configure and, on demand, to `dl.google.com` to download Android Platform-Tools. It has no telemetry.
+The app stores the TV authorization mark encrypted with DPAPI for the current Windows user, and never writes the ADB pairing code to the log. It makes network requests only to the TV you configure, to `github.com` to check for updates and download them, and, on demand, to `dl.google.com` to download Android Platform-Tools. It has no telemetry.

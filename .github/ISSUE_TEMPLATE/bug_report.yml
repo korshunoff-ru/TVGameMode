@@ -40,5 +40,5 @@ body:
     id: log
     attributes:
       label: Log
-      description: Settings → Logs → Copy. Secrets (keys, tokens, pairing codes) are never written to the log, but remove IP and MAC addresses if you prefer.
+      description: Settings → Log → Copy. Secrets (keys, tokens, pairing codes) are never written to the log, but remove IP and MAC addresses if you prefer.
       render: text

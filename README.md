@@ -66,7 +66,7 @@ Install [Steam Link](https://play.google.com/store/apps/details?id=com.valvesoft
 - **Steam Link** (optional): play on the TV over the network, without a cable and without switching the PC screens.
 - **Smart TV control over the network** (optional): power on (Wake-on-LAN or ADB), HDMI input selection, power off. Pairing is done from the UI.
 - **Tray and autostart.** Mode menu, switching animation, start minimized.
-- **Automatic updates** (portable build). New versions are downloaded from GitHub Releases, checked against their SHA-256 file and installed on restart. Turned off with one checkbox in **Settings → App**.
+- **Automatic updates** (portable build). New versions are downloaded from GitHub Releases, checked against their SHA-256 file and installed on the next start, or at once with the **Update** button in the window header. With automatic updates turned off in **Settings → App**, a new version is only offered.
 - **Notifications, log and TV discovery.** Structured log on its own page in the settings, TV discovery via SSDP/mDNS/ARP, and automatic IP update when your router hands out a new address.
 
 ## Supported TVs
@@ -92,11 +92,17 @@ Requirements: Windows 10 22H2 or Windows 11, x64.
 
 ## Quick start
 
-1. Start the app. The first-run wizard finds the monitor, the TV and their sound devices by itself: check that they are right.
+1. Start the app and press **Get started**. The first-run wizard finds the monitor, the TV and their sound devices by itself: check that they are right.
 2. Hold the **button combination** on the gamepad (for example `Back + Start`), and the wizard records it.
-3. Optionally connect the TV over the network, so that the app can turn it on and open the right HDMI input. This step can be skipped and done later in **Settings → TV connection**.
+3. Optionally connect the TV over the network, so that the app can turn it on and open the right HDMI input. If the TV already allows this PC, no pairing code is asked. This step can be skipped and done later in **Settings → TV connection**.
 
-That is all: the combination works right away. Settings are stored as soon as you change them, there is no Save button.
+The last screen sums up what was set up, and the combination works right away.
+
+![The first screen of the app](docs/images/en/welcome.png)
+
+Settings are stored as soon as you change them, there is no Save button. Changes of screens, sound and volume take effect on the next switch; to apply them at once, press **Reapply PC mode** or **Reapply TV mode** on the main screen.
+
+The `✕` button hides the app to the tray, where it keeps listening to the gamepad. To close it completely, right-click the tray icon and choose **Exit**.
 
 ![Settings: TV connection](docs/images/en/settings-tv-connection.png)
 
@@ -140,8 +146,6 @@ Dependencies point one way: `App → Core ← Platform.* / Tv.*`. `Core` knows n
 **Stack:** C# 14, .NET 10, WPF, CommunityToolkit.Mvvm, Microsoft.Extensions.Hosting, SDL3, NAudio.Wasapi, CsWin32, H.NotifyIcon.Wpf, Serilog.
 
 ## Documentation
-
-The project documents are written in Russian.
 
 | File | Contents |
 | :--- | :--- |

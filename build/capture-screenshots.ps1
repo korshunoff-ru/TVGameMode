@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Executable) { $Executable = Join-Path $root "artifacts/latest/portable/TvGameMode.App.exe" }
 
-Add-Type -AssemblyName System.Drawing, UIAutomationClient, UIAutomationTypes
+Add-Type -AssemblyName System.Drawing, System.Security, UIAutomationClient, UIAutomationTypes
 Add-Type @"
 using System; using System.Runtime.InteropServices;
 public static class Win {
@@ -30,22 +30,36 @@ public static class Win {
 [Win]::SetProcessDPIAware() | Out-Null
 
 $HwndTopmost = [IntPtr](-1)
-$HwndNoTopmost = [IntPtr](-2)
 $NoMoveNoSizeFlags = 0x0003
 $AncestorRoot = 2
 $LogicalWindowWidth = 880
+$DemoTvIp = "192.168.1.50"
 
-function New-DemoConfig([string]$language, [string]$directory) {
+function Protect-DemoPairing {
+    $json = "{`"android@$DemoTvIp`":`"demo`"}"
+    $bytes = [System.Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes($json), $null, "CurrentUser")
+    [Convert]::ToBase64String($bytes)
+}
+
+function New-DemoConfig([string]$language, [string]$directory, [bool]$isConfigured) {
     $config = Get-Content -Raw -Encoding UTF8 $SourceConfig | ConvertFrom-Json
     $config.smartTv.name = "Living Room TV"
-    $config.smartTv.ip = "192.168.1.50"
+    $config.smartTv.ip = $DemoTvIp
     $config.smartTv.mac = "AA:BB:CC:DD:EE:FF"
     $config.smartTv.uuid = "00000000-0000-0000-0000-000000000000"
     $config.app.autostart = $false
     $config.app.startMinimized = $false
     $config.app | Add-Member -NotePropertyName autoUpdate -NotePropertyValue $false -Force
     $config.app | Add-Member -NotePropertyName language -NotePropertyValue $language -Force
-    $config.PSObject.Properties.Remove("secrets")
+    $config.smartTv.steamLink = $false
+    $config | Add-Member -NotePropertyName secrets -NotePropertyValue (Protect-DemoPairing) -Force
+    if ($language -eq "en") { $config.profiles.pc.audio.name = "Headphones" }
+    if (-not $isConfigured) {
+        $config.displays.pc = $null
+        $config.displays.tv = $null
+        $config.profiles.pc.audio = $null
+        $config.profiles.tv.audio = $null
+    }
     New-Item -ItemType Directory -Force (Join-Path $directory "data"), (Join-Path $directory "logs") | Out-Null
     $config | ConvertTo-Json -Depth 20 | Set-Content -Encoding UTF8 (Join-Path $directory "data/config.json")
 }
@@ -90,10 +104,10 @@ function Click-Text([IntPtr]$handle, [string]$text) {
     Click-InWindow $handle ([int]($box.X + $box.Width / 2)) ([int]($box.Y + $box.Height / 2))
 }
 
-foreach ($language in $Languages) {
+function Invoke-Application([string]$language, [bool]$isConfigured, [scriptblock]$capture) {
     $workDirectory = Join-Path ([IO.Path]::GetTempPath()) "tvgm-shots-$language"
     if (Test-Path $workDirectory) { Remove-Item $workDirectory -Recurse -Force }
-    New-DemoConfig $language $workDirectory
+    New-DemoConfig $language $workDirectory $isConfigured
     $env:DataDirectory = Join-Path $workDirectory "data"
     $env:LogDirectory = Join-Path $workDirectory "logs"
     $process = Start-Process -FilePath $Executable -PassThru
@@ -101,31 +115,38 @@ foreach ($language in $Languages) {
         $deadline = (Get-Date).AddSeconds(30)
         while ($process.MainWindowHandle -eq 0 -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 300; $process.Refresh() }
         if ($process.MainWindowHandle -eq 0) { throw "The application window did not appear" }
-        Start-Sleep -Seconds 4
+        Start-Sleep -Seconds 2
         $handle = $process.MainWindowHandle
         [Win]::SetWindowPos($handle, $HwndTopmost, 0, 0, 0, 0, $NoMoveNoSizeFlags) | Out-Null
         [Win]::SetForegroundWindow($handle) | Out-Null
         Start-Sleep -Milliseconds 800
-
-        $target = Join-Path $root "$OutputDirectory/$language"
-        New-Item -ItemType Directory -Force $target | Out-Null
-        Save-Window $handle (Join-Path $target "dashboard.png")
-
-        $rect = New-Object Win+Rect
-        [Win]::GetWindowRect($handle, [ref]$rect) | Out-Null
-        $scale = ($rect.Right - $rect.Left) / $LogicalWindowWidth
-        Click-InWindow $handle ([int]($rect.Right - 100 * $scale)) ([int]($rect.Top + 26 * $scale))
-        Save-Window $handle (Join-Path $target "settings-play-on-tv.png")
-
-        Click-Text $handle (Read-Label $language "PageBackToPc")
-        Save-Window $handle (Join-Path $target "settings-back-to-pc.png")
-
-        Click-Text $handle (Read-Label $language "PageTvConnection")
-        Save-Window $handle (Join-Path $target "settings-tv-connection.png")
-        Write-Host "Captured $language into $target"
+        & $capture $handle
     }
     finally {
-        if (-not $process.HasExited) { [Win]::SetWindowPos($process.MainWindowHandle, $HwndNoTopmost, 0, 0, 0, 0, $NoMoveNoSizeFlags) | Out-Null; Stop-Process -Id $process.Id -Force }
+        if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force; $process.WaitForExit() }
         Remove-Item $workDirectory -Recurse -Force -ErrorAction SilentlyContinue
     }
+}
+
+function Save-Settings([IntPtr]$handle, [string]$language, [string]$target) {
+    Save-Window $handle (Join-Path $target "dashboard.png")
+    $rect = New-Object Win+Rect
+    [Win]::GetWindowRect($handle, [ref]$rect) | Out-Null
+    $scale = ($rect.Right - $rect.Left) / $LogicalWindowWidth
+    Click-InWindow $handle ([int]($rect.Right - 100 * $scale)) ([int]($rect.Top + 26 * $scale))
+    Save-Window $handle (Join-Path $target "settings-play-on-tv.png")
+    Click-Text $handle (Read-Label $language "PageTvConnection")
+    Save-Window $handle (Join-Path $target "settings-tv-connection.png")
+}
+
+function Save-Wizard([IntPtr]$handle, [string]$target) {
+    Save-Window $handle (Join-Path $target "welcome.png")
+}
+
+foreach ($language in $Languages) {
+    $target = Join-Path $root "$OutputDirectory/$language"
+    New-Item -ItemType Directory -Force $target | Out-Null
+    Invoke-Application $language $true { param($handle) Save-Settings $handle $language $target }
+    Invoke-Application $language $false { param($handle) Save-Wizard $handle $target }
+    Write-Host "Captured $language into $target"
 }
