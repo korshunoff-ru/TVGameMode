@@ -1,5 +1,6 @@
 using TvGameMode.Core.Domain;
 using TvGameMode.Core.Results;
+using TvGameMode.Core.Steam;
 using TvGameMode.Core.Switching;
 using TvGameMode.Core.Tests.Support;
 using TvGameMode.Core.Validation;
@@ -48,6 +49,21 @@ public sealed class SwitchSteamLinkTests
 
         _fixture.Display.Applied.ShouldBeEmpty();
         _fixture.Tv.SourceControl.Restored.ShouldBe([Core.Tv.TvSource.Hdmi(1)]);
+    }
+
+    [Fact]
+    public async Task Switching_back_to_pc_leaves_the_stream_before_closing_big_picture()
+    {
+        _fixture.Settings = _fixture.Settings with
+        {
+            PreviousTvSource = Core.Tv.TvSource.Hdmi(1),
+            Steam = _fixture.Settings.Steam with { CloseBigPictureOnPc = true },
+        };
+        _fixture.Steam.State = SteamState.BigPicture;
+
+        await _fixture.RunAsync(Mode.Pc);
+
+        _fixture.Log.Entries.ShouldBe(["tv.source.restore", "steam.close-bp"]);
     }
 
     [Fact]
