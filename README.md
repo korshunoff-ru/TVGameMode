@@ -10,6 +10,9 @@ English · **[Русский](README.ru.md)**
 ![.NET 10](https://img.shields.io/badge/.NET-10_LTS-512BD4)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 ![WPF](https://img.shields.io/badge/UI-WPF-1A9FFF)
+![Release](https://img.shields.io/github/v/release/korshunoff-ru/TVGameMode?include_prereleases)
+![Downloads](https://img.shields.io/github/downloads/korshunoff-ru/TVGameMode/total)
+![License: MIT](https://img.shields.io/github/license/korshunoff-ru/TVGameMode)
 
 </div>
 
@@ -64,14 +67,16 @@ If you have webOS or Tizen and something does not work, open an issue with the l
 
 ## Installation
 
-Prebuilt packages will appear under Releases. Until then you can build them yourself:
+**[Download the latest portable build from Releases](https://github.com/korshunoff-ru/TVGameMode/releases/latest)**, unzip it and run `TvGameMode.App.exe`. No installation and no .NET are required. The build is not code-signed, so Windows SmartScreen may warn on the first start: click **More info** → **Run anyway**. The `.sha256` file next to the archive lets you verify the download.
+
+You can also build the packages yourself:
 
 ```powershell
 build\publish-portable.ps1        # portable: self-contained single-file ZIP in artifacts\
 build\build-installer.ps1         # Inno Setup 6 installer (Inno Setup must be installed)
 ```
 
-The portable build needs no .NET: unzip and run `TvGameMode.App.exe`. The installer is framework-dependent and downloads the .NET 10 Desktop Runtime when it is missing.
+The installer is framework-dependent and downloads the .NET 10 Desktop Runtime when it is missing.
 
 Requirements: Windows 10 22H2 or Windows 11, x64.
 
