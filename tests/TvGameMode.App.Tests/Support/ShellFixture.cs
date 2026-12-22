@@ -78,7 +78,7 @@ public sealed class ShellFixture : IDisposable
         LogFiles = new LogFileService(new AppDirectories(LogDirectory, LogDirectory, LogDirectory), Folders, NullLogger<LogFileService>.Instance);
         Logs = new LogsViewModel(new LogFeed(LogBuffer, Ui), LogFiles, Clipboard, Time);
         Settings = new SettingsViewModel(Session, new SettingsPages(PlayOnTv, BackToPc, TvConnection, AppPage, Logs));
-        var wizard = new SetupWizardViewModel(Session, new SetupScreensViewModel(Session, Catalog, Devices), new SetupComboViewModel(Recording, Indicator, Ui), TvConnection);
+        var wizard = new SetupWizardViewModel(Session, new SetupPages(new WelcomeViewModel(Time, Ui), new SetupScreensViewModel(Session, Catalog, Devices), new SetupComboViewModel(Recording, Indicator, Ui), TvConnection));
         Pages = new ShellPagesViewModel(Dashboard, Settings, wizard, Coordinator.Coordinator, Ui);
         Window = new MainWindowViewModel(Header, Pages, Toasts);
         Tray = new TrayViewModel(new TrayMenuActions(Window, Coordinator.Coordinator, Lifecycle), Coordinator.Coordinator, Coordinator.Store, Ui);

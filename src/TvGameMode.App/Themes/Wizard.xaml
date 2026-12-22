@@ -5,6 +5,7 @@
     <ResourceDictionary Source="Tokens.xaml" />
     <ResourceDictionary Source="Base.xaml" />
     <ResourceDictionary Source="IconControl.xaml" />
+    <ResourceDictionary Source="Settings.xaml" />
   </ResourceDictionary.MergedDictionaries>
 
   <Style x:Key="WizardTitleStyle" TargetType="TextBlock">
@@ -13,6 +14,32 @@
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Margin" Value="0,0,0,6" />
     <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <Style x:Key="WelcomeTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource WizardTitleStyle}">
+    <Setter Property="FontSize" Value="{StaticResource FontSizeWelcomeTitle}" />
+    <Setter Property="Margin" Value="0,0,0,8" />
+    <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+
+  <Style x:Key="WelcomeLeadStyle" TargetType="TextBlock" BasedOn="{StaticResource PageLeadStyle}">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="MaxWidth" Value="500" />
+    <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+
+  <Style x:Key="WelcomeTextStyle" TargetType="StackPanel">
+    <Style.Triggers>
+      <Trigger Property="IsVisible" Value="True">
+        <Trigger.EnterActions>
+          <BeginStoryboard>
+            <Storyboard>
+              <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.7" />
+            </Storyboard>
+          </BeginStoryboard>
+        </Trigger.EnterActions>
+      </Trigger>
+    </Style.Triggers>
   </Style>
 
   <Style x:Key="PickIconStyle" TargetType="c:Icon" BasedOn="{StaticResource {x:Type c:Icon}}">

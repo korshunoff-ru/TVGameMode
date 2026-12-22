@@ -978,4 +978,13 @@
   <data name="TrayMenuToTv" xml:space="preserve">
     <value>To TV</value>
   </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Your PC games on the big screen</value>
+  </data>
+  <data name="WelcomeLead" xml:space="preserve">
+    <value>Hold a few buttons on the gamepad, and the game moves to the TV. Hold them again, and everything returns to the computer.</value>
+  </data>
+  <data name="WelcomeStart" xml:space="preserve">
+    <value>Get started</value>
+  </data>
 </root>

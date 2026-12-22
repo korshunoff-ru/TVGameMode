@@ -115,6 +115,8 @@ public static class UiRegistration
         services
             .AddSingleton<GamepadIndicatorViewModel>()
             .AddSingleton<HeaderViewModel>()
+            .AddSingleton<WelcomeViewModel>()
+            .AddSingleton<SetupPages>()
             .AddSingleton<SetupScreensViewModel>()
             .AddSingleton<SetupComboViewModel>()
             .AddSingleton<SetupWizardViewModel>()

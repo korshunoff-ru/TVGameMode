@@ -173,6 +173,8 @@ With Steam Link (§5.1a) only the button combination is required. Smart TV and S
 ### 4.2a. First-run wizard
 Shown instead of the main screen while the app is not configured (§3.3). The step number and the total are shown. `Back` returns to the previous step, the choices are kept.
 
+It opens with a welcome screen: the scene of §4.2, where the picture moves between the computer and the TV, one sentence about the app and `Get started`. The welcome screen is not counted as a step.
+
 * **HDMI cable:** connection method → screens and sound → combination → TV connection.
 * **Steam Link:** connection method → TV connection → combination.
 

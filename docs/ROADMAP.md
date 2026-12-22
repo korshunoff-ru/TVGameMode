@@ -531,6 +531,15 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Done when:** tests of the naming rule; `sandbox gamepad watch` shows the real name.
   - **Verified:** `sandbox gamepad watch` with an 8BitDo Ultimate 2 Wireless gives `8BitDo Ultimate 2 Wireless Controller for PC`. **Not verified:** other gamepads and Bluetooth, where the driver name stays.
 
+- [x] **T-91 Welcome screen**
+  - **Why:** a user request: the first run started with a question, without saying what the app does.
+  - **What:** a screen before the first step of the wizard: the animated scene of the main screen, a short explanation and `Get started`.
+  - **Spec:** §4.2a.
+  - **Depends on:** T-85
+  - **Done when:** tests: the welcome screen precedes the first step, the animation stops after the start.
+  - **Done:** also fixed in the shared scene: a screen that lost the picture stayed lit, because WPF skips the exit animation of a data trigger when the whole data object is replaced.
+  - **Not checked by hand:** the animation in a real window; the look was checked by an off-screen render.
+
 ---
 
 ## Open questions

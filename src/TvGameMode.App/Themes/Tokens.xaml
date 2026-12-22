@@ -113,6 +113,7 @@
 
   <sys:Double x:Key="FontSizeHeadline">26</sys:Double>
   <sys:Double x:Key="FontSizeWizardTitle">27</sys:Double>
+  <sys:Double x:Key="FontSizeWelcomeTitle">34</sys:Double>
   <sys:Double x:Key="FontSizePickTitle">16</sys:Double>
   <sys:Double x:Key="FontSizePageTitle">23</sys:Double>
   <sys:Double x:Key="FontSizeMainButton">17</sys:Double>

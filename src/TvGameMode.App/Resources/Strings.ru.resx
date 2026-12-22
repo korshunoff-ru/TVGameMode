@@ -978,4 +978,13 @@
   <data name="TrayMenuToTv" xml:space="preserve">
     <value>На ТВ</value>
   </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Игры с компьютера на большом экране</value>
+  </data>
+  <data name="WelcomeLead" xml:space="preserve">
+    <value>Зажмите кнопки на геймпаде, и игра перейдёт на телевизор. Зажмите ещё раз, и всё вернётся на компьютер.</value>
+  </data>
+  <data name="WelcomeStart" xml:space="preserve">
+    <value>Начать</value>
+  </data>
 </root>

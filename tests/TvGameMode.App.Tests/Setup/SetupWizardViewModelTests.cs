@@ -32,6 +32,32 @@ public sealed class SetupWizardViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task Welcome_screen_comes_before_the_first_step()
+    {
+        await StartCleanAsync(skipWelcome: false);
+        Wizard.IsWelcome.ShouldBeTrue();
+
+        Wizard.StartCommand.Execute(null);
+
+        Wizard.IsWelcome.ShouldBeFalse();
+        Wizard.Step.ShouldBe(SetupStep.Method);
+    }
+
+    [Fact]
+    public async Task Welcome_picture_moves_to_the_tv_and_back_until_the_start()
+    {
+        await StartCleanAsync(skipWelcome: false);
+        Wizard.Welcome.Pc.IsLit.ShouldBeTrue();
+
+        _fixture.Time.Advance(TimeSpan.FromSeconds(3));
+        Wizard.Welcome.Tv.IsLit.ShouldBeTrue();
+        Wizard.StartCommand.Execute(null);
+        _fixture.Time.Advance(TimeSpan.FromSeconds(3));
+
+        Wizard.Welcome.Tv.IsLit.ShouldBeTrue();
+    }
+
+    [Fact]
     public void Ready_config_opens_the_main_screen()
     {
         _fixture.Pages.IsHomeOpen.ShouldBeTrue();
@@ -175,9 +201,11 @@ public sealed class SetupWizardViewModelTests : IDisposable
         Next();
     }
 
-    private async Task StartCleanAsync()
+    private async Task StartCleanAsync(bool skipWelcome = true)
     {
         await _fixture.Coordinator.Store.UpdateAsync(_ => new AppSettings(), CancellationToken.None);
         _fixture.Coordinator.Coordinator.RefreshConfiguration();
+        if (skipWelcome)
+            Wizard.StartCommand.Execute(null);
     }
 }

@@ -8,143 +8,147 @@
   <UserControl.Resources>
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     <conv:EqualsToVisibilityConverter x:Key="StepVisibility" />
+    <conv:InverseBooleanToVisibilityConverter x:Key="InverseBool" />
   </UserControl.Resources>
   <Grid>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="*" />
-      <RowDefinition Height="76" />
-    </Grid.RowDefinitions>
-    <ScrollViewer Focusable="False" Padding="64,14,64,12" VerticalScrollBarVisibility="Auto">
-      <StackPanel>
-        <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{Binding StepText}" />
+    <views:WelcomeView Visibility="{Binding IsWelcome, Converter={StaticResource BoolToVisibility}}" />
+    <Grid Visibility="{Binding IsWelcome, Converter={StaticResource InverseBool}}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition Height="76" />
+      </Grid.RowDefinitions>
+      <ScrollViewer Focusable="False" Padding="64,14,64,12" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{Binding StepText}" />
 
-        <StackPanel Visibility="{Binding Step, Converter={StaticResource StepVisibility}, ConverterParameter={x:Static setup:SetupStep.Method}}">
-          <TextBlock Style="{StaticResource WizardTitleStyle}" Text="{DynamicResource Str_WizardMethodTitle}" />
-          <TextBlock Style="{StaticResource PageLeadStyle}" Text="{DynamicResource Str_WizardMethodLead}" />
-          <UniformGrid Columns="2" Margin="-8,12,-8,0">
-            <RadioButton Style="{StaticResource PickStyle}" IsChecked="{Binding UseHdmi, Mode=TwoWay}"
-                         AutomationProperties.Name="{DynamicResource Str_WizardHdmiTitle}">
-              <StackPanel>
-                <c:Icon Style="{StaticResource PickIconStyle}" Data="{StaticResource IconCable}" />
-                <TextBlock Style="{StaticResource PickTitleStyle}" Text="{DynamicResource Str_WizardHdmiTitle}" />
-                <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" Text="{DynamicResource Str_WizardHdmiText}" />
-              </StackPanel>
-            </RadioButton>
-            <RadioButton Style="{StaticResource PickStyle}" IsChecked="{Binding UseSteamLink, Mode=TwoWay}"
-                         AutomationProperties.Name="{DynamicResource Str_WizardSteamLinkTitle}">
-              <StackPanel>
-                <c:Icon Style="{StaticResource PickIconStyle}" Data="{StaticResource IconWifi}" />
-                <TextBlock Style="{StaticResource PickTitleStyle}" Text="{DynamicResource Str_WizardSteamLinkTitle}" />
-                <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" Text="{DynamicResource Str_WizardSteamLinkText}" />
-              </StackPanel>
-            </RadioButton>
-          </UniformGrid>
-        </StackPanel>
+          <StackPanel Visibility="{Binding Step, Converter={StaticResource StepVisibility}, ConverterParameter={x:Static setup:SetupStep.Method}}">
+            <TextBlock Style="{StaticResource WizardTitleStyle}" Text="{DynamicResource Str_WizardMethodTitle}" />
+            <TextBlock Style="{StaticResource PageLeadStyle}" Text="{DynamicResource Str_WizardMethodLead}" />
+            <UniformGrid Columns="2" Margin="-8,12,-8,0">
+              <RadioButton Style="{StaticResource PickStyle}" IsChecked="{Binding UseHdmi, Mode=TwoWay}"
+                           AutomationProperties.Name="{DynamicResource Str_WizardHdmiTitle}">
+                <StackPanel>
+                  <c:Icon Style="{StaticResource PickIconStyle}" Data="{StaticResource IconCable}" />
+                  <TextBlock Style="{StaticResource PickTitleStyle}" Text="{DynamicResource Str_WizardHdmiTitle}" />
+                  <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" Text="{DynamicResource Str_WizardHdmiText}" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Style="{StaticResource PickStyle}" IsChecked="{Binding UseSteamLink, Mode=TwoWay}"
+                           AutomationProperties.Name="{DynamicResource Str_WizardSteamLinkTitle}">
+                <StackPanel>
+                  <c:Icon Style="{StaticResource PickIconStyle}" Data="{StaticResource IconWifi}" />
+                  <TextBlock Style="{StaticResource PickTitleStyle}" Text="{DynamicResource Str_WizardSteamLinkTitle}" />
+                  <TextBlock Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" Text="{DynamicResource Str_WizardSteamLinkText}" />
+                </StackPanel>
+              </RadioButton>
+            </UniformGrid>
+          </StackPanel>
 
-        <StackPanel Visibility="{Binding Step, Converter={StaticResource StepVisibility}, ConverterParameter={x:Static setup:SetupStep.Screens}}">
-          <TextBlock Style="{StaticResource WizardTitleStyle}" Text="{Binding Screens.Title}" />
-          <TextBlock Style="{StaticResource PageLeadStyle}" Text="{Binding Screens.Lead}" />
-          <UniformGrid Columns="2" Margin="-8,12,-8,0" DataContext="{Binding Screens.Devices}">
-            <Border Style="{StaticResource PickCardStyle}">
+          <StackPanel Visibility="{Binding Step, Converter={StaticResource StepVisibility}, ConverterParameter={x:Static setup:SetupStep.Screens}}">
+            <TextBlock Style="{StaticResource WizardTitleStyle}" Text="{Binding Screens.Title}" />
+            <TextBlock Style="{StaticResource PageLeadStyle}" Text="{Binding Screens.Lead}" />
+            <UniformGrid Columns="2" Margin="-8,12,-8,0" DataContext="{Binding Screens.Devices}">
+              <Border Style="{StaticResource PickCardStyle}">
+                <StackPanel>
+                  <c:Icon Style="{StaticResource PickIconStyle}" Data="{StaticResource IconMonitor}" />
+                  <TextBlock Style="{StaticResource PickTitleStyle}" Text="{DynamicResource Str_WizardComputer}" />
+                  <TextBlock Style="{StaticResource PickLabelStyle}" Text="{DynamicResource Str_WizardScreen}" />
+                  <c:DeviceDropdown ItemsSource="{Binding PcMonitorOptions}" SelectedValue="{Binding PcMonitorId, Mode=TwoWay}"
+                                    RefreshCommand="{Binding RefreshCommand}" AutomationProperties.Name="{DynamicResource Str_DeviceMonitor}" />
+                  <TextBlock Style="{StaticResource PickLabelStyle}" Text="{DynamicResource Str_DeviceSound}" />
+                  <c:DeviceDropdown ItemsSource="{Binding PcProfile.AudioOptions}" SelectedValue="{Binding PcProfile.AudioId, Mode=TwoWay}"
+                                    RefreshCommand="{Binding RefreshCommand}" AutomationProperties.Name="{DynamicResource Str_DeviceSound}" />
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource PickCardStyle}">
+                <StackPanel>
+                  <c:Icon Style="{StaticResource PickIconStyle}" Data="{StaticResource IconTv}" />
+                  <TextBlock Style="{StaticResource PickTitleStyle}" Text="{DynamicResource Str_DeviceTv}" />
+                  <TextBlock Style="{StaticResource PickLabelStyle}" Text="{DynamicResource Str_WizardScreen}" />
+                  <c:DeviceDropdown ItemsSource="{Binding TvMonitorOptions}" SelectedValue="{Binding TvMonitorId, Mode=TwoWay}"
+                                    RefreshCommand="{Binding RefreshCommand}" AutomationProperties.Name="{DynamicResource Str_DeviceTv}" />
+                  <TextBlock Style="{StaticResource PickLabelStyle}" Text="{DynamicResource Str_DeviceSound}" />
+                  <c:DeviceDropdown ItemsSource="{Binding TvProfile.AudioOptions}" SelectedValue="{Binding TvProfile.AudioId, Mode=TwoWay}"
+                                    RefreshCommand="{Binding RefreshCommand}" AutomationProperties.Name="{DynamicResource Str_DeviceSound}" />
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+            <Button Margin="0,16,0,0" HorizontalAlignment="Left" Command="{Binding Screens.Devices.SwapCommand}"
+                    Content="{DynamicResource Str_WizardSwap}" Style="{StaticResource SecondaryButtonStyle}" />
+          </StackPanel>
+
+          <StackPanel Visibility="{Binding Step, Converter={StaticResource StepVisibility}, ConverterParameter={x:Static setup:SetupStep.Combo}}">
+            <TextBlock Style="{StaticResource WizardTitleStyle}" Text="{DynamicResource Str_WizardComboTitle}" />
+            <TextBlock Style="{StaticResource PageLeadStyle}" Text="{DynamicResource Str_WizardComboLead}" />
+            <Border Margin="0,12,0,0" Padding="24,34" Background="{StaticResource CardBrush}" CornerRadius="{StaticResource PopupRadius}">
               <StackPanel>
-                <c:Icon Style="{StaticResource PickIconStyle}" Data="{StaticResource IconMonitor}" />
-                <TextBlock Style="{StaticResource PickTitleStyle}" Text="{DynamicResource Str_WizardComputer}" />
-                <TextBlock Style="{StaticResource PickLabelStyle}" Text="{DynamicResource Str_WizardScreen}" />
-                <c:DeviceDropdown ItemsSource="{Binding PcMonitorOptions}" SelectedValue="{Binding PcMonitorId, Mode=TwoWay}"
-                                  RefreshCommand="{Binding RefreshCommand}" AutomationProperties.Name="{DynamicResource Str_DeviceMonitor}" />
-                <TextBlock Style="{StaticResource PickLabelStyle}" Text="{DynamicResource Str_DeviceSound}" />
-                <c:DeviceDropdown ItemsSource="{Binding PcProfile.AudioOptions}" SelectedValue="{Binding PcProfile.AudioId, Mode=TwoWay}"
-                                  RefreshCommand="{Binding RefreshCommand}" AutomationProperties.Name="{DynamicResource Str_DeviceSound}" />
+                <ItemsControl HorizontalAlignment="Center" Focusable="False" ItemsSource="{Binding Combo.Buttons}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border x:Name="Key" MinWidth="62" MinHeight="48" Margin="5,0" Padding="16,9" Style="{StaticResource KeyCapStyle}">
+                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" FontWeight="SemiBold" Text="{Binding}" />
+                      </Border>
+                      <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding}" Value="">
+                          <Setter TargetName="Key" Property="Opacity" Value="0.4" />
+                        </DataTrigger>
+                      </DataTemplate.Triggers>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Margin="0,18,0,0" HorizontalAlignment="Center" TextWrapping="Wrap" Text="{Binding Combo.HintText}">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Combo.IsUnavailable}" Value="True">
+                          <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
               </StackPanel>
             </Border>
-            <Border Style="{StaticResource PickCardStyle}">
-              <StackPanel>
-                <c:Icon Style="{StaticResource PickIconStyle}" Data="{StaticResource IconTv}" />
-                <TextBlock Style="{StaticResource PickTitleStyle}" Text="{DynamicResource Str_DeviceTv}" />
-                <TextBlock Style="{StaticResource PickLabelStyle}" Text="{DynamicResource Str_WizardScreen}" />
-                <c:DeviceDropdown ItemsSource="{Binding TvMonitorOptions}" SelectedValue="{Binding TvMonitorId, Mode=TwoWay}"
-                                  RefreshCommand="{Binding RefreshCommand}" AutomationProperties.Name="{DynamicResource Str_DeviceTv}" />
-                <TextBlock Style="{StaticResource PickLabelStyle}" Text="{DynamicResource Str_DeviceSound}" />
-                <c:DeviceDropdown ItemsSource="{Binding TvProfile.AudioOptions}" SelectedValue="{Binding TvProfile.AudioId, Mode=TwoWay}"
-                                  RefreshCommand="{Binding RefreshCommand}" AutomationProperties.Name="{DynamicResource Str_DeviceSound}" />
-              </StackPanel>
-            </Border>
-          </UniformGrid>
-          <Button Margin="0,16,0,0" HorizontalAlignment="Left" Command="{Binding Screens.Devices.SwapCommand}"
-                  Content="{DynamicResource Str_WizardSwap}" Style="{StaticResource SecondaryButtonStyle}" />
-        </StackPanel>
+            <Button Margin="0,16,0,0" HorizontalAlignment="Left" Command="{Binding Combo.ClearCommand}"
+                    Content="{DynamicResource Str_ComboClear}" Style="{StaticResource UnderlinedLinkButtonStyle}" />
+          </StackPanel>
 
-        <StackPanel Visibility="{Binding Step, Converter={StaticResource StepVisibility}, ConverterParameter={x:Static setup:SetupStep.Combo}}">
-          <TextBlock Style="{StaticResource WizardTitleStyle}" Text="{DynamicResource Str_WizardComboTitle}" />
-          <TextBlock Style="{StaticResource PageLeadStyle}" Text="{DynamicResource Str_WizardComboLead}" />
-          <Border Margin="0,12,0,0" Padding="24,34" Background="{StaticResource CardBrush}" CornerRadius="{StaticResource PopupRadius}">
-            <StackPanel>
-              <ItemsControl HorizontalAlignment="Center" Focusable="False" ItemsSource="{Binding Combo.Buttons}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <StackPanel Orientation="Horizontal" />
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate>
-                    <Border x:Name="Key" MinWidth="62" MinHeight="48" Margin="5,0" Padding="16,9" Style="{StaticResource KeyCapStyle}">
-                      <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" FontWeight="SemiBold" Text="{Binding}" />
-                    </Border>
-                    <DataTemplate.Triggers>
-                      <DataTrigger Binding="{Binding}" Value="">
-                        <Setter TargetName="Key" Property="Opacity" Value="0.4" />
-                      </DataTrigger>
-                    </DataTemplate.Triggers>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-              <TextBlock Margin="0,18,0,0" HorizontalAlignment="Center" TextWrapping="Wrap" Text="{Binding Combo.HintText}">
-                <TextBlock.Style>
-                  <Style TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding Combo.IsUnavailable}" Value="True">
-                        <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
-                      </DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </TextBlock.Style>
-              </TextBlock>
-            </StackPanel>
-          </Border>
-          <Button Margin="0,16,0,0" HorizontalAlignment="Left" Command="{Binding Combo.ClearCommand}"
-                  Content="{DynamicResource Str_ComboClear}" Style="{StaticResource UnderlinedLinkButtonStyle}" />
+          <StackPanel Visibility="{Binding Step, Converter={StaticResource StepVisibility}, ConverterParameter={x:Static setup:SetupStep.Connection}}">
+            <TextBlock Style="{StaticResource WizardTitleStyle}" Text="{Binding ConnectionTitle}" />
+            <TextBlock Style="{StaticResource PageLeadStyle}" Text="{Binding ConnectionLead}" />
+            <views:TvConnectionPanel DataContext="{Binding Connection}" />
+            <c:SettingRow Title="{DynamicResource Str_SmartTvHdmiLabel}" Description="{DynamicResource Str_TvHdmiHint}"
+                          Visibility="{Binding ChoosesHdmiInput, Converter={StaticResource BoolToVisibility}}">
+              <c:DeviceDropdown Style="{StaticResource RowDropdownStyle}" ItemsSource="{Binding Connection.Parameters.HdmiOptions}"
+                                SelectedValue="{Binding Connection.Parameters.HdmiInputId, Mode=TwoWay}" RefreshCommand="{Binding Connection.Parameters.RefreshActiveInputCommand}" />
+            </c:SettingRow>
+          </StackPanel>
         </StackPanel>
+      </ScrollViewer>
 
-        <StackPanel Visibility="{Binding Step, Converter={StaticResource StepVisibility}, ConverterParameter={x:Static setup:SetupStep.Connection}}">
-          <TextBlock Style="{StaticResource WizardTitleStyle}" Text="{Binding ConnectionTitle}" />
-          <TextBlock Style="{StaticResource PageLeadStyle}" Text="{Binding ConnectionLead}" />
-          <views:TvConnectionPanel DataContext="{Binding Connection}" />
-          <c:SettingRow Title="{DynamicResource Str_SmartTvHdmiLabel}" Description="{DynamicResource Str_TvHdmiHint}"
-                        Visibility="{Binding ChoosesHdmiInput, Converter={StaticResource BoolToVisibility}}">
-            <c:DeviceDropdown Style="{StaticResource RowDropdownStyle}" ItemsSource="{Binding Connection.Parameters.HdmiOptions}"
-                              SelectedValue="{Binding Connection.Parameters.HdmiInputId, Mode=TwoWay}" RefreshCommand="{Binding Connection.Parameters.RefreshActiveInputCommand}" />
-          </c:SettingRow>
-        </StackPanel>
-      </StackPanel>
-    </ScrollViewer>
-
-    <Border Grid.Row="1" Margin="64,0" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0">
-      <DockPanel LastChildFill="False">
-        <Button DockPanel.Dock="Left" VerticalAlignment="Center" Command="{Binding BackCommand}" Content="{DynamicResource Str_WizardBack}"
-                Style="{StaticResource SecondaryButtonStyle}" Visibility="{Binding CanGoBack, Converter={StaticResource BoolToVisibility}}" />
-        <Button DockPanel.Dock="Right" VerticalAlignment="Center" Command="{Binding NextCommand}" Content="{Binding NextText}">
-          <Button.Style>
-            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-              <Style.Triggers>
-                <DataTrigger Binding="{Binding IsSkipping}" Value="True">
-                  <Setter Property="Background" Value="{StaticResource SecondaryButtonBrush}" />
-                  <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-                </DataTrigger>
-              </Style.Triggers>
-            </Style>
-          </Button.Style>
-        </Button>
-      </DockPanel>
-    </Border>
+      <Border Grid.Row="1" Margin="64,0" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0">
+        <DockPanel LastChildFill="False">
+          <Button DockPanel.Dock="Left" VerticalAlignment="Center" Command="{Binding BackCommand}" Content="{DynamicResource Str_WizardBack}"
+                  Style="{StaticResource SecondaryButtonStyle}" Visibility="{Binding CanGoBack, Converter={StaticResource BoolToVisibility}}" />
+          <Button DockPanel.Dock="Right" VerticalAlignment="Center" Command="{Binding NextCommand}" Content="{Binding NextText}">
+            <Button.Style>
+              <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsSkipping}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource SecondaryButtonBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Button.Style>
+          </Button>
+        </DockPanel>
+      </Border>
+    </Grid>
   </Grid>
 </UserControl>

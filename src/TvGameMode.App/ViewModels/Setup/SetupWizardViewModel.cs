@@ -15,19 +15,24 @@ public sealed partial class SetupWizardViewModel : ObservableObject, ILanguageAw
     private readonly SettingsSession _session;
     private int _index;
 
-    public SetupWizardViewModel(SettingsSession session, SetupScreensViewModel screens, SetupComboViewModel combo, TvConnectionViewModel connection)
+    public SetupWizardViewModel(SettingsSession session, SetupPages pages)
     {
         _session = session;
-        Screens = screens;
-        Combo = combo;
-        Connection = connection;
+        Welcome = pages.Welcome;
+        Screens = pages.Screens;
+        Combo = pages.Combo;
+        Connection = pages.Connection;
         session.Changed += (_, _) => Refresh();
-        screens.PropertyChanged += (_, _) => Refresh();
-        combo.PropertyChanged += (_, _) => Refresh();
-        connection.PropertyChanged += (_, _) => Refresh();
+        Screens.PropertyChanged += (_, _) => Refresh();
+        Combo.PropertyChanged += (_, _) => Refresh();
+        Connection.PropertyChanged += (_, _) => Refresh();
     }
 
     public event EventHandler? Finished;
+
+    public WelcomeViewModel Welcome { get; }
+
+    public bool IsWelcome { get; private set; }
 
     public SetupScreensViewModel Screens { get; }
 
@@ -87,19 +92,31 @@ public sealed partial class SetupWizardViewModel : ObservableObject, ILanguageAw
     public void Open()
     {
         _session.Begin();
+        IsWelcome = true;
+        Welcome.Enter();
         MoveTo(0);
     }
 
     public void Close()
     {
+        Welcome.Leave();
         Screens.Leave();
         Combo.Leave();
     }
 
     public void OnLanguageChanged()
     {
+        Welcome.Refresh();
         Screens.Refresh();
         Combo.Refresh();
+    }
+
+    [RelayCommand]
+    private void Start()
+    {
+        Welcome.Leave();
+        IsWelcome = false;
+        Refresh();
     }
 
     [RelayCommand(CanExecute = nameof(CanGoBack))]
