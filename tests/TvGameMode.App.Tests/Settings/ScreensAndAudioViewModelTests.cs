@@ -173,11 +173,14 @@ public sealed class ScreensAndAudioViewModelTests : IDisposable
     }
 
     [Fact]
-    public void Device_change_events_update_the_lists_without_user_action()
+    public async Task Device_change_events_update_the_lists_without_user_action()
     {
+        var refreshed = new TaskCompletionSource();
+        _fixture.Catalog.Changed += (_, _) => refreshed.TrySetResult();
         _fixture.Coordinator.Switch.Audio.Endpoints = [.. _fixture.Coordinator.Switch.Audio.Endpoints, Endpoint("hot-plugged", isActive: true)];
 
         _fixture.Coordinator.Switch.Audio.RaiseEndpointsChanged();
+        await refreshed.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         _fixture.ScreensAndAudio.TvProfile.AudioOptions.ShouldContain(option => option.Id == "hot-plugged");
     }

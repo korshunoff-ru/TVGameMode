@@ -25,14 +25,19 @@ public sealed class ConfigStore(ConfigFiles files, ConfigCodec codec, ILogger<Co
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            var root = codec.BuildRoot(settings, _loadedRoot);
-            await files.WriteAtomicallyAsync(ConfigCodec.ToText(root), cancellationToken).ConfigureAwait(false);
-            _loadedRoot = root;
+            _loadedRoot = await Task.Run(() => PersistAsync(settings, cancellationToken), cancellationToken).ConfigureAwait(false);
         }
         finally
         {
             _gate.Release();
         }
+    }
+
+    private async Task<JsonObject> PersistAsync(AppSettings settings, CancellationToken cancellationToken)
+    {
+        var root = codec.BuildRoot(settings, _loadedRoot);
+        await files.WriteAtomicallyAsync(ConfigCodec.ToText(root), cancellationToken).ConfigureAwait(false);
+        return root;
     }
 
     public void Dispose() => _gate.Dispose();
