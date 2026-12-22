@@ -4,8 +4,13 @@ namespace TvGameMode.App.Services;
 
 public sealed class AppInfo
 {
-    public string VersionText { get; } = FormatVersion(Assembly.GetExecutingAssembly().GetName().Version);
+    private const char BuildMetadataSeparator = '+';
 
-    private static string FormatVersion(Version? version) =>
-        version is null ? string.Empty : $"v{version.Major}.{version.Minor}";
+    public string VersionText { get; } = Format(
+        Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
+
+    public static string Format(string? informationalVersion) =>
+        string.IsNullOrWhiteSpace(informationalVersion)
+            ? string.Empty
+            : $"v{informationalVersion.Split(BuildMetadataSeparator)[0]}";
 }
