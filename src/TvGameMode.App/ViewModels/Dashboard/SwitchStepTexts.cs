@@ -22,6 +22,7 @@ public static class SwitchStepTexts
             SwitchStepId.StartSteam => Strings.StepStartSteam,
             SwitchStepId.OpenSteamLink => Strings.StepOpenSteamLink,
             SwitchStepId.CloseSteamLink => Strings.StepCloseSteamLink,
+            SwitchStepId.StopStreaming => Strings.StepStopStreaming,
             _ => Strings.StepTurnOffTv,
         };
 }

@@ -269,7 +269,7 @@ The picture reaches the TV only when Steam is already there.
 With the Steam Link method, the screens and audio of the PC are not changed, so no display or audio device is required for the setup. Both cards of the main screen show them as `Unchanged`.
 
 * **To the TV:** steps 1 and 2 of §5.1, then Steam is started (without Big Picture) if it is closed and autostart is on, then the app `com.valvesoftware.steamlink` is opened on the TV and after 5 s `OK` is pressed to connect. A missing or not opened app, or an unreachable TV, fails the switch.
-* **To the PC:** first stop the Steam Link app on the TV (`am force-stop`), which ends the stream: an app left in the background keeps streaming the PC desktop. Then return the remembered source, then *(if "Close Big Picture" is on)* close Big Picture, then turn the TV off if enabled. Closing Big Picture earlier would show the PC desktop on the TV.
+* **To the PC:** first, if Steam is running, `steam://stopstreaming`, so that the PC ends the stream at once instead of waiting for the lost TV. Then stop the Steam Link app on the TV (`am force-stop`), which ends the stream: an app left in the background keeps streaming the PC desktop. Then return the remembered source, then *(if "Close Big Picture" is on)* close Big Picture, then turn the TV off if enabled. Closing Big Picture earlier would show the PC desktop on the TV.
 * The mode is taken from `lastMode`, because the displays do not show it.
 
 ### 5.2. Switching to the PC

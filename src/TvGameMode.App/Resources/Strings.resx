@@ -936,6 +936,9 @@
   <data name="StepCloseSteamLink" xml:space="preserve">
     <value>Closing Steam Link on the TV</value>
   </data>
+  <data name="StepStopStreaming" xml:space="preserve">
+    <value>Stopping the Steam stream</value>
+  </data>
   <data name="StepOpenSteamLink" xml:space="preserve">
     <value>Opening Steam Link on the TV</value>
   </data>

@@ -11,6 +11,7 @@ internal sealed class SteamClientService : ISteamService
     private const string BigPictureArgument = "-bigpicture";
     private const string OpenBigPictureUri = "steam://open/bigpicture";
     private const string CloseBigPictureUri = "steam://close/bigpicture";
+    private const string StopStreamingUri = "steam://stopstreaming";
 
     public string? FindExecutable() => SteamExecutable.Resolve(null);
 
@@ -31,6 +32,9 @@ internal sealed class SteamClientService : ISteamService
 
     public Task<StepResult> CloseBigPictureAsync(CancellationToken cancellationToken) =>
         Task.FromResult(OpenUri(CloseBigPictureUri));
+
+    public Task<StepResult> StopStreamingAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(OpenUri(StopStreamingUri));
 
     private readonly Lazy<string?> _bigPictureTitle = new(BigPictureTitleSource.Read);
 

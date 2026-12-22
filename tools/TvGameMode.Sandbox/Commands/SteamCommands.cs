@@ -11,6 +11,7 @@ public sealed class SteamCommands : ICommandGroup
         steam launch [--path <steam.exe>] [--bigpicture]
         steam bp-open
         steam bp-close
+        steam stream-stop
         """;
 
     private readonly ISteamService _steam;
@@ -25,7 +26,8 @@ public sealed class SteamCommands : ICommandGroup
             .Add("status", StatusAsync)
             .Add("launch", LaunchAsync)
             .Add("bp-open", OpenBigPictureAsync)
-            .Add("bp-close", CloseBigPictureAsync);
+            .Add("bp-close", CloseBigPictureAsync)
+            .Add("stream-stop", StopStreamingAsync);
     }
 
     public Task<int> RunAsync(ArgumentList arguments, CancellationToken cancellationToken) =>
@@ -48,4 +50,7 @@ public sealed class SteamCommands : ICommandGroup
 
     private async Task<int> CloseBigPictureAsync(ArgumentList arguments, CancellationToken cancellationToken) =>
         _console.Report(await _steam.CloseBigPictureAsync(cancellationToken));
+
+    private async Task<int> StopStreamingAsync(ArgumentList arguments, CancellationToken cancellationToken) =>
+        _console.Report(await _steam.StopStreamingAsync(cancellationToken));
 }

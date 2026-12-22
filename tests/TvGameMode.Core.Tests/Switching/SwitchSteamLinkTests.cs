@@ -63,7 +63,7 @@ public sealed class SwitchSteamLinkTests
 
         await _fixture.RunAsync(Mode.Pc);
 
-        _fixture.Log.Entries.ShouldBe(["tv.steamlink.close", "tv.source.restore", "steam.close-bp"]);
+        _fixture.Log.Entries.ShouldBe(["steam.stop-streaming", "tv.steamlink.close", "tv.source.restore", "steam.close-bp"]);
     }
 
     [Fact]

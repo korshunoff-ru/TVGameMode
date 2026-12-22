@@ -64,6 +64,12 @@ public sealed class FakeSteamService(CallLog? log = null) : ISteamService
         return Task.FromResult(CloseBigPictureResult);
     }
 
+    public Task<StepResult> StopStreamingAsync(CancellationToken cancellationToken)
+    {
+        log?.Record("steam.stop-streaming");
+        return Task.FromResult(StepResult.Success);
+    }
+
     private void OpenBigPictureWhen(bool isAccepted)
     {
         if (isAccepted && IsBigPictureOpening)

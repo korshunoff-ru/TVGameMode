@@ -14,4 +14,6 @@ public interface ISteamService
     Task<StepResult> OpenBigPictureAsync(CancellationToken cancellationToken);
 
     Task<StepResult> CloseBigPictureAsync(CancellationToken cancellationToken);
+
+    Task<StepResult> StopStreamingAsync(CancellationToken cancellationToken);
 }

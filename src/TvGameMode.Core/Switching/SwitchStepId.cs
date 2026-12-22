@@ -16,6 +16,7 @@ public enum SwitchStepId
     StartSteam,
     OpenSteamLink,
     CloseSteamLink,
+    StopStreaming,
     RestoreTvSource,
     TurnOffTv,
 }
