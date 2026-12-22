@@ -960,4 +960,25 @@
   <data name="WizardComboHold" xml:space="preserve">
     <value>Hold them for {0:0.#} s to switch</value>
   </data>
+  <data name="AppAutoUpdate" xml:space="preserve">
+    <value>Update automatically</value>
+  </data>
+  <data name="AppAutoUpdateHint" xml:space="preserve">
+    <value>A new version is downloaded from GitHub and installed on the next start</value>
+  </data>
+  <data name="UpdateCheck" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Checking for updates</value>
+  </data>
+  <data name="UpdateLatest" xml:space="preserve">
+    <value>You have the latest version</value>
+  </data>
+  <data name="UpdateReady" xml:space="preserve">
+    <value>Version {0} is downloaded and will be installed on the next start</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Couldn’t check for updates. The details are in the log</value>
+  </data>
 </root>

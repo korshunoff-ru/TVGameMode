@@ -19,6 +19,7 @@ using TvGameMode.Core.Settings;
 using TvGameMode.Core.Switching;
 using TvGameMode.Core.Tests.Support;
 using TvGameMode.Core.Tests.Support.Fakes;
+using TvGameMode.Core.Updates;
 using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.Tests.Support;
@@ -53,11 +54,12 @@ public sealed class ShellFixture : IDisposable
         Dashboard = new DashboardViewModel(Scene, Panel, new SwitchProgressViewModel(Coordinator.Coordinator, Ui), Combo);
         RefreshDevices();
         var saver = new SettingsSaver(Coordinator.Store, Coordinator.Coordinator, Autostart, Toasts, NullLogger<SettingsSaver>.Instance);
+        Updates = new UpdateService(new InstalledApp(ReleaseVersion.Parse("1.0.0")!, "app.exe", CanUpdate: true), Releases, Packages, NullLogger<UpdateService>.Instance);
         Session = new SettingsSession(Coordinator.Store, saver, CreateValidator(), Ui);
         Devices = new DevicesViewModel(Session, Catalog, new ProfileEditorFactory(Session, Catalog));
         PlayOnTv = new PlayOnTvViewModel(Session, Devices);
         BackToPc = new BackToPcViewModel(Session, Devices);
-        AppPage = new AppPageViewModel(Session, Gamepad, Picker, Coordinator.Switch.Steam, Ui, new AboutViewModel(new AppInfo(), Links));
+        AppPage = new AppPageViewModel(Session, Gamepad, Picker, Coordinator.Switch.Steam, Ui, new AboutViewModel(new AppInfo(), Links, Updates, Ui));
         Draft = new TvDraft(Session);
         TvFactory = new FakeTvControllerFactory(Coordinator.Switch.Tv);
         var resolver = new TvControllerResolver(TvFactory);
@@ -73,7 +75,7 @@ public sealed class ShellFixture : IDisposable
             new TvInputProbe(resolver, new TvCommandRunner(Time)),
             new TvSteamLinkProbe(resolver, new TvCommandRunner(Time)));
         TvConnection = new TvConnectionViewModel(Draft, new SmartTvViewModel(Draft, parts), parts, reporter);
-        LogFiles = new LogFileService(new AppDirectories(LogDirectory, LogDirectory), Folders, NullLogger<LogFileService>.Instance);
+        LogFiles = new LogFileService(new AppDirectories(LogDirectory, LogDirectory, LogDirectory), Folders, NullLogger<LogFileService>.Instance);
         Logs = new LogsViewModel(new LogFeed(LogBuffer, Ui), LogFiles, Clipboard, Time);
         Settings = new SettingsViewModel(Session, new SettingsPages(PlayOnTv, BackToPc, TvConnection, AppPage, Logs));
         var wizard = new SetupWizardViewModel(Session, new SetupScreensViewModel(Session, Catalog, Devices), new SetupComboViewModel(Recording, Indicator, Ui), TvConnection);
@@ -150,6 +152,12 @@ public sealed class ShellFixture : IDisposable
 
     public FakeFilePicker Picker { get; } = new();
 
+    public FakeReleaseFeed Releases { get; } = new();
+
+    public FakeUpdatePackages Packages { get; } = new();
+
+    public UpdateService Updates { get; }
+
     public FakeLinkOpener Links { get; } = new();
 
     public FakeClipboardService Clipboard { get; } = new();
@@ -189,6 +197,7 @@ public sealed class ShellFixture : IDisposable
     public void Dispose()
     {
         Catalog.Dispose();
+        Updates.Dispose();
         Recording.Dispose();
         _recorder.Dispose();
         _detector.Dispose();

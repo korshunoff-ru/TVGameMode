@@ -14,6 +14,8 @@ public sealed record AppDocument
 
     public bool Notifications { get; init; } = Defaults.Notifications;
 
+    public bool AutoUpdate { get; init; } = Defaults.AutoUpdate;
+
     public string? Language { get; init; }
 
     public double HoldTimeSec { get; init; } = Defaults.HoldTime.TotalSeconds;

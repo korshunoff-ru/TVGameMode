@@ -24,6 +24,7 @@ public static class AppHostFactory
             .AddSingleton<IWindowVisibility>(provider => provider.GetRequiredService<WindowVisibilityState>())
             .AddSingleton<GlobalExceptionHandler>()
             .AddUi()
+            .AddUpdates(directories)
             .AddHostedService<ConfigLoadingService>()
             .AddHostedService<DeviceCatalogLoadingService>()
             .AddHostedService<ModeSynchronizationService>()

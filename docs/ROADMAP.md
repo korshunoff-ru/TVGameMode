@@ -498,12 +498,14 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Done:** the section, the version and the `GitHub` button; the Steam path and call audio are in "Fine-tuning".
   - **Not checked by hand:** opening the link in a real browser.
 
-- [ ] **T-87 Auto-update**
+- [x] **T-87 Auto-update**
   - **Why:** a user requirement: new versions arrive without visiting the site.
   - **What:** the `Update automatically` toggle and `Check for updates`; the latest GitHub release, a download with a mandatory SHA-256 check, installation on the next start; separate handling of the portable and installed builds; a failure never prevents the app from starting.
   - **Spec:** §0, §3.7, §4.3, §8.
   - **Depends on:** T-86, T-60
   - **Done when:** tests on a fake release feed: newer, same, damaged archive, no network; an update of the portable build was checked by hand.
+  - **Done:** `UpdateService` in `Core`, the GitHub feed, the download and the installer in `Platform.Shell/Updates`. The running app is never overwritten by itself: it starts the new version from `updates\staging`, which waits for the old process, copies itself over it and restores the previous files on a failure. An archive is tried once. A build that is not a single-file portable one (installed or started from the sources) has no update controls, because the releases contain only the portable archive.
+  - **Not checked by hand:** a real update from one published release to the next one.
 
 - [ ] **T-88 Tray menu, screenshots and cleanup**
   - **Why:** the remaining parts must match the new design.

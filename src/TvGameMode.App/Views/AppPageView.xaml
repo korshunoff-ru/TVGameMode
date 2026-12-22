@@ -2,6 +2,9 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:TvGameMode.App.Controls">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+  </UserControl.Resources>
   <StackPanel>
     <TextBlock Style="{StaticResource PageTitleStyle}" Text="{DynamicResource Str_PageApp}" />
     <c:SettingRow Title="{DynamicResource Str_GeneralGamepad}">
@@ -25,13 +28,21 @@
     <c:SettingRow Title="{DynamicResource Str_GeneralNotifications}" Description="{DynamicResource Str_AppNotificationsHint}">
       <c:ToggleSwitch IsChecked="{Binding Notifications, Mode=TwoWay}" />
     </c:SettingRow>
-    <c:SettingRow Title="{Binding About.VersionText}">
-      <Button Command="{Binding About.OpenProjectCommand}" Style="{StaticResource SecondaryButtonStyle}">
-        <StackPanel Orientation="Horizontal">
-          <c:Icon Margin="0,0,8,0" Data="{StaticResource IconExternal}" Foreground="{StaticResource TextPrimaryBrush}" />
-          <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_GitHub}" />
-        </StackPanel>
-      </Button>
+    <c:SettingRow Title="{DynamicResource Str_AppAutoUpdate}" Description="{DynamicResource Str_AppAutoUpdateHint}"
+                  Visibility="{Binding About.CanUpdate, Converter={StaticResource BoolToVisibility}}">
+      <c:ToggleSwitch IsChecked="{Binding AutoUpdate, Mode=TwoWay}" />
+    </c:SettingRow>
+    <c:SettingRow Title="{Binding About.VersionText}" Description="{Binding About.UpdateStatus.Text}" Tone="{Binding About.UpdateStatus.Tone, FallbackValue=Neutral}">
+      <StackPanel Orientation="Horizontal">
+        <Button Margin="0,0,10,0" Command="{Binding About.CheckUpdatesCommand}" Content="{DynamicResource Str_UpdateCheck}" Style="{StaticResource SecondaryButtonStyle}"
+                Visibility="{Binding About.CanUpdate, Converter={StaticResource BoolToVisibility}}" />
+        <Button Command="{Binding About.OpenProjectCommand}" Style="{StaticResource SecondaryButtonStyle}">
+          <StackPanel Orientation="Horizontal">
+            <c:Icon Margin="0,0,8,0" Data="{StaticResource IconExternal}" Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock VerticalAlignment="Center" Text="{DynamicResource Str_GitHub}" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
     </c:SettingRow>
     <Expander Style="{StaticResource FineTuningStyle}" Header="{DynamicResource Str_AppFineTuningSummary}">
       <StackPanel>

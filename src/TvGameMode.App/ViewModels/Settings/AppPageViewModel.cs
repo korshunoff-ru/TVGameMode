@@ -96,6 +96,12 @@ public sealed class AppPageViewModel : ObservableObject, ILanguageAware
         set => EditShell(shell => shell with { Notifications = value });
     }
 
+    public bool AutoUpdate
+    {
+        get => Shell.AutoUpdate;
+        set => EditShell(shell => shell with { AutoUpdate = value });
+    }
+
     public double HoldTimeSeconds
     {
         get => Shell.HoldTime.TotalSeconds;

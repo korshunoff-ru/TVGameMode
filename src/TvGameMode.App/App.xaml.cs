@@ -24,7 +24,7 @@ public partial class App : Application
         base.OnStartup(e);
         _host = AppHostFactory.Create(e.Args);
         _host.Services.GetRequiredService<GlobalExceptionHandler>().Attach(this);
-        if (!await TryBecomePrimaryAsync())
+        if (await TryInstallUpdateAsync(e.Args) || !await TryBecomePrimaryAsync() || await TryHandOverAsync(e.Args))
         {
             Shutdown();
             return;
@@ -41,6 +41,18 @@ public partial class App : Application
         _host?.Dispose();
         base.OnExit(e);
     }
+
+    private async Task<bool> TryInstallUpdateAsync(string[] arguments)
+    {
+        if (UpdateArguments.Parse(arguments) is not { } update)
+            return false;
+
+        await _host!.Services.GetRequiredService<UpdateStartup>().InstallAsync(update);
+        return true;
+    }
+
+    private Task<bool> TryHandOverAsync(string[] arguments) =>
+        _host!.Services.GetRequiredService<UpdateStartup>().TryHandOverAsync(arguments);
 
     private async Task<bool> TryBecomePrimaryAsync()
     {

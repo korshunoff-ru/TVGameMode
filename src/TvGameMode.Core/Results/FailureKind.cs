@@ -32,4 +32,7 @@ public enum FailureKind
     NotificationFailed,
     TimedOut,
     Unexpected,
+    UpdateFeedUnavailable,
+    UpdateDownloadFailed,
+    UpdateDamaged,
 }

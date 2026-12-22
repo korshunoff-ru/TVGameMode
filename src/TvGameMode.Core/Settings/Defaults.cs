@@ -30,6 +30,7 @@ public static class Defaults
     public const bool CloseToTray = true;
     public const bool TrayIcon = true;
     public const bool Notifications = true;
+    public const bool AutoUpdate = true;
     public const string Language = "system";
 
     private const int DefaultAdbConnectPort = 5555;

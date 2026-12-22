@@ -14,6 +14,8 @@ public sealed record ShellSettings
 
     public bool Notifications { get; init; } = Defaults.Notifications;
 
+    public bool AutoUpdate { get; init; } = Defaults.AutoUpdate;
+
     public string Language { get; init; } = Defaults.Language;
 
     public TimeSpan HoldTime { get; init; } = Defaults.HoldTime;
