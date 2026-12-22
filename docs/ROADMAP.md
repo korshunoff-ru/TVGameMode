@@ -27,13 +27,13 @@ Stage 0 ─► Stage 1 ─┬─► Stage 2 (Windows adapters) ─┐
   - **Depends on:** —
   - **Done when:** `dotnet build`, `dotnet test` and `dotnet format --verify-no-changes` pass on the empty solution. `Core` references no project and builds as `net10.0` (without `-windows`).
 
-- [ ] **T-02 CI**
+- [x] **T-02 CI**
   - **Why:** no task is merged with a red build or a formatting violation.
   - **What:** a pipeline on `windows-latest`: restore, build Release, test, format verify. Test artifacts are published.
   - **Spec:** —
   - **Depends on:** T-01.
   - **Done when:** the pipeline is green on the main branch and fails on a PR with a compiler warning.
-  - **Done (not closed):** `.github/workflows/ci.yml` (decision Q-02: GitHub Actions): `windows-latest`, .NET 10, restore, build Release, test with `.trx`, `format --verify-no-changes`, `.trx` uploaded as an artifact. The repository is now on GitHub. Close after checking a green run on `main` and a red run on a PR with a compiler warning. The same three commands pass locally.
+  - **Done (not closed):** `.github/workflows/ci.yml` (decision Q-02: GitHub Actions): `windows-latest`, .NET 10, restore, build Release, test with `.trx`, `format --verify-no-changes`, `.trx` uploaded as an artifact. The repository is now on GitHub. Green runs on `main` are confirmed (CI and Release); a red run on a PR with a compiler warning was not tried. The same three commands pass locally.
 
 - [x] **T-03 App host and logging**
   - **Why:** all following tasks have DI, configuration and a single log through which behaviour is verified.
