@@ -105,6 +105,14 @@
 
           <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                       WindowChrome.IsHitTestVisibleInChrome="True">
+            <c:DeviceDropdown Width="132"
+                              Margin="0,0,8,0"
+                              VerticalAlignment="Center"
+                              WindowChrome.IsHitTestVisibleInChrome="True"
+                              DataContext="{Binding Header.Language}"
+                              ItemsSource="{Binding Options}"
+                              SelectedValue="{Binding SelectedId, Mode=TwoWay}"
+                              ToolTip="{x:Static res:Strings.TooltipLanguage}" />
             <Button WindowChrome.IsHitTestVisibleInChrome="True" Command="{Binding Header.ToggleSettingsCommand}"
                     ToolTip="{x:Static res:Strings.TooltipSettings}">
               <Button.Style>

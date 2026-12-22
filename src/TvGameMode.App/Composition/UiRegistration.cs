@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using TvGameMode.App.Hosting;
 using TvGameMode.App.Infrastructure;
+using TvGameMode.App.Localization;
 using TvGameMode.App.Logging;
 using TvGameMode.App.Services;
 using TvGameMode.App.ViewModels.Dashboard;
@@ -21,6 +22,10 @@ public static class UiRegistration
         services
             .AddSingleton<IUiContext, WpfUiContext>()
             .AddSingleton<IAppLifecycle, ApplicationLifecycle>()
+            .AddSingleton<IAppRestarter, ProcessAppRestarter>()
+            .AddSingleton<LanguageCatalog>()
+            .AddSingleton<LanguageApplier>()
+            .AddSingleton<LanguageViewModel>()
             .AddSingleton<AppInfo>()
             .AddSingleton<SteamStatusPoller>()
             .AddHostedService(provider => provider.GetRequiredService<SteamStatusPoller>())

@@ -206,6 +206,18 @@ public sealed class ConfigStoreTests : IDisposable
         result.Settings.TvProfile.Topology.ShouldBe(Topology.External);
         result.Settings.PcProfile.Topology.ShouldBe(Topology.Internal);
         result.Settings.App.HoldTime.ShouldBe(TimeSpan.FromSeconds(0.5));
+        result.Settings.App.Language.ShouldBe("system");
+    }
+
+    [Fact]
+    public async Task Blank_language_in_the_config_means_the_system_language()
+    {
+        await File.WriteAllTextAsync(_paths.Config, """{ "app": { "language": "  " } }""");
+        using var store = CreateStore();
+
+        var result = await store.LoadAsync(CancellationToken.None);
+
+        result.Settings.App.Language.ShouldBe("system");
     }
 
     [Fact]
@@ -243,6 +255,7 @@ public sealed class ConfigStoreTests : IDisposable
         return SettingsFactory.Configured() with
         {
             LastMode = Mode.Tv,
+            App = SettingsFactory.Configured().App with { Language = "en" },
             TvProfile = SettingsFactory.Configured().TvProfile with
             {
                 Resolution = resolution,
@@ -267,6 +280,7 @@ public sealed class ConfigStoreTests : IDisposable
     private static void AssertSampleSettings(AppSettings settings)
     {
         settings.LastMode.ShouldBe(Mode.Tv);
+        settings.App.Language.ShouldBe("en");
         settings.Displays.Pc!.Id.Value.ShouldBe("pc-monitor");
         settings.Displays.Tv!.Id.Value.ShouldBe("tv-monitor");
         settings.PcProfile.Audio!.Id.Value.ShouldBe("pc-audio");

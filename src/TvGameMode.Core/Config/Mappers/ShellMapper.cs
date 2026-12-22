@@ -20,6 +20,7 @@ internal static class ShellMapper
             CloseToTray = document.CloseToTray,
             TrayIcon = document.TrayIcon,
             Notifications = document.Notifications,
+            Language = string.IsNullOrWhiteSpace(document.Language) ? Defaults.Language : document.Language.Trim(),
             HoldTime = DurationMapper.Read(document.HoldTimeSec, Defaults.HoldTime),
             Gamepad = ReadGamepad(document.Gamepad),
         };
@@ -33,6 +34,7 @@ internal static class ShellMapper
             CloseToTray = settings.CloseToTray,
             TrayIcon = settings.TrayIcon,
             Notifications = settings.Notifications,
+            Language = settings.Language,
             HoldTimeSec = DurationMapper.Write(settings.HoldTime),
             Gamepad = settings.Gamepad.DeviceId?.ToString() ?? AnyGamepad,
         };

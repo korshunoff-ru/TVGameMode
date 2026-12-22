@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using TvGameMode.App.Infrastructure;
+using TvGameMode.App.Localization;
 using TvGameMode.App.Logging;
 using TvGameMode.App.Services;
 using TvGameMode.App.ViewModels.Dashboard;
@@ -33,7 +34,9 @@ public sealed class ShellFixture : IDisposable
         Poller = new SteamStatusPoller(Coordinator.Switch.Steam, Time);
         Indicator = new GamepadIndicatorViewModel(Gamepad, Coordinator.Store, Ui);
         StatusBar = new StatusBarViewModel(Coordinator.Coordinator, Poller, Ui);
-        Header = new HeaderViewModel(Indicator, new AppInfo(), Coordinator.Store, Lifecycle);
+        Restarter = Substitute.For<IAppRestarter>();
+        Language = new LanguageViewModel(new LanguageCatalog(), Coordinator.Store, Restarter);
+        Header = new HeaderViewModel(Indicator, Language, new AppInfo(), Coordinator.Store, Lifecycle);
         _detector = new ComboDetector(Gamepad, Coordinator.Store, Time);
         _recorder = new ComboRecorder(Gamepad, Coordinator.Store, _detector, Time);
         Recording = new ComboRecordingController(_recorder, Coordinator.Store, Gamepad, Coordinator.Coordinator);
@@ -70,6 +73,10 @@ public sealed class ShellFixture : IDisposable
         Window = new MainWindowViewModel(Header, StatusBar, Pages, Toasts);
         Tray = new TrayViewModel(new TrayMenuActions(Window, Coordinator.Coordinator, Lifecycle), Coordinator.Coordinator, Coordinator.Store, Ui);
     }
+
+    public IAppRestarter Restarter { get; }
+
+    public LanguageViewModel Language { get; }
 
     public ObservableTimeProvider Time => Coordinator.Switch.Time;
 

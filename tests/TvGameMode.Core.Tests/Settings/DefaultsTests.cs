@@ -65,6 +65,12 @@ public sealed class DefaultsTests
     }
 
     [Fact]
+    public void Language_follows_the_system_by_default()
+    {
+        _settings.App.Language.ShouldBe("system");
+    }
+
+    [Fact]
     public void Volume_is_unchanged_by_default()
     {
         _settings.PcProfile.Volume.ShouldBeOfType<VolumeSetting.Unchanged>();

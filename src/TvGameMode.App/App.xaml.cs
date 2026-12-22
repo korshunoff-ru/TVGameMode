@@ -20,6 +20,7 @@ public partial class App : Application
         base.OnStartup(e);
         _host = AppHostFactory.Create(e.Args);
         _host.Services.GetRequiredService<GlobalExceptionHandler>().Attach(this);
+        await PreviousInstanceWaiter.WaitAsync(e.Args, CancellationToken.None);
         if (!await TryBecomePrimaryAsync())
         {
             Shutdown();

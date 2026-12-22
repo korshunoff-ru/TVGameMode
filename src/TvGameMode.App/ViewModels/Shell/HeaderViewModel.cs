@@ -8,6 +8,7 @@ namespace TvGameMode.App.ViewModels.Shell;
 
 public sealed partial class HeaderViewModel(
     GamepadIndicatorViewModel gamepad,
+    LanguageViewModel language,
     AppInfo appInfo,
     ISettingsAccessor settings,
     IAppLifecycle lifecycle) : ObservableObject
@@ -20,6 +21,8 @@ public sealed partial class HeaderViewModel(
     public event EventHandler? SettingsToggleRequested;
 
     public GamepadIndicatorViewModel Gamepad { get; } = gamepad;
+
+    public LanguageViewModel Language { get; } = language;
 
     public string VersionText => appInfo.VersionText;
 

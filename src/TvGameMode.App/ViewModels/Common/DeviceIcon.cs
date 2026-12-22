@@ -10,4 +10,5 @@ public enum DeviceIcon
     Hdmi,
     Gamepad,
     Resolution,
+    Globe,
 }
