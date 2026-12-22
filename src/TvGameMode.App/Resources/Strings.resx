@@ -582,9 +582,6 @@
   <data name="SceneUntouched" xml:space="preserve">
     <value>Screen and sound stay the same</value>
   </data>
-  <data name="ComboHoldHint" xml:space="preserve">
-    <value>hold for {0:0.0} s to switch from the gamepad</value>
-  </data>
   <data name="ComboNoGamepad" xml:space="preserve">
     <value>Gamepad not connected</value>
   </data>

@@ -1,4 +1,3 @@
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TvGameMode.App.Infrastructure;
@@ -89,9 +88,7 @@ public sealed partial class ComboPanelViewModel : ObservableObject, ILanguageAwa
         if (IsUnavailable)
             return Strings.ComboNoGamepad;
 
-        return combo.IsAssigned
-            ? string.Format(CultureInfo.CurrentCulture, Strings.ComboHoldHint, _controller.HoldTime.TotalSeconds)
-            : Strings.ComboNotAssigned;
+        return combo.IsAssigned ? _gamepad.Name : Strings.ComboNotAssigned;
     }
 
     private void OnFinished(ComboRecordingOutcome outcome)

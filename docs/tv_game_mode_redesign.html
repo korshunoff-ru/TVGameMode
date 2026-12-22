@@ -492,7 +492,7 @@ const EN={
 "Настройка завершена": "Setup complete",
 "SetDisplayConfig вернул ошибку, конфигурация восстановлена": "SetDisplayConfig failed, configuration restored"
 };
-const ENR=[[/^удерживайте (\d+),(\d) с, чтобы переключить с геймпада$/,'hold for $1.$2 s to switch from the gamepad'],[/^(\d+),(\d) с$/,'$1.$2 s'],[/^(\d+) Гц$/,'$1 Hz'],[/^шаг (\d+) из (\d+)$/,'step $1 of $2'],[/^Шаг (\d+) из (\d+)$/,'Step $1 of $2'],
+const ENR=[[/^(\d+),(\d) с$/,'$1.$2 s'],[/^(\d+) Гц$/,'$1 Hz'],[/^шаг (\d+) из (\d+)$/,'step $1 of $2'],[/^Шаг (\d+) из (\d+)$/,'Step $1 of $2'],
  [/^громкость (\d+%)$/,'volume $1'],[/^ожидание до (\d+),(\d) с$/,'wait up to $1.$2 s'],[/^Открываю HDMI (\d)$/,'Opening HDMI $1'],[/^Открыт HDMI (\d)$/,'HDMI $1 is open'],[/^Версия (.+)$/,'Version $1'],[/^(.+): разрешите управление$/,(m,a)=>tr(a)+': allow control'],[/^ТВ ([\d.]+)$/,'TV $1'],
  [/^Запуск TV Game Mode (.+)$/,'TV Game Mode $1 started'],[/^Геймпад подключён: (.+)$/,'Gamepad connected: $1'],[/^Комбинация сохранена: (.+)$/,'Combination saved: $1'],[/^ТВ ([\d.]+) не ответил за (\d+),(\d) с$/,'TV $1 did not respond within $2.$3 s'],[/^([^:]+): (.+)$/,(m,a,b)=>tr(a)+': '+tr(b)]];
 const cyr=/[а-яё]/i;
@@ -552,7 +552,7 @@ function drawHome(){
   :`<button class="btn big main" data-go="${S.mode==='pc'?'tv':'pc'}" ${dis}>${S.mode==='pc'?'Играть на ТВ':'Вернуться на ПК'}</button><button class="link" data-go="${S.mode}" ${dis} title="Если экраны или звук сбились">Применить режим ${S.mode==='pc'?'ПК':'ТВ'} заново</button>`;
  $('combo').innerHTML=S.rec
   ?`${ic('pad')}<div class="grow keys">${slots()}<span style="margin-left:8px">Нажмите 2–4 кнопки на геймпаде</span></div><button class="link" data-act="recClear" ${S.rec.length?'':'disabled'}>Очистить</button><button class="btn" data-act="recCancel">Отмена</button><button class="btn main" data-act="recDone" ${S.rec.length<2?'disabled':''}>Готово</button>`
-  :`${ic('pad')}<div class="grow">${S.padOn?`<span class="keys">${keys(S.combo)}</span>&ensp; удерживайте ${num(S.app.hold)}, чтобы переключить с геймпада`:`<span class="bad">Геймпад не подключён.</span> Включите его, чтобы переключать кнопками <span class="keys dim">${keys(S.combo)}</span>`}</div><button class="btn" data-act="rec" ${S.padOn&&!b?'':'disabled'}>Изменить</button>`}
+  :`${ic('pad')}<div class="grow">${S.padOn?`<span class="keys">${keys(S.combo)}</span>&ensp; Xbox Wireless Controller`:`<span class="bad">Геймпад не подключён.</span> Включите его, чтобы переключать кнопками <span class="keys dim">${keys(S.combo)}</span>`}</div><button class="btn" data-act="rec" ${S.padOn&&!b?'':'disabled'}>Изменить</button>`}
 const keys=a=>a.map(k=>`<kbd>${k}</kbd>`).join('');
 const slots=()=>[0,1,2,3].map(i=>S.rec[i]?`<kbd>${S.rec[i]}</kbd>`:'<kbd class="empty">·</kbd>').join('');
 

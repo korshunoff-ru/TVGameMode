@@ -516,6 +516,13 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Done:** the tray items `To PC` / `To TV`; unused styles, brushes and strings removed; the old mockup removed; both README files describe the wizard, the new settings and auto-update; new screenshots in `docs/images`; `build/capture-screenshots.ps1` follows the new navigation.
   - **Not checked by hand:** the screenshots were rendered off-screen from the real views with demo data, so `build/capture-screenshots.ps1` was not run after the change; the tray menu was not opened on a real desktop.
 
+- [x] **T-89 Gamepad name on the main screen**
+  - **Why:** a user request: the name of the connected gamepad says more than the hold time hint.
+  - **What:** the bottom line shows the combination and the name of the active gamepad; the hold time stays in `App`.
+  - **Spec:** §3.
+  - **Depends on:** T-81
+  - **Done when:** a test: a connected gamepad shows its name.
+
 ---
 
 ## Open questions

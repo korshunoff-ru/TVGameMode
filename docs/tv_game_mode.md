@@ -166,7 +166,7 @@ With Steam Link (§5.1a) only the button combination is required. Smart TV and S
 * **`Reapply PC mode` / `Reapply TV mode`:** a link under the main button that applies the active profile again (to recover after manual changes).
 * During a switch the buttons and the tray items are blocked.
 * **Combination line** at the bottom:
-  * The current combination as keys and the hint `hold for 0.5 s to switch from the gamepad` with the real hold time. If no gamepad is connected: a red `Gamepad not connected` and the dimmed keys.
+  * The current combination as keys and the name of the connected gamepad (the last active one, `+N` when there are more). If no gamepad is connected: a red `Gamepad not connected` and the dimmed keys.
   * **`Change`** turns on the recording mode in the same line. The global combination is **suspended** for that time. Presses on the real gamepad fill four slots (repeats are ignored). Buttons `Clear`, `Cancel` and `Done` (active with 2 or more buttons). `Esc` on the keyboard equals `Cancel`. If nothing is pressed within 15 s, the recording is cancelled automatically. Without a gamepad `Change` is disabled.
   * The new combination is **saved to the config at once**.
 

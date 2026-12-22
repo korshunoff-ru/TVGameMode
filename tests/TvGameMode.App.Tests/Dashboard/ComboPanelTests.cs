@@ -1,4 +1,3 @@
-using System.Globalization;
 using TvGameMode.App.Resources;
 using TvGameMode.App.Tests.Support;
 using TvGameMode.App.ViewModels.Toasts;
@@ -114,10 +113,10 @@ public sealed class ComboPanelTests : IDisposable
     }
 
     [Fact]
-    public void Connected_gamepad_shows_the_real_hold_time()
+    public void Connected_gamepad_shows_its_name()
     {
         _fixture.Combo.IsUnavailable.ShouldBeFalse();
-        _fixture.Combo.HintText.ShouldBe(string.Format(CultureInfo.CurrentCulture, Strings.ComboHoldHint, 0.5));
+        _fixture.Combo.HintText.ShouldBe(_fixture.Pad.Name);
         _fixture.Combo.RecordCommand.CanExecute(null).ShouldBeTrue();
     }
 

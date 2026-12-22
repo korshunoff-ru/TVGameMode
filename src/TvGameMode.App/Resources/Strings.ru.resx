@@ -582,9 +582,6 @@
   <data name="SceneUntouched" xml:space="preserve">
     <value>Экран и звук не меняются</value>
   </data>
-  <data name="ComboHoldHint" xml:space="preserve">
-    <value>удерживайте {0:0.0} с, чтобы переключить с геймпада</value>
-  </data>
   <data name="ComboNoGamepad" xml:space="preserve">
     <value>Геймпад не подключён</value>
   </data>
