@@ -2,6 +2,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TvGameMode.App.Infrastructure;
+using TvGameMode.App.Localization;
 using TvGameMode.App.Resources;
 using TvGameMode.App.ViewModels.Common;
 using TvGameMode.Core.Domain;
@@ -11,7 +12,7 @@ using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.ViewModels.Settings;
 
-public sealed class GeneralSettingsViewModel : ObservableObject
+public sealed class GeneralSettingsViewModel : ObservableObject, ILanguageAware
 {
     private const string AnyGamepadId = "any";
     private const int ShortGuidLength = 8;
@@ -34,6 +35,8 @@ public sealed class GeneralSettingsViewModel : ObservableObject
     }
 
     public RelayCommand BrowseCommand { get; }
+
+    public void OnLanguageChanged() => Refresh();
 
     public IReadOnlyList<DeviceOption> GamepadOptions => _gamepadOptions;
 

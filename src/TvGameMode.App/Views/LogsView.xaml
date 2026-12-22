@@ -1,7 +1,7 @@
 <UserControl x:Class="TvGameMode.App.Views.LogsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:res="clr-namespace:TvGameMode.App.Resources">
+>
   <Grid>
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
@@ -13,13 +13,13 @@
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <StackPanel>
-        <TextBlock Style="{StaticResource SectionTitleStyle}" Foreground="{StaticResource TextOnDarkBrush}" Text="{x:Static res:Strings.LogsTitle}" />
-        <TextBlock Margin="0,2,0,0" Style="{StaticResource SubtleCaptionTextStyle}" FontSize="11" Text="{x:Static res:Strings.LogsSubtitle}" />
+        <TextBlock Style="{StaticResource SectionTitleStyle}" Foreground="{StaticResource TextOnDarkBrush}" Text="{DynamicResource Str_LogsTitle}" />
+        <TextBlock Margin="0,2,0,0" Style="{StaticResource SubtleCaptionTextStyle}" FontSize="11" Text="{DynamicResource Str_LogsSubtitle}" />
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal">
-        <Button Margin="0,0,8,0" Command="{Binding CopyCommand}" Content="{x:Static res:Strings.LogsCopy}" Style="{StaticResource SmallSecondaryButtonStyle}" />
-        <Button Margin="0,0,8,0" Command="{Binding OpenFolderCommand}" Content="{x:Static res:Strings.LogsOpenFolder}" Style="{StaticResource SmallSecondaryButtonStyle}" />
-        <Button Command="{Binding ClearCommand}" Content="{x:Static res:Strings.LogsClear}" Style="{StaticResource SmallSecondaryButtonStyle}" />
+        <Button Margin="0,0,8,0" Command="{Binding CopyCommand}" Content="{DynamicResource Str_LogsCopy}" Style="{StaticResource SmallSecondaryButtonStyle}" />
+        <Button Margin="0,0,8,0" Command="{Binding OpenFolderCommand}" Content="{DynamicResource Str_LogsOpenFolder}" Style="{StaticResource SmallSecondaryButtonStyle}" />
+        <Button Command="{Binding ClearCommand}" Content="{DynamicResource Str_LogsClear}" Style="{StaticResource SmallSecondaryButtonStyle}" />
       </StackPanel>
     </Grid>
     <Border Grid.Row="1"

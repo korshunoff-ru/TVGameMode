@@ -107,6 +107,7 @@
 
   <Style TargetType="c:DeviceDropdown">
     <Setter Property="SelectedValuePath" Value="Id" />
+    <Setter Property="Placeholder" Value="{DynamicResource Str_DropdownNotSelected}" />
     <Setter Property="ItemTemplate" Value="{StaticResource DeviceOptionTemplate}" />
     <Setter Property="ItemContainerStyle" Value="{StaticResource DeviceOptionContainerStyle}" />
     <Setter Property="FontFamily" Value="{StaticResource UiFont}" />

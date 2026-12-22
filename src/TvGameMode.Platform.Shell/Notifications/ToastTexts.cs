@@ -5,16 +5,16 @@ using TvGameMode.Core.Notifications;
 
 namespace TvGameMode.Platform.Shell.Notifications;
 
-internal static class ToastTexts
+internal sealed class ToastTexts
 {
     private const string ResourceBaseName = "TvGameMode.Platform.Shell.Resources.Strings";
     private const string TitleKey = "Toast.Title";
     private const string TopicKeyPrefix = "Toast.";
 
-    private static readonly ResourceManager Resources = new(ResourceBaseName, Assembly.GetExecutingAssembly());
+    private readonly ResourceManager _resources = new(ResourceBaseName, Assembly.GetExecutingAssembly());
 
-    public static string Title => Resources.GetString(TitleKey, CultureInfo.CurrentUICulture) ?? string.Empty;
+    public string Title(CultureInfo culture) => _resources.GetString(TitleKey, culture) ?? string.Empty;
 
-    public static string Body(NotificationTopic topic) =>
-        Resources.GetString(TopicKeyPrefix + topic, CultureInfo.CurrentUICulture) ?? topic.ToString();
+    public string Body(NotificationTopic topic, CultureInfo culture) =>
+        _resources.GetString(TopicKeyPrefix + topic, culture) ?? topic.ToString();
 }

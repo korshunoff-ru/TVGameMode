@@ -14,6 +14,14 @@ public sealed partial class SettingsViewModel(
     SettingsTabs tabs,
     IToastService toasts) : ObservableObject
 {
+    private readonly CultureCached<IReadOnlyList<ChoiceItem<SettingsPage>>> _pages = new(() =>
+    [
+        new(SettingsPage.ScreensAndAudio, Strings.SettingsTabScreensAndAudio),
+        new(SettingsPage.SmartTv, Strings.SettingsTabSmartTv),
+        new(SettingsPage.General, Strings.SettingsTabGeneral),
+        new(SettingsPage.Logs, Strings.SettingsTabLogs),
+    ]);
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFooterVisible))]
     private SettingsPage _selectedPage = SettingsPage.ScreensAndAudio;
@@ -22,13 +30,7 @@ public sealed partial class SettingsViewModel(
 
     public SettingsTabs Tabs { get; } = tabs;
 
-    public IReadOnlyList<ChoiceItem<SettingsPage>> Pages { get; } =
-    [
-        new(SettingsPage.ScreensAndAudio, Strings.SettingsTabScreensAndAudio),
-        new(SettingsPage.SmartTv, Strings.SettingsTabSmartTv),
-        new(SettingsPage.General, Strings.SettingsTabGeneral),
-        new(SettingsPage.Logs, Strings.SettingsTabLogs),
-    ];
+    public IReadOnlyList<ChoiceItem<SettingsPage>> Pages => _pages.Value;
 
     public bool IsFooterVisible => SelectedPage != SettingsPage.Logs;
 

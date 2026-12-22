@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:TvGameMode.App.Controls"
              xmlns:conv="clr-namespace:TvGameMode.App.Converters"
-             xmlns:res="clr-namespace:TvGameMode.App.Resources">
+>
   <UserControl.Resources>
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     <conv:ValueToneToBrushConverter x:Key="ToneBrush" />
@@ -60,21 +60,21 @@
                 Background="{StaticResource AccentSoftBrush}"
                 BorderBrush="{StaticResource AccentMutedBorderBrush}"
                 BorderThickness="1" Padding="8,2" Style="{StaticResource PillBorderStyle}">
-          <TextBlock FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Text="{x:Static res:Strings.ProfileActiveBadge}" />
+          <TextBlock FontSize="10" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" Text="{DynamicResource Str_ProfileActiveBadge}" />
         </Border>
       </Grid>
 
       <StackPanel Grid.Row="1">
         <Grid Margin="0,0,0,10">
-          <TextBlock Text="{x:Static res:Strings.RowScreen}" Style="{StaticResource RowLabelStyle}" />
+          <TextBlock Text="{DynamicResource Str_RowScreen}" Style="{StaticResource RowLabelStyle}" />
           <TextBlock Text="{Binding Content.Screen.Text}" Foreground="{Binding Content.Screen.Tone, Converter={StaticResource ToneBrush}}" Style="{StaticResource RowValueStyle}" />
         </Grid>
         <Grid Margin="0,0,0,10">
-          <TextBlock Text="{x:Static res:Strings.RowVideo}" Style="{StaticResource RowLabelStyle}" />
+          <TextBlock Text="{DynamicResource Str_RowVideo}" Style="{StaticResource RowLabelStyle}" />
           <TextBlock Text="{Binding Content.Video.Text}" Foreground="{Binding Content.Video.Tone, Converter={StaticResource ToneBrush}}" Style="{StaticResource RowValueStyle}" FontSize="12" />
         </Grid>
         <Grid Margin="0,0,0,10">
-          <TextBlock Text="{x:Static res:Strings.RowAudio}" Style="{StaticResource RowLabelStyle}" />
+          <TextBlock Text="{DynamicResource Str_RowAudio}" Style="{StaticResource RowLabelStyle}" />
           <TextBlock Text="{Binding Content.Audio.Text}" Foreground="{Binding Content.Audio.Tone, Converter={StaticResource ToneBrush}}" Style="{StaticResource RowValueStyle}" />
         </Grid>
         <Grid Margin="0,0,0,10">
@@ -82,7 +82,7 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
           </Grid.ColumnDefinitions>
-          <TextBlock Grid.Column="0" Text="{x:Static res:Strings.RowVolume}" Style="{StaticResource RowLabelStyle}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="0" Text="{DynamicResource Str_RowVolume}" Style="{StaticResource RowLabelStyle}" VerticalAlignment="Center" />
           <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
             <ProgressBar Width="120" VerticalAlignment="Center" Style="{StaticResource VolumeBarStyle}" Value="{Binding Content.VolumeFraction, Mode=OneWay}" />
             <TextBlock Margin="10,0,0,0" MinWidth="32" TextAlignment="Right" FontSize="12" FontWeight="SemiBold"
@@ -100,11 +100,11 @@
               </Style.Triggers>
             </Style>
           </Grid.Style>
-          <TextBlock Text="{x:Static res:Strings.RowPower}" Style="{StaticResource RowLabelStyle}" />
+          <TextBlock Text="{DynamicResource Str_RowPower}" Style="{StaticResource RowLabelStyle}" />
           <TextBlock Text="{Binding Content.Power.Text}" Foreground="{Binding Content.Power.Tone, Converter={StaticResource ToneBrush}}" Style="{StaticResource RowValueStyle}" FontSize="12" />
         </Grid>
         <Grid>
-          <TextBlock Text="{x:Static res:Strings.RowSteam}" Style="{StaticResource RowLabelStyle}" />
+          <TextBlock Text="{DynamicResource Str_RowSteam}" Style="{StaticResource RowLabelStyle}" />
           <TextBlock Text="{Binding Content.Steam.Text}" Foreground="{Binding Content.Steam.Tone, Converter={StaticResource ToneBrush}}" Style="{StaticResource RowValueStyle}" />
         </Grid>
       </StackPanel>

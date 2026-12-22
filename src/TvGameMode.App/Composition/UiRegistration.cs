@@ -13,6 +13,7 @@ using TvGameMode.App.ViewModels.SmartTv;
 using TvGameMode.App.ViewModels.Toasts;
 using TvGameMode.App.ViewModels.Tray;
 using TvGameMode.App.Views;
+using TvGameMode.Core.Ports;
 
 namespace TvGameMode.App.Composition;
 
@@ -22,9 +23,19 @@ public static class UiRegistration
         services
             .AddSingleton<IUiContext, WpfUiContext>()
             .AddSingleton<IAppLifecycle, ApplicationLifecycle>()
-            .AddSingleton<IAppRestarter, ProcessAppRestarter>()
             .AddSingleton<LanguageCatalog>()
+            .AddSingleton<LanguageResolver>()
+            .AddSingleton<IUiCulture, ProcessUiCulture>()
+            .AddSingleton<ICultureSource, UiLanguageCultureSource>()
+            .AddSingleton<ILocalizedResources, WpfLocalizedResources>()
+            .AddSingleton<IBindingRefresher, WpfBindingRefresher>()
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<StatusBarViewModel>())
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<ComboPanelViewModel>())
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<GeneralSettingsViewModel>())
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<TvDiscoveryViewModel>())
             .AddSingleton<LanguageApplier>()
+            .AddSingleton<LanguageBootstrapper>()
+            .AddSingleton<LanguageSwitcher>()
             .AddSingleton<LanguageViewModel>()
             .AddSingleton<AppInfo>()
             .AddSingleton<SteamStatusPoller>()

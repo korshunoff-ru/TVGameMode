@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using TvGameMode.App.Infrastructure;
+using TvGameMode.App.Localization;
 using TvGameMode.App.Resources;
 using TvGameMode.App.Services;
 using TvGameMode.Core.Coordination;
@@ -7,7 +8,7 @@ using TvGameMode.Core.Steam;
 
 namespace TvGameMode.App.ViewModels.Shell;
 
-public sealed partial class StatusBarViewModel : ObservableObject
+public sealed partial class StatusBarViewModel : ObservableObject, ILanguageAware
 {
     private readonly ModeCoordinator _coordinator;
     private readonly SteamStatusPoller _steam;
@@ -31,6 +32,8 @@ public sealed partial class StatusBarViewModel : ObservableObject
         _steam.StateChanged += (_, _) => _ui.Post(Refresh);
         Refresh();
     }
+
+    public void OnLanguageChanged() => Refresh();
 
     private void Refresh()
     {

@@ -5,8 +5,7 @@
         xmlns:conv="clr-namespace:TvGameMode.App.Converters"
         xmlns:coord="clr-namespace:TvGameMode.Core.Coordination;assembly=TvGameMode.Core"
         xmlns:views="clr-namespace:TvGameMode.App.Views"
-        xmlns:res="clr-namespace:TvGameMode.App.Resources"
-        Title="{x:Static res:Strings.AppName}"
+        Title="{DynamicResource Str_AppName}"
         Icon="Resources/App.ico"
         Width="880" Height="610"
         MinWidth="760" MinHeight="540"
@@ -61,7 +60,7 @@
                        VerticalAlignment="Center"
                        FontSize="14"
                        FontWeight="SemiBold"
-                       Text="{x:Static res:Strings.AppName}" />
+                       Text="{DynamicResource Str_AppName}" />
             <Border Margin="10,0,0,0" VerticalAlignment="Center"
                     Background="{StaticResource SegmentActiveBrush}"
                     CornerRadius="4" Padding="6,2">
@@ -98,7 +97,7 @@
                   </Style>
                 </Ellipse.Style>
               </Ellipse>
-              <TextBlock Margin="8,0,0,0" FontSize="12" Foreground="{StaticResource TextOnDarkBrush}" Text="{x:Static res:Strings.GamepadLabel}" />
+              <TextBlock Margin="8,0,0,0" FontSize="12" Foreground="{StaticResource TextOnDarkBrush}" Text="{DynamicResource Str_GamepadLabel}" />
               <TextBlock Margin="6,0,0,0" FontSize="12" FontWeight="Medium" Text="{Binding Name}" />
             </StackPanel>
           </Border>
@@ -112,9 +111,9 @@
                               DataContext="{Binding Header.Language}"
                               ItemsSource="{Binding Options}"
                               SelectedValue="{Binding SelectedId, Mode=TwoWay}"
-                              ToolTip="{x:Static res:Strings.TooltipLanguage}" />
+                              ToolTip="{DynamicResource Str_TooltipLanguage}" />
             <Button WindowChrome.IsHitTestVisibleInChrome="True" Command="{Binding Header.ToggleSettingsCommand}"
-                    ToolTip="{x:Static res:Strings.TooltipSettings}">
+                    ToolTip="{DynamicResource Str_TooltipSettings}">
               <Button.Style>
                 <Style TargetType="Button" BasedOn="{StaticResource WindowButtonStyle}">
                   <Style.Triggers>
@@ -128,12 +127,12 @@
             </Button>
             <Button WindowChrome.IsHitTestVisibleInChrome="True" Command="{Binding Header.MinimizeCommand}"
                     Style="{StaticResource WindowButtonStyle}"
-                    ToolTip="{x:Static res:Strings.TooltipMinimize}">
+                    ToolTip="{DynamicResource Str_TooltipMinimize}">
               <c:Icon Data="{StaticResource IconMinimize}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2.2" />
             </Button>
             <Button WindowChrome.IsHitTestVisibleInChrome="True" Command="{Binding Header.CloseCommand}"
                     Style="{StaticResource CloseButtonStyle}"
-                    ToolTip="{x:Static res:Strings.TooltipClose}">
+                    ToolTip="{DynamicResource Str_TooltipClose}">
               <c:Icon Data="{StaticResource IconClose}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2.2" />
             </Button>
           </StackPanel>

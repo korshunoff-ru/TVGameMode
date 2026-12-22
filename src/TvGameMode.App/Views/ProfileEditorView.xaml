@@ -2,7 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:TvGameMode.App.Controls"
-             xmlns:res="clr-namespace:TvGameMode.App.Resources">
+>
   <UserControl.Resources>
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
   </UserControl.Resources>
@@ -21,7 +21,7 @@
         </TextBlock.Style>
       </TextBlock>
 
-      <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{x:Static res:Strings.ScreenModeLabel}" />
+      <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_ScreenModeLabel}" />
       <c:SegmentedControl ItemsSource="{Binding TopologyOptions}" SelectedValue="{Binding Topology, Mode=TwoWay}" />
 
       <Grid Margin="0,14,0,0" Visibility="{Binding IsPrimaryVisible, Converter={StaticResource BoolToVisibility}}">
@@ -30,8 +30,8 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <StackPanel VerticalAlignment="Center">
-          <TextBlock FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextOnDarkBrush}" Text="{x:Static res:Strings.TvPrimaryTitle}" />
-          <TextBlock Style="{StaticResource SubtleCaptionTextStyle}" Text="{x:Static res:Strings.TvPrimaryDescription}" />
+          <TextBlock FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextOnDarkBrush}" Text="{DynamicResource Str_TvPrimaryTitle}" />
+          <TextBlock Style="{StaticResource SubtleCaptionTextStyle}" Text="{DynamicResource Str_TvPrimaryDescription}" />
         </StackPanel>
         <c:ToggleSwitch Grid.Column="1" IsChecked="{Binding TvIsPrimary, Mode=TwoWay}" />
       </Grid>
@@ -43,11 +43,11 @@
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <StackPanel Grid.Column="0">
-          <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{x:Static res:Strings.ResolutionLabel}" />
+          <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_ResolutionLabel}" />
           <c:DeviceDropdown ItemsSource="{Binding ResolutionOptions}" SelectedValue="{Binding ResolutionId, Mode=TwoWay}" />
         </StackPanel>
         <StackPanel Grid.Column="2">
-          <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{x:Static res:Strings.HdrLabel}" />
+          <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_HdrLabel}" />
           <c:SegmentedControl ItemsSource="{Binding HdrOptions}"
                               SelectedValue="{Binding Hdr, Mode=TwoWay}"
                               IsEnabled="{Binding IsHdrEnabled}"
@@ -55,7 +55,7 @@
         </StackPanel>
       </Grid>
 
-      <TextBlock Margin="0,14,0,6" Style="{StaticResource LabelTextStyle}" Text="{x:Static res:Strings.AudioDeviceLabel}" />
+      <TextBlock Margin="0,14,0,6" Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_AudioDeviceLabel}" />
       <c:DeviceDropdown ItemsSource="{Binding AudioOptions}" SelectedValue="{Binding AudioId, Mode=TwoWay}" />
 
       <Border Margin="0,14,0,0" Padding="0,14,0,0" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0">
@@ -67,7 +67,7 @@
           </Grid.ColumnDefinitions>
           <StackPanel Grid.Column="0">
             <Grid>
-              <TextBlock FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextOnDarkBrush}" Text="{x:Static res:Strings.ChangeVolumeLabel}" />
+              <TextBlock FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextOnDarkBrush}" Text="{DynamicResource Str_ChangeVolumeLabel}" />
               <c:ToggleSwitch IsChecked="{Binding ChangeVolume, Mode=TwoWay}" />
             </Grid>
             <Grid Margin="0,8,0,0">
@@ -85,7 +85,7 @@
                 <RowDefinition Height="Auto" />
               </Grid.RowDefinitions>
               <Grid>
-                <TextBlock Style="{StaticResource LabelTextStyle}" Text="{x:Static res:Strings.VolumeLabel}" />
+                <TextBlock Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_VolumeLabel}" />
                 <TextBlock HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold"
                            Foreground="{StaticResource AccentBrush}" Text="{Binding VolumeLabel}" />
               </Grid>
@@ -94,10 +94,10 @@
           </StackPanel>
           <Grid Grid.Column="2" Visibility="{Binding IsTv, Converter={StaticResource BoolToVisibility}}">
             <TextBlock VerticalAlignment="Center" Style="{StaticResource LabelTextStyle}"
-                       ToolTip="{x:Static res:Strings.DisplayDelayHint}"
-                       Text="{x:Static res:Strings.DisplayDelayLabel}" />
+                       ToolTip="{DynamicResource Str_DisplayDelayHint}"
+                       Text="{DynamicResource Str_DisplayDelayLabel}" />
             <c:Stepper Value="{Binding DisplayDelaySeconds, Mode=TwoWay}" Minimum="0" Maximum="10" Step="0.5"
-                       Unit="{x:Static res:Strings.UnitSeconds}" />
+                       Unit="{DynamicResource Str_UnitSeconds}" />
           </Grid>
         </Grid>
       </Border>

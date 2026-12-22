@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using TvGameMode.Core.Ports;
 using TvGameMode.Sandbox.Cli;
 using TvGameMode.Sandbox.Commands;
 
@@ -10,6 +11,7 @@ public static class SandboxServices
         services
             .AddSingleton(TimeProvider.System)
             .AddSingleton(Console.Out)
+            .AddSingleton<ICultureSource, SystemCultureSource>()
             .AddSingleton<SandboxConsole>()
             .AddSingleton<SandboxApp>()
             .AddKeyedTransient<ICommandGroup, DisplayCommands>("display")

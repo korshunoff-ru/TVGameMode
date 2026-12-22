@@ -12,31 +12,31 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Toast.Title" xml:space="preserve">
+    <data name="Toast.Title" xml:space="preserve">
     <value>TV Game Mode</value>
   </data>
   <data name="Toast.SwitchedToPc" xml:space="preserve">
-    <value>Включён режим ПК</value>
+    <value>PC mode activated</value>
   </data>
   <data name="Toast.SwitchedToTv" xml:space="preserve">
-    <value>Включён режим ТВ</value>
+    <value>TV mode activated</value>
   </data>
   <data name="Toast.SwitchedWithWarnings" xml:space="preserve">
-    <value>Переключено с предупреждениями</value>
+    <value>Switched with warnings</value>
   </data>
   <data name="Toast.SwitchFailed" xml:space="preserve">
-    <value>Не удалось переключить режим</value>
+    <value>Could not switch the mode</value>
   </data>
   <data name="Toast.SetupRequired" xml:space="preserve">
-    <value>Сначала завершите настройку</value>
+    <value>Finish the setup first</value>
   </data>
   <data name="Toast.TvDidNotRespond" xml:space="preserve">
-    <value>ТВ не ответил — вход HDMI не переключён</value>
+    <value>The TV did not respond — the HDMI input was not switched</value>
   </data>
   <data name="Toast.TvPairingLost" xml:space="preserve">
-    <value>ТВ больше не принимает ключ — повторите сопряжение</value>
+    <value>The TV no longer accepts the key — pair again</value>
   </data>
   <data name="Toast.SteamNotFound" xml:space="preserve">
-    <value>Не найден steam.exe</value>
+    <value>steam.exe not found</value>
   </data>
 </root>

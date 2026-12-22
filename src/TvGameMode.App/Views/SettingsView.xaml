@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:TvGameMode.App.Controls"
              xmlns:conv="clr-namespace:TvGameMode.App.Converters"
-             xmlns:res="clr-namespace:TvGameMode.App.Resources"
              xmlns:settings="clr-namespace:TvGameMode.App.ViewModels.Settings"
              xmlns:views="clr-namespace:TvGameMode.App.Views">
   <UserControl.Resources>
@@ -30,7 +29,7 @@
         <Button Command="{Binding CancelCommand}" VerticalAlignment="Center" Margin="0,0,0,12" Style="{StaticResource LinkButtonStyle}">
           <StackPanel Orientation="Horizontal">
             <c:Icon Width="16" Height="16" Margin="0,0,6,0" Foreground="{StaticResource TextPrimaryBrush}" Data="{StaticResource IconChevronLeft}" StrokeThickness="2.2" />
-            <TextBlock FontSize="14" FontWeight="SemiBold" Text="{x:Static res:Strings.SettingsBack}" />
+            <TextBlock FontSize="14" FontWeight="SemiBold" Text="{DynamicResource Str_SettingsBack}" />
           </StackPanel>
         </Button>
         <ListBox Grid.Column="1" HorizontalAlignment="Right"
@@ -60,8 +59,8 @@
             Padding="20,14"
             Visibility="{Binding IsFooterVisible, Converter={StaticResource BoolToVisibility}}">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-        <Button Margin="0,0,10,0" Command="{Binding CancelCommand}" Content="{x:Static res:Strings.SettingsCancel}" Style="{StaticResource SecondaryButtonStyle}" Padding="16,8" />
-        <Button Command="{Binding SaveCommand}" Content="{x:Static res:Strings.SettingsSave}" Style="{StaticResource PrimaryButtonStyle}" Padding="20,8" />
+        <Button Margin="0,0,10,0" Command="{Binding CancelCommand}" Content="{DynamicResource Str_SettingsCancel}" Style="{StaticResource SecondaryButtonStyle}" Padding="16,8" />
+        <Button Command="{Binding SaveCommand}" Content="{DynamicResource Str_SettingsSave}" Style="{StaticResource PrimaryButtonStyle}" Padding="20,8" />
       </StackPanel>
     </Border>
   </Grid>

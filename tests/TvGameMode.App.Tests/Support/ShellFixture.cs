@@ -34,8 +34,14 @@ public sealed class ShellFixture : IDisposable
         Poller = new SteamStatusPoller(Coordinator.Switch.Steam, Time);
         Indicator = new GamepadIndicatorViewModel(Gamepad, Coordinator.Store, Ui);
         StatusBar = new StatusBarViewModel(Coordinator.Coordinator, Poller, Ui);
-        Restarter = Substitute.For<IAppRestarter>();
-        Language = new LanguageViewModel(new LanguageCatalog(), Coordinator.Store, Restarter);
+        Catalog = new DeviceCatalog(Coordinator.Switch.Display, Coordinator.Switch.Audio, Ui, NullLogger<DeviceCatalog>.Instance);
+        UiCulture = Substitute.For<IUiCulture>();
+        LocalizedResources = Substitute.For<ILocalizedResources>();
+        Bindings = Substitute.For<IBindingRefresher>();
+        var languages = new LanguageCatalog();
+        var languageResolver = new LanguageResolver(languages);
+        Switcher = new LanguageSwitcher(languageResolver, new LanguageApplier(UiCulture, LocalizedResources), Coordinator.Store, LanguageAware, Bindings, Catalog);
+        Language = new LanguageViewModel(languages, languageResolver, Switcher, Coordinator.Store);
         Header = new HeaderViewModel(Indicator, Language, new AppInfo(), Coordinator.Store, Lifecycle);
         _detector = new ComboDetector(Gamepad, Coordinator.Store, Time);
         _recorder = new ComboRecorder(Gamepad, Coordinator.Store, _detector, Time);
@@ -44,7 +50,6 @@ public sealed class ShellFixture : IDisposable
         Banner = new SetupBannerViewModel(Coordinator.Store, Ui);
         var cards = new ProfileCardFactory(Coordinator.Coordinator, Coordinator.Store, Ui);
         Dashboard = new DashboardViewModel(Banner, cards, new SwitchProgressViewModel(Coordinator.Coordinator, Ui), Combo);
-        Catalog = new DeviceCatalog(Coordinator.Switch.Display, Coordinator.Switch.Audio, Ui, NullLogger<DeviceCatalog>.Instance);
         RefreshDevices();
         Session = new SettingsDraftSession();
         Validator = CreateValidator();
@@ -74,7 +79,15 @@ public sealed class ShellFixture : IDisposable
         Tray = new TrayViewModel(new TrayMenuActions(Window, Coordinator.Coordinator, Lifecycle), Coordinator.Coordinator, Coordinator.Store, Ui);
     }
 
-    public IAppRestarter Restarter { get; }
+    public List<ILanguageAware> LanguageAware { get; } = [];
+
+    public IUiCulture UiCulture { get; }
+
+    public ILocalizedResources LocalizedResources { get; }
+
+    public IBindingRefresher Bindings { get; }
+
+    public LanguageSwitcher Switcher { get; }
 
     public LanguageViewModel Language { get; }
 

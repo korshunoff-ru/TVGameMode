@@ -168,9 +168,6 @@
   <data name="TooltipLanguage" xml:space="preserve">
     <value>Language</value>
   </data>
-  <data name="LanguageSystem" xml:space="preserve">
-    <value>System default</value>
-  </data>
   <data name="TopologyInternal" xml:space="preserve">
     <value>PC only</value>
   </data>

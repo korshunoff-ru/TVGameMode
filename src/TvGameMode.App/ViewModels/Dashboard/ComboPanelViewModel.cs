@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TvGameMode.App.Infrastructure;
+using TvGameMode.App.Localization;
 using TvGameMode.App.Resources;
 using TvGameMode.App.ViewModels.Toasts;
 using TvGameMode.Core.Coordination;
@@ -8,7 +9,7 @@ using TvGameMode.Core.Input;
 
 namespace TvGameMode.App.ViewModels.Dashboard;
 
-public sealed partial class ComboPanelViewModel : ObservableObject
+public sealed partial class ComboPanelViewModel : ObservableObject, ILanguageAware
 {
     private readonly ComboRecordingController _controller;
     private readonly ModeCoordinator _coordinator;
@@ -62,6 +63,8 @@ public sealed partial class ComboPanelViewModel : ObservableObject
 
     [RelayCommand(CanExecute = nameof(CanFinish))]
     private void Done() => _controller.Commit();
+
+    public void OnLanguageChanged() => Refresh();
 
     private void Refresh()
     {

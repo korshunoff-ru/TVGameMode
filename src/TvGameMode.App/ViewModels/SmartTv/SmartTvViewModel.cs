@@ -11,6 +11,13 @@ namespace TvGameMode.App.ViewModels.SmartTv;
 
 public sealed partial class SmartTvViewModel : ObservableObject
 {
+    private readonly CultureCached<IReadOnlyList<ChoiceItem<TvPlatform>>> _platformOptions = new(() =>
+    [
+        new(TvPlatform.Webos, Strings.PlatformWebOs),
+        new(TvPlatform.Android, Strings.PlatformAndroid),
+        new(TvPlatform.Tizen, Strings.PlatformTizen),
+    ]);
+
     private readonly TvDraft _draft;
     private readonly TvInputProbe _inputProbe;
     private IReadOnlyList<DeviceOption> _hdmiOptions;
@@ -36,12 +43,7 @@ public sealed partial class SmartTvViewModel : ObservableObject
 
     public AdbToolsViewModel AdbTools { get; }
 
-    public IReadOnlyList<ChoiceItem<TvPlatform>> PlatformOptions { get; } =
-    [
-        new(TvPlatform.Webos, Strings.PlatformWebOs),
-        new(TvPlatform.Android, Strings.PlatformAndroid),
-        new(TvPlatform.Tizen, Strings.PlatformTizen),
-    ];
+    public IReadOnlyList<ChoiceItem<TvPlatform>> PlatformOptions => _platformOptions.Value;
 
     public IReadOnlyList<DeviceOption> HdmiOptions
     {

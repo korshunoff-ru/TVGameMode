@@ -1,21 +1,12 @@
 using System.Globalization;
-using TvGameMode.Core.Settings;
 
 namespace TvGameMode.App.Localization;
 
-public sealed class LanguageApplier(LanguageCatalog catalog)
+public sealed class LanguageApplier(IUiCulture uiCulture, ILocalizedResources resources)
 {
-    private readonly CultureInfo _system = CultureInfo.CurrentUICulture;
-
-    public void Apply(string setting)
+    public void Apply(CultureInfo culture)
     {
-        var culture = CultureResolver.Resolve(setting, catalog.Codes, _system);
-        CultureInfo.DefaultThreadCurrentUICulture = culture;
-        CultureInfo.CurrentUICulture = culture;
-        if (setting == Defaults.Language)
-            return;
-
-        CultureInfo.DefaultThreadCurrentCulture = culture;
-        CultureInfo.CurrentCulture = culture;
+        uiCulture.Use(culture);
+        resources.Reload();
     }
 }

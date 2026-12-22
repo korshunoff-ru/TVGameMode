@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TvGameMode.App.Localization;
 using TvGameMode.App.Resources;
 using TvGameMode.Core.Ports;
 using TvGameMode.Core.Settings;
@@ -8,7 +9,7 @@ using TvGameMode.Core.Tv;
 
 namespace TvGameMode.App.ViewModels.SmartTv;
 
-public sealed partial class TvDiscoveryViewModel : ObservableObject
+public sealed partial class TvDiscoveryViewModel : ObservableObject, ILanguageAware
 {
     private readonly ITvDiscovery _discovery;
     private readonly TvDraft _draft;
@@ -82,6 +83,8 @@ public sealed partial class TvDiscoveryViewModel : ObservableObject
     private bool CanScan() => !IsScanning;
 
     partial void OnIsScanningChanged(bool value) => ScanCommand.NotifyCanExecuteChanged();
+
+    public void OnLanguageChanged() => Refresh();
 
     private void Refresh()
     {

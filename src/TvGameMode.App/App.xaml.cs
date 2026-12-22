@@ -1,10 +1,14 @@
+using System.Globalization;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using TvGameMode.App.Composition;
 using TvGameMode.App.Hosting;
+using TvGameMode.App.Localization;
 using TvGameMode.App.ViewModels.Shell;
 using TvGameMode.App.Views;
+using TvGameMode.Core.Config;
 using TvGameMode.Platform.Shell.Instance;
 
 namespace TvGameMode.App;
@@ -20,13 +24,13 @@ public partial class App : Application
         base.OnStartup(e);
         _host = AppHostFactory.Create(e.Args);
         _host.Services.GetRequiredService<GlobalExceptionHandler>().Attach(this);
-        await PreviousInstanceWaiter.WaitAsync(e.Args, CancellationToken.None);
         if (!await TryBecomePrimaryAsync())
         {
             Shutdown();
             return;
         }
 
+        await ApplyLanguageAsync();
         await _host.StartAsync();
         _host.Services.GetRequiredService<TrayIconHost>().Show();
         ShowStartupWindow(e.Args);
@@ -49,6 +53,13 @@ public partial class App : Application
 
         await instance.SignalPrimaryAsync(CancellationToken.None);
         return false;
+    }
+
+    private async Task ApplyLanguageAsync()
+    {
+        await _host!.Services.GetRequiredService<PersistentSettingsStore>().LoadAsync(CancellationToken.None);
+        await _host.Services.GetRequiredService<LanguageBootstrapper>().StartAsync(CancellationToken.None);
+        _host.Services.GetRequiredService<ILogger<App>>().LogInformation("Interface language: {Culture}", UiLanguage.Culture.Name);
     }
 
     private void ActivateMainWindow() =>

@@ -22,7 +22,7 @@
         foreach (var name in names)
         {
             builder.AppendLine();
-            builder.AppendLine("    public static string " + name + " => Manager.GetString(\"" + name + "\", global::System.Globalization.CultureInfo.CurrentUICulture) ?? \"" + name + "\";");
+            builder.AppendLine("    public static string " + name + " => Manager.GetString(\"" + name + "\", global::TvGameMode.App.Localization.UiLanguage.Culture) ?? \"" + name + "\";");
         }
         builder.AppendLine("}");
         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(OutputFile));

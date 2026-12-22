@@ -16,6 +16,21 @@ public sealed class ProfileEditorViewModel : ObservableObject
         nameof(VolumeLabel), nameof(DisplayDelaySeconds),
     ];
 
+    private readonly CultureCached<IReadOnlyList<ChoiceItem<Topology>>> _topologyOptions = new(() =>
+    [
+        new(Topology.Internal, Strings.TopologyInternal),
+        new(Topology.External, Strings.TopologyExternal),
+        new(Topology.Extend, Strings.TopologyExtend),
+        new(Topology.Clone, Strings.TopologyClone),
+    ]);
+
+    private readonly CultureCached<IReadOnlyList<ChoiceItem<HdrSetting>>> _hdrOptions = new(() =>
+    [
+        new(HdrSetting.Keep, Strings.HdrKeep),
+        new(HdrSetting.On, Strings.HdrOn),
+        new(HdrSetting.Off, Strings.HdrOff),
+    ]);
+
     private readonly Mode _mode;
     private readonly SettingsDraftSession _session;
     private readonly DeviceCatalog _catalog;
@@ -33,20 +48,9 @@ public sealed class ProfileEditorViewModel : ObservableObject
         Refresh();
     }
 
-    public IReadOnlyList<ChoiceItem<Topology>> TopologyOptions { get; } =
-    [
-        new(Topology.Internal, Strings.TopologyInternal),
-        new(Topology.External, Strings.TopologyExternal),
-        new(Topology.Extend, Strings.TopologyExtend),
-        new(Topology.Clone, Strings.TopologyClone),
-    ];
+    public IReadOnlyList<ChoiceItem<Topology>> TopologyOptions => _topologyOptions.Value;
 
-    public IReadOnlyList<ChoiceItem<HdrSetting>> HdrOptions { get; } =
-    [
-        new(HdrSetting.Keep, Strings.HdrKeep),
-        new(HdrSetting.On, Strings.HdrOn),
-        new(HdrSetting.Off, Strings.HdrOff),
-    ];
+    public IReadOnlyList<ChoiceItem<HdrSetting>> HdrOptions => _hdrOptions.Value;
 
     public bool IsTv => _mode == Mode.Tv;
 
