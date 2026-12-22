@@ -126,35 +126,8 @@
   <data name="GalleryDemoHdmiDescription" xml:space="preserve">
     <value>Вход телевизора</value>
   </data>
-  <data name="GamepadLabel" xml:space="preserve">
-    <value>Геймпад:</value>
-  </data>
   <data name="GamepadNotConnected" xml:space="preserve">
     <value>Не подключён</value>
-  </data>
-  <data name="StatusReady" xml:space="preserve">
-    <value>Готово к работе</value>
-  </data>
-  <data name="StatusSwitching" xml:space="preserve">
-    <value>Переключение режима…</value>
-  </data>
-  <data name="StatusWarnings" xml:space="preserve">
-    <value>Переключено с предупреждениями</value>
-  </data>
-  <data name="StatusError" xml:space="preserve">
-    <value>Ошибка: переключение не выполнено</value>
-  </data>
-  <data name="StatusSetupRequired" xml:space="preserve">
-    <value>Требуется первоначальная настройка</value>
-  </data>
-  <data name="SteamNotRunning" xml:space="preserve">
-    <value>Steam: не запущен</value>
-  </data>
-  <data name="SteamRunning" xml:space="preserve">
-    <value>Steam: запущен</value>
-  </data>
-  <data name="SteamBigPicture" xml:space="preserve">
-    <value>Steam: Big Picture</value>
   </data>
   <data name="TooltipSettings" xml:space="preserve">
     <value>Настройки</value>
@@ -213,44 +186,14 @@
   <data name="MissingCombo" xml:space="preserve">
     <value>комбинация кнопок (на главном экране)</value>
   </data>
-  <data name="DashboardProfilesHeading" xml:space="preserve">
-    <value>ПРОФИЛИ ПЕРЕКЛЮЧЕНИЯ</value>
-  </data>
   <data name="DashboardPcMode" xml:space="preserve">
     <value>Режим ПК</value>
   </data>
   <data name="DashboardTvMode" xml:space="preserve">
     <value>Режим ТВ</value>
   </data>
-  <data name="RowScreen" xml:space="preserve">
-    <value>Экран</value>
-  </data>
-  <data name="RowVideo" xml:space="preserve">
-    <value>Видео</value>
-  </data>
-  <data name="RowAudio" xml:space="preserve">
-    <value>Звук</value>
-  </data>
-  <data name="RowVolume" xml:space="preserve">
-    <value>Громкость</value>
-  </data>
-  <data name="RowPower" xml:space="preserve">
-    <value>Питание / Вход ТВ</value>
-  </data>
-  <data name="RowSteam" xml:space="preserve">
-    <value>Steam</value>
-  </data>
-  <data name="ValueNotSet" xml:space="preserve">
-    <value>Не задан</value>
-  </data>
   <data name="ValueUnchanged" xml:space="preserve">
     <value>Без изменений</value>
-  </data>
-  <data name="ValueDash" xml:space="preserve">
-    <value>—</value>
-  </data>
-  <data name="ProfileActiveBadge" xml:space="preserve">
-    <value>АКТИВЕН</value>
   </data>
   <data name="ProfilePcSubtitleNone" xml:space="preserve">
     <value>Монитор не выбран</value>
@@ -258,62 +201,8 @@
   <data name="ProfileTvSubtitleNone" xml:space="preserve">
     <value>Дисплей ТВ не выбран</value>
   </data>
-  <data name="ProfileTvSubtitleNoNetwork" xml:space="preserve">
-    <value>{0} • без управления по сети</value>
-  </data>
-  <data name="ProfileTvSubtitleNetwork" xml:space="preserve">
-    <value>{0} • HDMI {1}</value>
-  </data>
-  <data name="PowerWolOn" xml:space="preserve">
-    <value>WoL вкл</value>
-  </data>
-  <data name="PowerWolOff" xml:space="preserve">
-    <value>WoL выкл</value>
-  </data>
-  <data name="PowerHdmi" xml:space="preserve">
-    <value>HDMI {0}</value>
-  </data>
-  <data name="PowerOffOnPc" xml:space="preserve">
-    <value>выкл. на ПК</value>
-  </data>
-  <data name="PowerDisabled" xml:space="preserve">
-    <value>Управление по сети выкл.</value>
-  </data>
-  <data name="SteamBigPictureValue" xml:space="preserve">
-    <value>Big Picture</value>
-  </data>
-  <data name="SteamStartWithoutBigPicture" xml:space="preserve">
-    <value>Запуск без BP</value>
-  </data>
-  <data name="SteamLeaveAlone" xml:space="preserve">
-    <value>Не трогать</value>
-  </data>
-  <data name="SteamCloseBigPicture" xml:space="preserve">
-    <value>Закрыть Big Picture</value>
-  </data>
-  <data name="VideoHdr" xml:space="preserve">
-    <value>HDR</value>
-  </data>
-  <data name="VideoSdr" xml:space="preserve">
-    <value>SDR</value>
-  </data>
   <data name="VideoModeFormat" xml:space="preserve">
     <value>{0}×{1} @ {2} Hz</value>
-  </data>
-  <data name="VideoResolutionFormat" xml:space="preserve">
-    <value>{0}×{1}</value>
-  </data>
-  <data name="SwitchToPc" xml:space="preserve">
-    <value>Переключить на ПК</value>
-  </data>
-  <data name="SwitchToTv" xml:space="preserve">
-    <value>Переключить на ТВ</value>
-  </data>
-  <data name="SwitchNeedsSetup" xml:space="preserve">
-    <value>Сначала завершите настройку</value>
-  </data>
-  <data name="SwitchReapply" xml:space="preserve">
-    <value>Профиль уже активен — применить повторно</value>
   </data>
   <data name="ProgressStarting" xml:space="preserve">
     <value>Переключение…</value>
@@ -378,20 +267,14 @@
   <data name="StepTurnOffTv" xml:space="preserve">
     <value>Выключение ТВ…</value>
   </data>
-  <data name="ComboHeading" xml:space="preserve">
-    <value>КОМБИНАЦИЯ КНОПОК ДЛЯ ПЕРЕКЛЮЧЕНИЯ ПК ⇄ ТВ</value>
-  </data>
   <data name="ComboNotAssigned" xml:space="preserve">
     <value>Комбинация ещё не назначена</value>
   </data>
-  <data name="ComboWaiting" xml:space="preserve">
-    <value>Ожидание нажатия кнопок…</value>
-  </data>
   <data name="ComboRecord" xml:space="preserve">
-    <value>Записать новую</value>
+    <value>Изменить</value>
   </data>
   <data name="ComboRecordingHint" xml:space="preserve">
-    <value>● Запись: зажмите 2–4 кнопки на геймпаде. Глобальная комбинация приостановлена.</value>
+    <value>Нажмите 2–4 кнопки на геймпаде</value>
   </data>
   <data name="ComboClear" xml:space="preserve">
     <value>Очистить</value>
@@ -401,15 +284,6 @@
   </data>
   <data name="ComboDone" xml:space="preserve">
     <value>Готово</value>
-  </data>
-  <data name="ToastNoGamepadTitle" xml:space="preserve">
-    <value>Геймпад не подключён</value>
-  </data>
-  <data name="ToastNoGamepadBody" xml:space="preserve">
-    <value>Подключите геймпад, чтобы записать комбинацию.</value>
-  </data>
-  <data name="ToastComboSavedTitle" xml:space="preserve">
-    <value>Комбинация сохранена</value>
   </data>
   <data name="ToastRecordingCancelledTitle" xml:space="preserve">
     <value>Запись отменена</value>
@@ -980,5 +854,101 @@
   </data>
   <data name="SmartTvSteamLinkInstalled" xml:space="preserve">
     <value>Steam Link на ТВ установлен</value>
+  </data>
+  <data name="HomeOnPc" xml:space="preserve">
+    <value>Сейчас вы на ПК</value>
+  </data>
+  <data name="HomeOnTv" xml:space="preserve">
+    <value>Сейчас вы на ТВ</value>
+  </data>
+  <data name="HomeUnknown" xml:space="preserve">
+    <value>Режим не определён</value>
+  </data>
+  <data name="HomeSwitchingToTv" xml:space="preserve">
+    <value>Переключаю на ТВ</value>
+  </data>
+  <data name="HomeSwitchingToPc" xml:space="preserve">
+    <value>Возвращаю на ПК</value>
+  </data>
+  <data name="HomeUnknownHint" xml:space="preserve">
+    <value>Экраны настроены вручную. Выберите режим, и программа применит его целиком.</value>
+  </data>
+  <data name="HomeWarning" xml:space="preserve">
+    <value>Режим переключён, но сработало не всё.</value>
+  </data>
+  <data name="HomeError" xml:space="preserve">
+    <value>Не удалось переключить. Режим остался прежним.</value>
+  </data>
+  <data name="HomeOpenLog" xml:space="preserve">
+    <value>Открыть журнал</value>
+  </data>
+  <data name="HomePlayOnTv" xml:space="preserve">
+    <value>Играть на ТВ</value>
+  </data>
+  <data name="HomeBackToPc" xml:space="preserve">
+    <value>Вернуться на ПК</value>
+  </data>
+  <data name="HomeToPc" xml:space="preserve">
+    <value>На ПК</value>
+  </data>
+  <data name="HomeToTv" xml:space="preserve">
+    <value>На ТВ</value>
+  </data>
+  <data name="HomeReapplyPc" xml:space="preserve">
+    <value>Применить режим ПК заново</value>
+  </data>
+  <data name="HomeReapplyTv" xml:space="preserve">
+    <value>Применить режим ТВ заново</value>
+  </data>
+  <data name="HomeReapplyTooltip" xml:space="preserve">
+    <value>Если экраны или звук сбились</value>
+  </data>
+  <data name="PromiseSentence" xml:space="preserve">
+    <value>{0}.</value>
+  </data>
+  <data name="PromisePictureAndSound" xml:space="preserve">
+    <value>Картинка и звук перейдут на {0}</value>
+  </data>
+  <data name="PromisePictureSoundElsewhere" xml:space="preserve">
+    <value>Картинка перейдёт на {0}, звук на {1}</value>
+  </data>
+  <data name="PromiseBothScreens" xml:space="preserve">
+    <value>Будут работать оба экрана, звук перейдёт на {1}</value>
+  </data>
+  <data name="PromiseBigPicture" xml:space="preserve">
+    <value>Steam откроется в Big Picture</value>
+  </data>
+  <data name="PromiseSteamLink" xml:space="preserve">
+    <value>На телевизоре откроется Steam Link и подключится к этому компьютеру</value>
+  </data>
+  <data name="PromiseReturn" xml:space="preserve">
+    <value>Вернутся {0} и {1}</value>
+  </data>
+  <data name="PromiseStreamStops" xml:space="preserve">
+    <value>Трансляция остановится</value>
+  </data>
+  <data name="PromiseBigPictureCloses" xml:space="preserve">
+    <value>Big Picture закроется</value>
+  </data>
+  <data name="PromiseTvTurnsOff" xml:space="preserve">
+    <value>телевизор выключится</value>
+  </data>
+  <data name="SceneSound" xml:space="preserve">
+    <value>Звук: {0}</value>
+  </data>
+  <data name="SceneSoundWithVolume" xml:space="preserve">
+    <value>Звук: {0}, {1}%</value>
+  </data>
+  <data name="SceneSteamLink" xml:space="preserve">
+    <value>Steam Link</value>
+  </data>
+  <data name="SceneUntouched" xml:space="preserve">
+    <value>Экран и звук не меняются</value>
+  </data>
+  <data name="ComboHoldHint" xml:space="preserve">
+    <value>удерживайте {0:0.0} с, чтобы переключить с геймпада</value>
+  </data>
+  <data name="ComboNoGamepad" xml:space="preserve">
+    <value>Геймпад не подключён</value>
   </data>
 </root>

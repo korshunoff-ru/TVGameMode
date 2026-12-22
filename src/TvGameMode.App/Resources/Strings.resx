@@ -126,35 +126,8 @@
   <data name="GalleryDemoHdmiDescription" xml:space="preserve">
     <value>TV input</value>
   </data>
-  <data name="GamepadLabel" xml:space="preserve">
-    <value>Gamepad:</value>
-  </data>
   <data name="GamepadNotConnected" xml:space="preserve">
     <value>Not connected</value>
-  </data>
-  <data name="StatusReady" xml:space="preserve">
-    <value>Ready</value>
-  </data>
-  <data name="StatusSwitching" xml:space="preserve">
-    <value>Switching mode…</value>
-  </data>
-  <data name="StatusWarnings" xml:space="preserve">
-    <value>Switched with warnings</value>
-  </data>
-  <data name="StatusError" xml:space="preserve">
-    <value>Error: the switch was not performed</value>
-  </data>
-  <data name="StatusSetupRequired" xml:space="preserve">
-    <value>Initial setup required</value>
-  </data>
-  <data name="SteamNotRunning" xml:space="preserve">
-    <value>Steam: not running</value>
-  </data>
-  <data name="SteamRunning" xml:space="preserve">
-    <value>Steam: running</value>
-  </data>
-  <data name="SteamBigPicture" xml:space="preserve">
-    <value>Steam: Big Picture</value>
   </data>
   <data name="TooltipSettings" xml:space="preserve">
     <value>Settings</value>
@@ -213,44 +186,14 @@
   <data name="MissingCombo" xml:space="preserve">
     <value>button combination (on the main screen)</value>
   </data>
-  <data name="DashboardProfilesHeading" xml:space="preserve">
-    <value>SWITCHING PROFILES</value>
-  </data>
   <data name="DashboardPcMode" xml:space="preserve">
     <value>PC mode</value>
   </data>
   <data name="DashboardTvMode" xml:space="preserve">
     <value>TV mode</value>
   </data>
-  <data name="RowScreen" xml:space="preserve">
-    <value>Screen</value>
-  </data>
-  <data name="RowVideo" xml:space="preserve">
-    <value>Video</value>
-  </data>
-  <data name="RowAudio" xml:space="preserve">
-    <value>Audio</value>
-  </data>
-  <data name="RowVolume" xml:space="preserve">
-    <value>Volume</value>
-  </data>
-  <data name="RowPower" xml:space="preserve">
-    <value>Power / TV input</value>
-  </data>
-  <data name="RowSteam" xml:space="preserve">
-    <value>Steam</value>
-  </data>
-  <data name="ValueNotSet" xml:space="preserve">
-    <value>Not set</value>
-  </data>
   <data name="ValueUnchanged" xml:space="preserve">
     <value>Unchanged</value>
-  </data>
-  <data name="ValueDash" xml:space="preserve">
-    <value>—</value>
-  </data>
-  <data name="ProfileActiveBadge" xml:space="preserve">
-    <value>ACTIVE</value>
   </data>
   <data name="ProfilePcSubtitleNone" xml:space="preserve">
     <value>No monitor selected</value>
@@ -258,62 +201,8 @@
   <data name="ProfileTvSubtitleNone" xml:space="preserve">
     <value>No TV display selected</value>
   </data>
-  <data name="ProfileTvSubtitleNoNetwork" xml:space="preserve">
-    <value>{0} • no network control</value>
-  </data>
-  <data name="ProfileTvSubtitleNetwork" xml:space="preserve">
-    <value>{0} • HDMI {1}</value>
-  </data>
-  <data name="PowerWolOn" xml:space="preserve">
-    <value>WoL on</value>
-  </data>
-  <data name="PowerWolOff" xml:space="preserve">
-    <value>WoL off</value>
-  </data>
-  <data name="PowerHdmi" xml:space="preserve">
-    <value>HDMI {0}</value>
-  </data>
-  <data name="PowerOffOnPc" xml:space="preserve">
-    <value>off on PC</value>
-  </data>
-  <data name="PowerDisabled" xml:space="preserve">
-    <value>Network control off</value>
-  </data>
-  <data name="SteamBigPictureValue" xml:space="preserve">
-    <value>Big Picture</value>
-  </data>
-  <data name="SteamStartWithoutBigPicture" xml:space="preserve">
-    <value>Start without BP</value>
-  </data>
-  <data name="SteamLeaveAlone" xml:space="preserve">
-    <value>Leave alone</value>
-  </data>
-  <data name="SteamCloseBigPicture" xml:space="preserve">
-    <value>Close Big Picture</value>
-  </data>
-  <data name="VideoHdr" xml:space="preserve">
-    <value>HDR</value>
-  </data>
-  <data name="VideoSdr" xml:space="preserve">
-    <value>SDR</value>
-  </data>
   <data name="VideoModeFormat" xml:space="preserve">
     <value>{0}×{1} @ {2} Hz</value>
-  </data>
-  <data name="VideoResolutionFormat" xml:space="preserve">
-    <value>{0}×{1}</value>
-  </data>
-  <data name="SwitchToPc" xml:space="preserve">
-    <value>Switch to PC</value>
-  </data>
-  <data name="SwitchToTv" xml:space="preserve">
-    <value>Switch to TV</value>
-  </data>
-  <data name="SwitchNeedsSetup" xml:space="preserve">
-    <value>Finish the setup first</value>
-  </data>
-  <data name="SwitchReapply" xml:space="preserve">
-    <value>The profile is already active — apply again</value>
   </data>
   <data name="ProgressStarting" xml:space="preserve">
     <value>Switching…</value>
@@ -378,20 +267,14 @@
   <data name="StepTurnOffTv" xml:space="preserve">
     <value>Turning the TV off…</value>
   </data>
-  <data name="ComboHeading" xml:space="preserve">
-    <value>BUTTON COMBINATION FOR SWITCHING PC ⇄ TV</value>
-  </data>
   <data name="ComboNotAssigned" xml:space="preserve">
     <value>No combination assigned yet</value>
   </data>
-  <data name="ComboWaiting" xml:space="preserve">
-    <value>Waiting for button presses…</value>
-  </data>
   <data name="ComboRecord" xml:space="preserve">
-    <value>Record new</value>
+    <value>Change</value>
   </data>
   <data name="ComboRecordingHint" xml:space="preserve">
-    <value>● Recording: hold 2–4 gamepad buttons. The global combination is paused.</value>
+    <value>Press 2–4 gamepad buttons</value>
   </data>
   <data name="ComboClear" xml:space="preserve">
     <value>Clear</value>
@@ -401,15 +284,6 @@
   </data>
   <data name="ComboDone" xml:space="preserve">
     <value>Done</value>
-  </data>
-  <data name="ToastNoGamepadTitle" xml:space="preserve">
-    <value>No gamepad connected</value>
-  </data>
-  <data name="ToastNoGamepadBody" xml:space="preserve">
-    <value>Connect a gamepad to record a combination.</value>
-  </data>
-  <data name="ToastComboSavedTitle" xml:space="preserve">
-    <value>Combination saved</value>
   </data>
   <data name="ToastRecordingCancelledTitle" xml:space="preserve">
     <value>Recording cancelled</value>
@@ -980,5 +854,101 @@
   </data>
   <data name="SmartTvSteamLinkInstalled" xml:space="preserve">
     <value>Steam Link is installed on the TV</value>
+  </data>
+  <data name="HomeOnPc" xml:space="preserve">
+    <value>You’re on PC</value>
+  </data>
+  <data name="HomeOnTv" xml:space="preserve">
+    <value>You’re on TV</value>
+  </data>
+  <data name="HomeUnknown" xml:space="preserve">
+    <value>Mode unknown</value>
+  </data>
+  <data name="HomeSwitchingToTv" xml:space="preserve">
+    <value>Switching to TV</value>
+  </data>
+  <data name="HomeSwitchingToPc" xml:space="preserve">
+    <value>Switching back to PC</value>
+  </data>
+  <data name="HomeUnknownHint" xml:space="preserve">
+    <value>The screens were changed manually. Choose a mode to apply it in full.</value>
+  </data>
+  <data name="HomeWarning" xml:space="preserve">
+    <value>Switched, but not everything worked.</value>
+  </data>
+  <data name="HomeError" xml:space="preserve">
+    <value>Couldn’t switch. The mode stayed the same.</value>
+  </data>
+  <data name="HomeOpenLog" xml:space="preserve">
+    <value>Open log</value>
+  </data>
+  <data name="HomePlayOnTv" xml:space="preserve">
+    <value>Play on TV</value>
+  </data>
+  <data name="HomeBackToPc" xml:space="preserve">
+    <value>Back to PC</value>
+  </data>
+  <data name="HomeToPc" xml:space="preserve">
+    <value>To PC</value>
+  </data>
+  <data name="HomeToTv" xml:space="preserve">
+    <value>To TV</value>
+  </data>
+  <data name="HomeReapplyPc" xml:space="preserve">
+    <value>Reapply PC mode</value>
+  </data>
+  <data name="HomeReapplyTv" xml:space="preserve">
+    <value>Reapply TV mode</value>
+  </data>
+  <data name="HomeReapplyTooltip" xml:space="preserve">
+    <value>If the screens or sound got mixed up</value>
+  </data>
+  <data name="PromiseSentence" xml:space="preserve">
+    <value>{0}.</value>
+  </data>
+  <data name="PromisePictureAndSound" xml:space="preserve">
+    <value>Picture and sound move to {0}</value>
+  </data>
+  <data name="PromisePictureSoundElsewhere" xml:space="preserve">
+    <value>Picture moves to {0}, sound to {1}</value>
+  </data>
+  <data name="PromiseBothScreens" xml:space="preserve">
+    <value>Both screens stay on, sound moves to {1}</value>
+  </data>
+  <data name="PromiseBigPicture" xml:space="preserve">
+    <value>Steam opens in Big Picture</value>
+  </data>
+  <data name="PromiseSteamLink" xml:space="preserve">
+    <value>Steam Link opens on the TV and connects to this computer</value>
+  </data>
+  <data name="PromiseReturn" xml:space="preserve">
+    <value>{0} and {1} come back</value>
+  </data>
+  <data name="PromiseStreamStops" xml:space="preserve">
+    <value>The stream stops</value>
+  </data>
+  <data name="PromiseBigPictureCloses" xml:space="preserve">
+    <value>Big Picture closes</value>
+  </data>
+  <data name="PromiseTvTurnsOff" xml:space="preserve">
+    <value>the TV turns off</value>
+  </data>
+  <data name="SceneSound" xml:space="preserve">
+    <value>Sound: {0}</value>
+  </data>
+  <data name="SceneSoundWithVolume" xml:space="preserve">
+    <value>Sound: {0}, {1}%</value>
+  </data>
+  <data name="SceneSteamLink" xml:space="preserve">
+    <value>Steam Link</value>
+  </data>
+  <data name="SceneUntouched" xml:space="preserve">
+    <value>Screen and sound stay the same</value>
+  </data>
+  <data name="ComboHoldHint" xml:space="preserve">
+    <value>hold for {0:0.0} s to switch from the gamepad</value>
+  </data>
+  <data name="ComboNoGamepad" xml:space="preserve">
+    <value>Gamepad not connected</value>
   </data>
 </root>

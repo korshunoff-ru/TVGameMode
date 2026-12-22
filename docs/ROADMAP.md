@@ -445,16 +445,18 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Depends on:** —
   - **Done when:** the spec and the mockup do not contradict each other.
 
-- [ ] **T-81 Main screen**
+- [x] **T-81 Main screen**
   - **Why:** the window is opened for one action, and it shows eleven rows of parameters.
   - **What:** the monitor and TV scene, one main button, one text slot for the promise, progress and result, the combination line; the header with the compact language selector; the status bar is removed.
   - **Spec:** §4.1, §4.2.
   - **Depends on:** T-80
   - **Done when:** ViewModel tests for every state (PC, TV, unknown, switching, warning, error, no gamepad) are green; the screen was compared with the mockup.
+  - **Done:** `SceneView`, `SwitchPanelView`, the combination line and the compact language selector; the status bar, the profile cards and the Steam polling every 3 s (only the status bar used it) are removed. States were compared with the mockup by an off-screen render. An unconfigured app shows what is missing in the text slot until T-85 brings the wizard.
+  - **Not checked by eye:** the window on a real screen, the language popup, DPI other than 125%.
 
 - [ ] **T-82 Settings shell: side navigation and saving at once**
   - **Why:** the settings are grouped by technology and need a separate save.
-  - **What:** five sections (Play on TV, Back to PC, TV connection, App, Log); every valid change is stored at once, an invalid field keeps the last valid value and shows an error.
+  - **What:** five sections (Play on TV, Back to PC, TV connection, App, Log); every valid change is stored at once, an invalid field keeps the last valid value and shows an error. A switch opens the main screen, and the in-window toasts that repeat its text slot are removed.
   - **Spec:** §4.3.
   - **Depends on:** T-80
   - **Done when:** tests: a valid change is stored without a button, an invalid one is not.

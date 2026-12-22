@@ -2,8 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
-  <Color x:Key="WindowColor">#171A21</Color>
-  <Color x:Key="TitleBarColor">#13161C</Color>
+  <Color x:Key="WindowColor">#14171D</Color>
+  <Color x:Key="TitleBarColor">#14171D</Color>
   <Color x:Key="StatusBarColor">#12151B</Color>
   <Color x:Key="SettingsHeaderColor">#151820</Color>
   <Color x:Key="SettingsFooterColor">#14171E</Color>
@@ -96,6 +96,18 @@
     <GradientStop Color="#0B66B2" Offset="1" />
   </LinearGradientBrush>
 
+  <SolidColorBrush x:Key="ScreenOffBrush" Color="#0C0E12" />
+  <SolidColorBrush x:Key="ScreenOffBorderBrush" Color="#333B49" />
+  <SolidColorBrush x:Key="ScreenLitBorderBrush" Color="#7F93AD" />
+  <SolidColorBrush x:Key="ScreenStandBrush" Color="#3A4353" />
+  <SolidColorBrush x:Key="ScreenNeckBrush" Color="#262C37" />
+  <RadialGradientBrush x:Key="ScreenGlowBrush">
+    <GradientStop Color="#991A9FFF" Offset="0" />
+    <GradientStop Color="#731A86D8" Offset="0.45" />
+    <GradientStop Color="#261A86D8" Offset="0.75" />
+    <GradientStop Color="#001A86D8" Offset="1" />
+  </RadialGradientBrush>
+
   <CornerRadius x:Key="CardRadius">12</CornerRadius>
   <CornerRadius x:Key="ControlRadius">8</CornerRadius>
   <CornerRadius x:Key="SmallRadius">6</CornerRadius>
@@ -110,8 +122,11 @@
   <Thickness x:Key="FocusRingThickness">2</Thickness>
 
   <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+  <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
   <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
 
+  <sys:Double x:Key="FontSizeHeadline">26</sys:Double>
+  <sys:Double x:Key="FontSizeMainButton">17</sys:Double>
   <sys:Double x:Key="FontSizeTitle">15</sys:Double>
   <sys:Double x:Key="FontSizeBody">13</sys:Double>
   <sys:Double x:Key="FontSizeControl">12.5</sys:Double>

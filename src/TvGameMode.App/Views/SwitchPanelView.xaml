@@ -1,0 +1,80 @@
+<UserControl x:Class="TvGameMode.App.Views.SwitchPanelView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:TvGameMode.App.Controls"
+             xmlns:conv="clr-namespace:TvGameMode.App.Converters"
+             xmlns:vm="clr-namespace:TvGameMode.App.ViewModels.Dashboard">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    <conv:InverseBooleanToVisibilityConverter x:Key="InverseBool" />
+  </UserControl.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="Auto" />
+    </Grid.ColumnDefinitions>
+
+    <StackPanel Margin="0,0,32,0" VerticalAlignment="Center">
+      <TextBlock FontFamily="{StaticResource DisplayFont}"
+                 FontSize="{StaticResource FontSizeHeadline}"
+                 FontWeight="SemiBold"
+                 TextTrimming="CharacterEllipsis"
+                 Text="{Binding Panel.Message.Title}" />
+      <Grid Height="62" Margin="0,6,0,0">
+        <StackPanel Visibility="{Binding Progress.IsSwitching, Converter={StaticResource InverseBool}}">
+          <DockPanel>
+            <c:Icon DockPanel.Dock="Left" Margin="0,2,8,0" VerticalAlignment="Top"
+                    Visibility="{Binding Panel.HasProblem, Converter={StaticResource BoolToVisibility}}"
+                    Data="{StaticResource IconWarning}">
+              <c:Icon.Style>
+                <Style TargetType="c:Icon" BasedOn="{StaticResource {x:Type c:Icon}}">
+                  <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Panel.Message.Tone}" Value="{x:Static vm:HomeMessageTone.Error}">
+                      <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </c:Icon.Style>
+            </c:Icon>
+            <TextBlock MaxHeight="40" MaxWidth="470" HorizontalAlignment="Left"
+                       Style="{StaticResource SecondaryTextStyle}" FontSize="14"
+                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                       Text="{Binding Panel.Message.Text}" ToolTip="{Binding Panel.Message.Text}" />
+          </DockPanel>
+          <Button HorizontalAlignment="Left"
+                  Command="{Binding Panel.OpenLogCommand}" Content="{DynamicResource Str_HomeOpenLog}"
+                  Style="{StaticResource UnderlinedLinkButtonStyle}"
+                  Visibility="{Binding Panel.HasProblem, Converter={StaticResource BoolToVisibility}}" />
+          <Button HorizontalAlignment="Left"
+                  Command="{Binding Banner.OpenSettingsCommand}" Content="{DynamicResource Str_DashboardBannerOpenSettings}"
+                  Style="{StaticResource UnderlinedLinkButtonStyle}"
+                  Visibility="{Binding Banner.IsVisible, Converter={StaticResource BoolToVisibility}}" />
+        </StackPanel>
+        <StackPanel Visibility="{Binding Progress.IsSwitching, Converter={StaticResource BoolToVisibility}}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock MaxWidth="340" FontSize="14" Style="{StaticResource SecondaryTextStyle}"
+                       TextTrimming="CharacterEllipsis" Text="{Binding Progress.StepText}" />
+            <TextBlock Margin="10,0,0,0" FontSize="14" Foreground="{StaticResource TextSubtleBrush}" Text="{Binding Progress.CounterText}" />
+          </StackPanel>
+          <ProgressBar Margin="0,10,0,0" Style="{StaticResource ThinProgressBarStyle}"
+                       Value="{Binding Progress.Fraction, Mode=OneWay}" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Grid.Column="1" VerticalAlignment="Center"
+                Visibility="{Binding Panel.IsModeKnown, Converter={StaticResource BoolToVisibility}}">
+      <Button Command="{Binding Panel.ToggleCommand}" Content="{Binding Panel.MainText}" Style="{StaticResource MainButtonStyle}" />
+      <Button Margin="0,10,0,0" HorizontalAlignment="Center"
+              Command="{Binding Panel.ReapplyCommand}" Content="{Binding Panel.ReapplyText}"
+              Style="{StaticResource UnderlinedLinkButtonStyle}"
+              ToolTip="{DynamicResource Str_HomeReapplyTooltip}" />
+    </StackPanel>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                Visibility="{Binding Panel.IsModeKnown, Converter={StaticResource InverseBool}}">
+      <Button Command="{Binding Panel.SwitchToPcCommand}" Content="{DynamicResource Str_HomeToPc}" Style="{StaticResource MainSecondaryButtonStyle}" />
+      <Button Margin="10,0,0,0" MinWidth="130" Command="{Binding Panel.SwitchToTvCommand}" Content="{DynamicResource Str_HomeToTv}" Style="{StaticResource MainButtonStyle}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

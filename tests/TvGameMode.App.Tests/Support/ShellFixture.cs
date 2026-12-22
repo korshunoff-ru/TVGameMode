@@ -31,9 +31,7 @@ public sealed class ShellFixture : IDisposable
         Gamepad = new FakeGamepadService();
         Lifecycle = Substitute.For<IAppLifecycle>();
         Toasts = new ToastCenter(Time, Ui);
-        Poller = new SteamStatusPoller(Coordinator.Switch.Steam, Time);
         Indicator = new GamepadIndicatorViewModel(Gamepad, Coordinator.Store, Ui);
-        StatusBar = new StatusBarViewModel(Coordinator.Coordinator, Poller, Ui);
         Catalog = new DeviceCatalog(Coordinator.Switch.Display, Coordinator.Switch.Audio, Ui, NullLogger<DeviceCatalog>.Instance);
         UiCulture = Substitute.For<IUiCulture>();
         LocalizedResources = Substitute.For<ILocalizedResources>();
@@ -42,14 +40,15 @@ public sealed class ShellFixture : IDisposable
         var languageResolver = new LanguageResolver(languages);
         Switcher = new LanguageSwitcher(languageResolver, new LanguageApplier(UiCulture, LocalizedResources), Coordinator.Store, LanguageAware, Bindings, Catalog);
         Language = new LanguageViewModel(languages, languageResolver, Switcher, Coordinator.Store);
-        Header = new HeaderViewModel(Indicator, Language, new AppInfo(), Coordinator.Store, Lifecycle);
+        Header = new HeaderViewModel(Language, Coordinator.Store, Lifecycle);
         _detector = new ComboDetector(Gamepad, Coordinator.Store, Time);
         _recorder = new ComboRecorder(Gamepad, Coordinator.Store, _detector, Time);
         Recording = new ComboRecordingController(_recorder, Coordinator.Store, Gamepad, Coordinator.Coordinator);
-        Combo = new ComboPanelViewModel(Recording, Coordinator.Coordinator, Toasts, Ui);
+        Combo = new ComboPanelViewModel(Recording, Coordinator.Coordinator, Indicator, Toasts, Ui);
         Banner = new SetupBannerViewModel(Coordinator.Store, Ui);
-        var cards = new ProfileCardFactory(Coordinator.Coordinator, Coordinator.Store, Ui);
-        Dashboard = new DashboardViewModel(Banner, cards, new SwitchProgressViewModel(Coordinator.Coordinator, Ui), Combo);
+        Scene = new SceneViewModel(Coordinator.Coordinator, Coordinator.Store, Ui);
+        Panel = new SwitchPanelViewModel(Coordinator.Coordinator, Coordinator.Store, Ui);
+        Dashboard = new DashboardViewModel(Banner, Scene, Panel, new SwitchProgressViewModel(Coordinator.Coordinator, Ui), Combo);
         RefreshDevices();
         Session = new SettingsDraftSession();
         Validator = CreateValidator();
@@ -76,7 +75,7 @@ public sealed class ShellFixture : IDisposable
         Logs = new LogsViewModel(new LogFeed(LogBuffer, Ui), LogFiles, Clipboard, Toasts);
         Settings = new SettingsViewModel(Session, Saver, new SettingsTabs(ScreensAndAudio, SmartTv, General, Logs), Toasts);
         Pages = new ShellPagesViewModel(Dashboard, Settings);
-        Window = new MainWindowViewModel(Header, StatusBar, Pages, Toasts);
+        Window = new MainWindowViewModel(Header, Pages, Toasts);
         Tray = new TrayViewModel(new TrayMenuActions(Window, Coordinator.Coordinator, Lifecycle), Coordinator.Coordinator, Coordinator.Store, Ui);
     }
 
@@ -108,11 +107,7 @@ public sealed class ShellFixture : IDisposable
 
     public ToastCenter Toasts { get; }
 
-    public SteamStatusPoller Poller { get; }
-
     public GamepadIndicatorViewModel Indicator { get; }
-
-    public StatusBarViewModel StatusBar { get; }
 
     public HeaderViewModel Header { get; }
 
@@ -121,6 +116,10 @@ public sealed class ShellFixture : IDisposable
     public ComboPanelViewModel Combo { get; }
 
     public SetupBannerViewModel Banner { get; }
+
+    public SceneViewModel Scene { get; }
+
+    public SwitchPanelViewModel Panel { get; }
 
     public DashboardViewModel Dashboard { get; }
 

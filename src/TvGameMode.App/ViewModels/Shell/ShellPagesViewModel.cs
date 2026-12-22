@@ -33,6 +33,12 @@ public sealed partial class ShellPagesViewModel : ObservableObject
         IsSettingsOpen = true;
     }
 
+    public void OpenLog()
+    {
+        OpenSettings(null);
+        Settings.SelectedPage = SettingsPage.Logs;
+    }
+
     public void ToggleSettings()
     {
         if (IsSettingsOpen)

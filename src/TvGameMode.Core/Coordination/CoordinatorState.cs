@@ -8,4 +8,5 @@ public sealed record CoordinatorState(
     bool IsSwitching,
     bool IsConfigured,
     StatusKind Status,
-    SwitchProgress? Progress);
+    SwitchProgress? Progress,
+    Mode? TargetMode = null);

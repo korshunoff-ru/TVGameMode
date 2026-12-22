@@ -3,7 +3,6 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:c="clr-namespace:TvGameMode.App.Controls"
         xmlns:conv="clr-namespace:TvGameMode.App.Converters"
-        xmlns:coord="clr-namespace:TvGameMode.Core.Coordination;assembly=TvGameMode.Core"
         xmlns:views="clr-namespace:TvGameMode.App.Views"
         Title="{DynamicResource Str_AppName}"
         Icon="Resources/App.ico"
@@ -25,27 +24,20 @@
   <Window.Resources>
     <conv:InverseBooleanToVisibilityConverter x:Key="InverseBool" />
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-    <Storyboard x:Key="PulseStoryboard" RepeatBehavior="Forever">
-      <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.45" Duration="0:0:1" AutoReverse="True" />
-    </Storyboard>
   </Window.Resources>
   <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
     <Grid>
       <Grid.RowDefinitions>
         <RowDefinition Height="48" />
         <RowDefinition Height="*" />
-        <RowDefinition Height="32" />
       </Grid.RowDefinitions>
 
       <Border Grid.Row="0"
-              Background="{StaticResource TitleBarBrush}"
-              BorderBrush="{StaticResource DividerBrush}"
-              BorderThickness="0,0,0,1">
+              Background="{StaticResource TitleBarBrush}">
         <Grid Margin="16,0,12,0">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
           </Grid.ColumnDefinitions>
 
           <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
@@ -61,51 +53,13 @@
                        FontSize="14"
                        FontWeight="SemiBold"
                        Text="{DynamicResource Str_AppName}" />
-            <Border Margin="10,0,0,0" VerticalAlignment="Center"
-                    Background="{StaticResource SegmentActiveBrush}"
-                    CornerRadius="4" Padding="6,2">
-              <TextBlock FontSize="10"
-                         FontWeight="Medium"
-                         Foreground="{StaticResource TextSecondaryBrush}"
-                         Text="{Binding Header.VersionText}" />
-            </Border>
           </StackPanel>
 
-          <Border Grid.Column="1"
-                  VerticalAlignment="Center"
-                  Background="{StaticResource CardBrush}"
-                  BorderBrush="{StaticResource CardBorderBrush}"
-                  BorderThickness="1"
-                  Padding="12,4"
-                  Style="{StaticResource PillBorderStyle}">
-            <StackPanel Orientation="Horizontal" DataContext="{Binding Header.Gamepad}">
-              <Ellipse Width="8" Height="8" VerticalAlignment="Center">
-                <Ellipse.Style>
-                  <Style TargetType="Ellipse">
-                    <Setter Property="Fill" Value="{StaticResource DangerBrush}" />
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding IsConnected}" Value="True">
-                        <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
-                        <DataTrigger.EnterActions>
-                          <BeginStoryboard x:Name="GamepadPulse" Storyboard="{StaticResource PulseStoryboard}" />
-                        </DataTrigger.EnterActions>
-                        <DataTrigger.ExitActions>
-                          <StopStoryboard BeginStoryboardName="GamepadPulse" />
-                        </DataTrigger.ExitActions>
-                      </DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </Ellipse.Style>
-              </Ellipse>
-              <TextBlock Margin="8,0,0,0" FontSize="12" Foreground="{StaticResource TextOnDarkBrush}" Text="{DynamicResource Str_GamepadLabel}" />
-              <TextBlock Margin="6,0,0,0" FontSize="12" FontWeight="Medium" Text="{Binding Name}" />
-            </StackPanel>
-          </Border>
-
-          <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+          <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                       WindowChrome.IsHitTestVisibleInChrome="True">
-            <c:DeviceDropdown Width="132"
-                              Margin="0,0,8,0"
+            <c:DeviceDropdown Margin="0,0,4,0"
+                              Style="{StaticResource LanguageDropdownStyle}"
+                              Tag="{Binding SelectedCode}"
                               VerticalAlignment="Center"
                               WindowChrome.IsHitTestVisibleInChrome="True"
                               DataContext="{Binding Header.Language}"
@@ -146,47 +100,9 @@
                             Visibility="{Binding DataContext.Pages.IsSettingsOpen, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibility}}" />
       </Grid>
 
-      <Border Grid.Row="2"
-              Background="{StaticResource StatusBarBrush}"
-              BorderBrush="{StaticResource DividerBrush}"
-              BorderThickness="0,1,0,0">
-        <Grid Margin="16,0" DataContext="{Binding StatusBar}">
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <Ellipse Width="6" Height="6">
-              <Ellipse.Style>
-                <Style TargetType="Ellipse">
-                  <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
-                  <Style.Triggers>
-                    <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static coord:StatusKind.Busy}">
-                      <Setter Property="Fill" Value="{StaticResource AccentBrush}" />
-                      <DataTrigger.EnterActions>
-                        <BeginStoryboard x:Name="StatusPulse" Storyboard="{StaticResource PulseStoryboard}" />
-                      </DataTrigger.EnterActions>
-                      <DataTrigger.ExitActions>
-                        <StopStoryboard BeginStoryboardName="StatusPulse" />
-                      </DataTrigger.ExitActions>
-                    </DataTrigger>
-                    <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static coord:StatusKind.Warning}">
-                      <Setter Property="Fill" Value="{StaticResource WarningBrush}" />
-                    </DataTrigger>
-                    <DataTrigger Binding="{Binding StatusKind}" Value="{x:Static coord:StatusKind.Error}">
-                      <Setter Property="Fill" Value="{StaticResource DangerBrush}" />
-                    </DataTrigger>
-                  </Style.Triggers>
-                </Style>
-              </Ellipse.Style>
-            </Ellipse>
-            <TextBlock Margin="8,0,0,0" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Text="{Binding StatusText}" />
-          </StackPanel>
-          <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
-                     FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"
-                     Text="{Binding SteamText}" />
-        </Grid>
-      </Border>
-
-      <c:ToastHost Grid.Row="1" Grid.RowSpan="2"
+      <c:ToastHost Grid.Row="1"
                    HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                   Margin="16,16,16,44"
+                   Margin="16"
                    ItemsSource="{Binding Toasts}" />
     </Grid>
   </Border>

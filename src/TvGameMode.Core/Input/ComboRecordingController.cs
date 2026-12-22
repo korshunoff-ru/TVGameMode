@@ -36,6 +36,8 @@ public sealed class ComboRecordingController : IDisposable
 
     public Combo Saved => _settings.Current.Combo;
 
+    public TimeSpan HoldTime => _settings.Current.App.HoldTime;
+
     public bool HasGamepad => _gamepad.ListDevices().Count > 0;
 
     public void Start() => _recorder.Start();

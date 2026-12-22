@@ -25,10 +25,13 @@ public sealed partial class LanguageViewModel(
         }
     }
 
+    public string SelectedCode => SelectedId.ToUpperInvariant();
+
     [RelayCommand]
     private async Task ChangeAsync(string language, CancellationToken cancellationToken)
     {
         await switcher.SwitchAsync(language, cancellationToken);
         OnPropertyChanged(nameof(SelectedId));
+        OnPropertyChanged(nameof(SelectedCode));
     }
 }

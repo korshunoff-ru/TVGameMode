@@ -1,10 +1,13 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using TvGameMode.App.Infrastructure;
 using TvGameMode.App.Localization;
 using TvGameMode.App.Resources;
+using TvGameMode.App.ViewModels.Shell;
 using TvGameMode.App.ViewModels.Toasts;
 using TvGameMode.Core.Coordination;
+using TvGameMode.Core.Domain;
 using TvGameMode.Core.Input;
 
 namespace TvGameMode.App.ViewModels.Dashboard;
@@ -13,6 +16,7 @@ public sealed partial class ComboPanelViewModel : ObservableObject, ILanguageAwa
 {
     private readonly ComboRecordingController _controller;
     private readonly ModeCoordinator _coordinator;
+    private readonly GamepadIndicatorViewModel _gamepad;
     private readonly IToastService _toasts;
     private readonly IUiContext _ui;
 
@@ -26,31 +30,30 @@ public sealed partial class ComboPanelViewModel : ObservableObject, ILanguageAwa
     private bool _canFinish;
 
     [ObservableProperty]
-    private string _emptyText = Strings.ComboNotAssigned;
+    private string _hintText = string.Empty;
 
-    public ComboPanelViewModel(ComboRecordingController controller, ModeCoordinator coordinator, IToastService toasts, IUiContext ui)
+    [ObservableProperty]
+    private bool _isUnavailable;
+
+    public ComboPanelViewModel(ComboRecordingController controller, ModeCoordinator coordinator, GamepadIndicatorViewModel gamepad, IToastService toasts, IUiContext ui)
     {
         _controller = controller;
         _coordinator = coordinator;
+        _gamepad = gamepad;
         _toasts = toasts;
         _ui = ui;
         controller.Changed += (_, _) => _ui.Post(Refresh);
         controller.Finished += (_, outcome) => _ui.Post(() => OnFinished(outcome));
+        gamepad.PropertyChanged += (_, _) => Refresh();
         coordinator.StateChanged += (_, _) => _ui.Post(Refresh);
         Refresh();
     }
 
-    private bool CanRecord => !IsRecording && !_coordinator.State.IsSwitching;
+    private bool CanRecord => _gamepad.IsConnected && !IsRecording && !_coordinator.State.IsSwitching;
 
     [RelayCommand(CanExecute = nameof(CanRecord))]
     private void Record()
     {
-        if (!_controller.HasGamepad)
-        {
-            _toasts.Show(new ToastMessage(ToastKind.Warning, Strings.ToastNoGamepadTitle, Strings.ToastNoGamepadBody));
-            return;
-        }
-
         _controller.Start();
         Refresh();
     }
@@ -70,11 +73,28 @@ public sealed partial class ComboPanelViewModel : ObservableObject, ILanguageAwa
     {
         IsRecording = _controller.IsRecording;
         var combo = IsRecording ? _controller.Recorded : _controller.Saved;
-        Buttons = ComboFormatter.Names(combo);
+        Buttons = IsRecording ? WithEmptySlots(ComboFormatter.Names(combo)) : ComboFormatter.Names(combo);
         CanFinish = IsRecording && combo.IsAssigned;
-        EmptyText = IsRecording ? Strings.ComboWaiting : Strings.ComboNotAssigned;
+        IsUnavailable = !IsRecording && !_gamepad.IsConnected;
+        HintText = DescribeHint(combo);
         RecordCommand.NotifyCanExecuteChanged();
         DoneCommand.NotifyCanExecuteChanged();
+    }
+
+    private static IReadOnlyList<string> WithEmptySlots(IReadOnlyList<string> names) =>
+        [.. names, .. Enumerable.Repeat(string.Empty, Math.Max(0, Combo.MaxButtons - names.Count))];
+
+    private string DescribeHint(Combo combo)
+    {
+        if (IsRecording)
+            return Strings.ComboRecordingHint;
+
+        if (IsUnavailable)
+            return Strings.ComboNoGamepad;
+
+        return combo.IsAssigned
+            ? string.Format(CultureInfo.CurrentCulture, Strings.ComboHoldHint, _controller.HoldTime.TotalSeconds)
+            : Strings.ComboNotAssigned;
     }
 
     private void OnFinished(ComboRecordingOutcome outcome)
@@ -82,7 +102,6 @@ public sealed partial class ComboPanelViewModel : ObservableObject, ILanguageAwa
         Refresh();
         var message = outcome switch
         {
-            ComboRecordingOutcome.Saved => new ToastMessage(ToastKind.Success, Strings.ToastComboSavedTitle, ComboFormatter.Text(_controller.Saved)),
             ComboRecordingOutcome.TimedOut => new ToastMessage(ToastKind.Warning, Strings.ToastRecordingCancelledTitle, Strings.ToastRecordingTimeout),
             ComboRecordingOutcome.GamepadLost => new ToastMessage(ToastKind.Warning, Strings.ToastRecordingCancelledTitle, Strings.ToastRecordingGamepadLost),
             _ => null,
