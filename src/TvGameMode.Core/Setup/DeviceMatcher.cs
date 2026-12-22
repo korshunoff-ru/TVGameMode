@@ -27,21 +27,21 @@ public static class DeviceMatcher
         if (monitors.Count < MinimumDisplays)
             return current;
 
-        var tv = current.Tv ?? SelectionOf(LargestHdmi(monitors, current.Pc?.Id));
+        var tv = current.Tv ?? SelectionOf(LargestTvCandidate(monitors, current.Pc?.Id));
         var pc = current.Pc ?? (tv is null ? null : SelectionOf(monitors.FirstOrDefault(monitor => monitor.Id != tv.Id)));
         return new DisplayAssignment { Pc = pc, Tv = tv };
     }
 
-    private static MonitorInfo? LargestHdmi(IReadOnlyList<MonitorInfo> monitors, MonitorId? taken) =>
+    private static MonitorInfo? LargestTvCandidate(IReadOnlyList<MonitorInfo> monitors, MonitorId? taken) =>
         monitors
-            .Where(monitor => monitor.Connector == MonitorInfo.HdmiConnector && monitor.Id != taken)
+            .Where(monitor => monitor.Connector is MonitorInfo.HdmiConnector or MonitorInfo.DviConnector && monitor.Id != taken)
             .MaxBy(monitor => monitor.DiagonalCentimeters);
 
     private static AudioSelection? MatchTvAudio(MonitorSelection? tv, IReadOnlyList<AudioEndpoint> endpoints) =>
         tv is null
             ? null
             : SelectionOf(endpoints
-                .Where(endpoint => endpoint.Name.Contains(tv.Name, StringComparison.OrdinalIgnoreCase))
+                .Where(endpoint => ScreenSound.BelongsTo(endpoint, tv.Name))
                 .MaxBy(endpoint => endpoint.IsActive));
 
     private static AudioSelection? MatchPcAudio(AudioSelection? tvAudio, IReadOnlyList<AudioEndpoint> endpoints) =>

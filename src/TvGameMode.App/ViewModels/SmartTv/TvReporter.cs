@@ -25,6 +25,12 @@ public sealed class TvReporter(ILogger<TvReporter> logger)
 
     public void PairingStarted(IpAddressV4 ip) => logger.LogInformation("Requesting ADB pairing with {TvIp}", ip.Value);
 
+    public void AccessCheckStarted(IpAddressV4 ip) =>
+        logger.LogInformation("Checking whether {TvIp} already allows this computer", ip.Value);
+
+    public void AccessNotGranted(IpAddressV4 ip) =>
+        logger.LogInformation("{TvIp} does not allow this computer yet, a pairing code is needed", ip.Value);
+
     public void PairingSucceeded(IpAddressV4 ip) => logger.LogSuccess("Paired with the TV at {TvIp}", ip.Value);
 
     public void PairingFailed(StepFailure failure) =>

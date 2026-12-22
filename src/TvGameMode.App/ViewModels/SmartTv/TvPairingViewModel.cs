@@ -80,6 +80,20 @@ public sealed partial class TvPairingViewModel : ObservableObject
             AdbPath = path;
     }
 
+    public async Task CheckAccessAsync(CancellationToken cancellationToken)
+    {
+        IsBusy = true;
+        FailureText = null;
+        try
+        {
+            await _service.CheckAccessAsync(cancellationToken);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
     private bool CanPair() => !IsBusy;
 
     private async Task RunAsync(bool usesCode, CancellationToken cancellationToken)

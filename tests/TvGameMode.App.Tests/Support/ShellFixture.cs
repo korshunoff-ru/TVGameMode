@@ -44,7 +44,7 @@ public sealed class ShellFixture : IDisposable
         var languageResolver = new LanguageResolver(languages);
         Switcher = new LanguageSwitcher(languageResolver, new LanguageApplier(UiCulture, LocalizedResources), Coordinator.Store, LanguageAware, Bindings, Catalog);
         Language = new LanguageViewModel(languages, languageResolver, Switcher, Coordinator.Store);
-        Header = new HeaderViewModel(Language, Coordinator.Store, Lifecycle);
+        Header = new HeaderViewModel(Language, Coordinator.Store, Lifecycle, Coordinator.Publisher);
         _detector = new ComboDetector(Gamepad, Coordinator.Store, Time);
         _recorder = new ComboRecorder(Gamepad, Coordinator.Store, _detector, Time);
         Recording = new ComboRecordingController(_recorder, Coordinator.Store, Gamepad, Coordinator.Coordinator);

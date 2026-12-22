@@ -97,7 +97,7 @@ With Steam Link (§5.1a) only the button combination is required. Smart TV and S
 
 ### 3.4. Window, tray and closing
 * **"Minimize"** (`—`): an ordinary minimize to the taskbar.
-* **"Close"** (`✕`): if both "Tray icon" and "Minimize to tray on close" are on, the window hides to the tray. Otherwise the process exits.
+* **"Close"** (`✕`): if both "Tray icon" and "Minimize to tray on close" are on, the window hides to the tray. The first time after each start a Windows notification says that the app keeps running and how to exit. Otherwise the process exits.
 * **Protection against losing the window:** if "Tray icon" is off, the "Minimize to tray on close" toggle is disabled and forced off, with the hint "Requires the tray icon".
 * **Tray:** a single or double left click restores the window, a right click opens the menu (§4.4). There are two icons: "monitor" for `pc` and the unknown mode, "TV" for `tv`. The icon is animated during a switch. Tooltip: `TV Game Mode — TV mode` / `— PC mode` / `— not configured`.
 
@@ -120,7 +120,7 @@ With Steam Link (§5.1a) only the button combination is required. Smart TV and S
 
 * The write is atomic: first `config.json.tmp`, then `File.Replace` creating the `.bak`.
 * The config has the field `"schemaVersion": 2`. Old versions are migrated, and unknown fields are preserved as they are.
-* Audio devices are stored by **endpoint ID** (the name is stored for display only). Displays are stored by the **monitor device path** (`monitorDevicePath`) plus the manufacturer code and model from EDID.
+* Audio devices are stored by **endpoint ID** (if the device got a new ID, an active device with the same name is used). Displays are stored by the **monitor device path** (`monitorDevicePath`) plus the manufacturer code and model from EDID.
 
 **`config.json` schema (abridged):**
 ```json
@@ -179,9 +179,9 @@ It opens with a welcome screen: the scene of §4.2, where the picture moves betw
 * **Steam Link:** connection method → TV connection → combination.
 
 1. **"How is your TV connected?"** Two choices: HDMI cable (default) or Steam Link.
-2. **"Did we get this right?"** The monitor, the TV and a sound device for each are matched automatically: the TV is the display connected over HDMI with the largest physical size, the sound of the TV is the HDMI endpoint with the same name, the sound of the PC is the current default device. All four can be changed, `Swap` exchanges the roles. `Next` is disabled until everything is chosen.
+2. **"Did we get this right?"** The monitor, the TV and a sound device for each are matched automatically: the TV is the largest display connected over HDMI (some drivers report a dark HDMI screen as DVI, so DVI counts too), the sound of the TV is the HDMI endpoint with the same name, the sound of the PC is the current default device. The sound of a connected screen is offered even while the screen is dark and Windows hides the device. All four can be changed, `Swap` exchanges the roles. `Next` is disabled until everything is chosen.
 3. **"Which buttons should switch?"** Recording by the rules of §4.2, without the timeout. `Next` is disabled with fewer than 2 buttons.
-4. **TV connection:** the panel of the section of the same name (§4.3). It can be skipped.
+4. **TV connection:** the panel of the section of the same name (§4.3). The search starts by itself. It can be skipped.
 
 ### 4.3. Settings: 5 sections
 Side navigation: `Play on TV`, `Back to PC`, `TV connection`, `App` and, at the bottom, `Log`. `Home` returns to the main screen, `Esc` does the same.
@@ -215,10 +215,11 @@ Side navigation: `Play on TV`, `Back to PC`, `TV connection`, `App` and, at the 
 Optional with an HDMI cable, needed for Steam Link. One panel goes through the states:
 1. **Not connected:** what the connection gives and the `Find TV` button. `Enter address manually` opens the fields `IP address` (IPv4) and `MAC address` (`AA:BB:CC:DD:EE:FF` or with `-`).
 2. **Search:** SSDP (`M-SEARCH`, 3 s) and mDNS (`_androidtvremote2._tcp`, `_googlecast._tcp`) at the same time, a common timeout of 4 s.
-3. **Found TVs:** name and IP. Choosing one stores the name, IP and UUID, the MAC is taken from the ARP table. If the MAC is not found, a hint to enter it manually is shown.
+3. **Found TVs:** name and IP. A name that says nothing (`TV`, `Android TV`) is replaced with the manufacturer and the model. Choosing one stores the name, IP and UUID, the MAC is taken from the ARP table. If the MAC is not found, a hint to enter it manually is shown.
 4. **Platform-Tools** (only if `adb.exe` is missing): the license link, `Download` and `Use my own adb.exe` (§7.1).
-5. **Pairing:** `Code` (6 digits), `Pairing port`, `Connection port` (default `5555`) and where to find them on the TV. `Connect` runs `adb pair <ip>:<pairPort> <code>` and then `adb connect <ip>:<connectPort>`. `My older TV has no code` runs only `connect`; the request is confirmed on the TV screen.
-6. **Connected:** the name, the IP and `Disconnect`, which forgets the pairing and turns the TV control off.
+5. **Access check:** `adb connect` without a code. If the TV already allows this computer, it is connected at once.
+6. **Pairing** (only if access was not granted): `Code` (6 digits), `Pairing port`, `Connection port` (default `5555`) and where to find them on the TV. `Connect` runs `adb pair <ip>:<pairPort> <code>` and then `adb connect <ip>:<connectPort>`. `My older TV has no code` runs only `connect`; the request is confirmed on the TV screen.
+7. **Connected:** the name, the IP and `Disconnect`, which forgets the pairing and turns the TV control off.
 
 When the TV is connected:
 * **Turn the TV on** (on by default): Wake-on-LAN and `KEYCODE_WAKEUP`.

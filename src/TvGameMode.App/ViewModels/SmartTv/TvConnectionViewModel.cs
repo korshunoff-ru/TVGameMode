@@ -13,6 +13,7 @@ public sealed partial class TvConnectionViewModel : ObservableObject, ILanguageA
     private readonly TvDraft _draft;
     private readonly TvReporter _reporter;
     private TvChoice _choice;
+    private bool _isCheckingAccess;
 
     [ObservableProperty]
     private bool _isManualOpen;
@@ -29,6 +30,7 @@ public sealed partial class TvConnectionViewModel : ObservableObject, ILanguageA
         draft.Changed += (_, _) => Refresh();
         Discovery.PropertyChanged += (_, _) => Refresh();
         AdbTools.PropertyChanged += (_, _) => Refresh();
+        AdbTools.Installed += async (_, _) => await CheckAccessAsync(CancellationToken.None);
     }
 
     public SmartTvViewModel Parameters { get; }
@@ -49,6 +51,7 @@ public sealed partial class TvConnectionViewModel : ObservableObject, ILanguageA
             { IsConnected: true } => TvConnectionStage.Connected,
             { HasChosenTv: false } => TvConnectionStage.Disconnected,
             { AdbTools.IsMissing: true } => TvConnectionStage.PlatformTools,
+            { _isCheckingAccess: true } => TvConnectionStage.CheckingAccess,
             _ => TvConnectionStage.Pairing,
         };
 
@@ -57,6 +60,8 @@ public sealed partial class TvConnectionViewModel : ObservableObject, ILanguageA
     public string Lead => _draft.Tv.UseSteamLink ? Strings.PageTvConnectionLeadSteamLink : Strings.PageTvConnectionLeadHdmi;
 
     public string TvName => TvDisplayName.Of(_draft.Tv);
+
+    public string CheckingTitle => string.Format(CultureInfo.CurrentCulture, Strings.TvCheckingTitle, TvName);
 
     public string PairingTitle => string.Format(CultureInfo.CurrentCulture, Strings.TvPairTitle, TvName);
 
@@ -69,6 +74,12 @@ public sealed partial class TvConnectionViewModel : ObservableObject, ILanguageA
 
     public void OnLanguageChanged() => Refresh();
 
+    public void SearchWhenNotChosen()
+    {
+        if (Stage == TvConnectionStage.Disconnected)
+            FindCommand.Execute(null);
+    }
+
     [RelayCommand]
     private async Task FindAsync()
     {
@@ -79,23 +90,23 @@ public sealed partial class TvConnectionViewModel : ObservableObject, ILanguageA
     }
 
     [RelayCommand]
-    private async Task ChooseAsync(TvCard? card)
+    private async Task ChooseAsync(TvCard? card, CancellationToken cancellationToken)
     {
         await Discovery.SelectCommand.ExecuteAsync(card);
-        Choose();
+        await ConnectToChosenAsync(cancellationToken);
     }
 
     [RelayCommand]
     private void ToggleManual() => IsManualOpen = !IsManualOpen;
 
     [RelayCommand]
-    private void Continue()
+    private async Task ContinueAsync(CancellationToken cancellationToken)
     {
         var issues = _draft.CheckAddress(requireMac: false);
         if (issues.Count > 0)
             _reporter.InvalidInput(issues);
         else
-            Choose();
+            await ConnectToChosenAsync(cancellationToken);
     }
 
     [RelayCommand]
@@ -109,11 +120,32 @@ public sealed partial class TvConnectionViewModel : ObservableObject, ILanguageA
         _draft.Disconnect(new PairingKey(ip));
     }
 
-    private void Choose()
+    private async Task ConnectToChosenAsync(CancellationToken cancellationToken)
     {
         IsManualOpen = false;
         _choice = TvChoice.Made;
+        await CheckAccessAsync(cancellationToken);
+    }
+
+    private async Task CheckAccessAsync(CancellationToken cancellationToken)
+    {
+        if (AdbTools.IsMissing || !HasChosenTv)
+        {
+            Refresh();
+            return;
+        }
+
+        _isCheckingAccess = true;
         Refresh();
+        try
+        {
+            await Pairing.CheckAccessAsync(cancellationToken);
+        }
+        finally
+        {
+            _isCheckingAccess = false;
+            Refresh();
+        }
     }
 
     private void Refresh() => OnPropertyChanged(string.Empty);

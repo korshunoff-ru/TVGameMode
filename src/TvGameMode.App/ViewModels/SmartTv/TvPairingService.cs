@@ -26,6 +26,20 @@ public sealed class TvPairingService(TvDraft draft, TvControllerResolver resolve
         return Accept(ip, result);
     }
 
+    public async Task CheckAccessAsync(CancellationToken cancellationToken)
+    {
+        if (FindIssues(usesCode: false).Count > 0 || draft.Tv.Ip is not { } ip)
+            return;
+
+        reporter.AccessCheckStarted(ip);
+        var request = new PairingRequest(ip, null, null);
+        var result = await resolver.Resolve(draft.Settings).Pairing.PairAsync(request, cancellationToken);
+        if (result.Value is { } grant)
+            Connect(ip, grant);
+        else
+            reporter.AccessNotGranted(ip);
+    }
+
     private IReadOnlyList<SettingsIssue> FindIssues(bool usesCode)
     {
         if (usesCode)
@@ -44,9 +58,14 @@ public sealed class TvPairingService(TvDraft draft, TvControllerResolver resolve
             return StepResult.Failed(failure);
         }
 
+        Connect(ip, grant);
+        return StepResult.Success;
+    }
+
+    private void Connect(IpAddressV4 ip, PairingGrant grant)
+    {
         draft.Connect(new PairingKey(ip), grant.Credential ?? AdbAuthorization.Granted);
         reporter.PairingSucceeded(ip);
-        return StepResult.Success;
     }
 
     private PairingRequest RequestWithCode(IpAddressV4 ip)

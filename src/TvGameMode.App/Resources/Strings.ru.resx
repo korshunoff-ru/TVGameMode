@@ -940,7 +940,7 @@
     <value>Подключите телевизор</value>
   </data>
   <data name="WizardConnectLeadHdmi" xml:space="preserve">
-    <value>Программа сможет сама включить телевизор и открыть нужный вход. Этот шаг можно пропустить.</value>
+    <value>Картинка на «{0}» уже настроена. Если связаться с телевизором ещё и по сети, программа сможет сама включать его и открывать нужный вход. Этот шаг можно пропустить.</value>
   </data>
   <data name="WizardConnectLeadSteamLink" xml:space="preserve">
     <value>Программа сама откроет на нём Steam Link. Приложение должно быть установлено и один раз подключено к этому компьютеру.</value>
@@ -986,5 +986,14 @@
   </data>
   <data name="WelcomeStart" xml:space="preserve">
     <value>Начать</value>
+  </data>
+  <data name="AudioAppearsWithScreen" xml:space="preserve">
+    <value>Появится, когда картинка перейдёт на этот экран</value>
+  </data>
+  <data name="TvCheckingTitle" xml:space="preserve">
+    <value>Подключаюсь: {0}</value>
+  </data>
+  <data name="TvCheckingHint" xml:space="preserve">
+    <value>Если телевизор попросит разрешить отладку, согласитесь на его экране.</value>
   </data>
 </root>

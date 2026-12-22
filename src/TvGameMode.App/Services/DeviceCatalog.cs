@@ -68,8 +68,11 @@ public sealed class DeviceCatalog : IDisposable
         _refreshGate.Dispose();
     }
 
-    private (IReadOnlyList<MonitorInfo> Monitors, IReadOnlyList<AudioEndpoint> Endpoints) ListDevices() =>
-        (_displays.ListMonitors(), _audio.ListEndpoints());
+    private (IReadOnlyList<MonitorInfo> Monitors, IReadOnlyList<AudioEndpoint> Endpoints) ListDevices()
+    {
+        var monitors = _displays.ListMonitors();
+        return (monitors, ScreenSound.WithoutForgotten(_audio.ListEndpoints(), monitors));
+    }
 
     private void OnDevicesChanged(object? sender, EventArgs e) => _ui.Post(() => _ = RefreshQuietlyAsync());
 }

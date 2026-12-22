@@ -28,6 +28,7 @@ public sealed class SystemProcessRunner : IProcessRunner
             RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true,
+            WorkingDirectory = Path.GetDirectoryName(command.FileName) ?? string.Empty,
         };
         foreach (var argument in command.Arguments)
             startInfo.ArgumentList.Add(argument.Value);

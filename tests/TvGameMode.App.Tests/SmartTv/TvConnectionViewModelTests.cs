@@ -1,5 +1,6 @@
 using TvGameMode.App.Tests.Support;
 using TvGameMode.App.ViewModels.SmartTv;
+using TvGameMode.Core.Results;
 using TvGameMode.Core.Settings;
 using TvGameMode.Core.Tests.Support;
 using TvGameMode.Core.Tv;
@@ -47,6 +48,7 @@ public sealed class TvConnectionViewModelTests : IDisposable
     [Fact]
     public async Task Downloaded_platform_tools_lead_to_the_pairing_code()
     {
+        DenyAccess();
         await FindAndChooseAsync();
 
         await Connection.AdbTools.DownloadCommand.ExecuteAsync(null);
@@ -58,7 +60,9 @@ public sealed class TvConnectionViewModelTests : IDisposable
     public async Task Successful_pairing_connects_the_chosen_tv()
     {
         _fixture.Toolchain.IsDefaultInstalled = true;
+        DenyAccess();
         await FindAndChooseAsync();
+        _fixture.Coordinator.Switch.Tv.PairingControl.Outcome = Result.Ok(new PairingGrant(null));
 
         await Connection.Pairing.PairWithoutCodeCommand.ExecuteAsync(null);
 
@@ -97,14 +101,52 @@ public sealed class TvConnectionViewModelTests : IDisposable
     [Fact]
     public async Task Address_entered_by_hand_continues_to_the_connection_without_a_mac()
     {
+        DenyAccess();
         await ForgetTvAsync();
         _fixture.Toolchain.IsDefaultInstalled = true;
         Connection.Parameters.Ip = "192.168.1.77";
 
-        Connection.ContinueCommand.Execute(null);
+        await Connection.ContinueCommand.ExecuteAsync(null);
 
         Connection.Stage.ShouldBe(TvConnectionStage.Pairing);
     }
+
+    [Fact]
+    public async Task Tv_that_already_allows_this_computer_connects_without_a_code()
+    {
+        _fixture.Toolchain.IsDefaultInstalled = true;
+
+        await FindAndChooseAsync();
+
+        Connection.Stage.ShouldBe(TvConnectionStage.Connected);
+        _fixture.Coordinator.Switch.Tv.PairingControl.Requests.ShouldHaveSingleItem().Code.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Tv_that_does_not_allow_this_computer_asks_for_a_code_without_an_error()
+    {
+        _fixture.Toolchain.IsDefaultInstalled = true;
+        DenyAccess();
+
+        await FindAndChooseAsync();
+
+        Connection.Stage.ShouldBe(TvConnectionStage.Pairing);
+        Connection.Pairing.FailureText.ShouldBeNull();
+        Connection.Pairing.AdbPairingCodeError.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Access_is_checked_right_after_the_platform_tools_are_downloaded()
+    {
+        await FindAndChooseAsync();
+
+        await Connection.AdbTools.DownloadCommand.ExecuteAsync(null);
+
+        Connection.Stage.ShouldBe(TvConnectionStage.Connected);
+    }
+
+    private void DenyAccess() =>
+        _fixture.Coordinator.Switch.Tv.PairingControl.Outcome = Result.Fail<PairingGrant>(new StepFailure(FailureKind.AdbPairingFailed));
 
     private async Task FindAndChooseAsync()
     {

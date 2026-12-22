@@ -39,6 +39,6 @@ public sealed class SsdpScanner(IDatagramExchange exchange, ITextHttpClient http
             return null;
 
         var xml = await http.GetAsync(candidate.DescriptionLocation, cancellationToken).ConfigureAwait(false);
-        return xml is null ? null : UpnpDescriptionParser.FriendlyName(xml);
+        return xml is null ? null : UpnpDescriptionParser.TvName(xml);
     }
 }

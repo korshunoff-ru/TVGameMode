@@ -9,6 +9,7 @@ public static class MdnsServiceInterpreter
     public static readonly IReadOnlyList<string> ServiceNames = ["_androidtvremote2._tcp.local", "_googlecast._tcp.local"];
 
     private const string FriendlyNameKey = "fn";
+    private const string ModelKey = "md";
     private const string UuidKey = "id";
     private const string InstanceSeparator = "._";
 
@@ -30,7 +31,8 @@ public static class MdnsServiceInterpreter
             .Where(record => record.Type == DnsRecordType.Text && string.Equals(record.Name, instance, StringComparison.OrdinalIgnoreCase))
             .SelectMany(record => record.Data.Text)
             .ToLookup(entry => entry.Key, entry => entry.Value, StringComparer.OrdinalIgnoreCase);
-        var name = text[FriendlyNameKey].FirstOrDefault() ?? InstanceLabel(instance);
+        var friendlyName = text[FriendlyNameKey].FirstOrDefault() ?? InstanceLabel(instance);
+        var name = TvNaming.Choose(friendlyName, manufacturer: null, text[ModelKey].FirstOrDefault());
         return new DiscoveredTv(name, AddressOf(records, source), text[UuidKey].FirstOrDefault(), IsOnline: true);
     }
 

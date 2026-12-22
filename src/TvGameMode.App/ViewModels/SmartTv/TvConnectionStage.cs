@@ -6,6 +6,7 @@ public enum TvConnectionStage
     Searching,
     Found,
     PlatformTools,
+    CheckingAccess,
     Pairing,
     Connected,
 }

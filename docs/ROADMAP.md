@@ -540,6 +540,14 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Done:** also fixed in the shared scene: a screen that lost the picture stayed lit, because WPF skips the exit animation of a data trigger when the whole data object is replaced.
   - **Not checked by hand:** the animation in a real window; the look was checked by an off-screen render.
 
+- [x] **T-92 First-run obstacles found by the user**
+  - **Why:** the TV sound was missing from the list, a paired TV asked for a code again, the TV was called `TV`, and nothing said that the app stays in the tray.
+  - **What:** (1) the sound of a dark screen is offered, a device with a new ID is found by its name; (2) access is checked before asking for a code, the wizard starts the search by itself; (3) a generic TV name is replaced with the manufacturer and model; (4) a notification on the first hiding to the tray; (5) the ADB server no longer holds the application folder.
+  - **Spec:** §3.4, §4.2a, §4.3.
+  - **Depends on:** T-85, T-86
+  - **Done when:** tests for every item except (5).
+  - **Not checked by hand:** switching with the renewed sound device, the Windows notification.
+
 ---
 
 ## Open questions

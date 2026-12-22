@@ -27,6 +27,14 @@ public sealed class DeviceMatcherTests
     }
 
     [Fact]
+    public void Dark_tv_reported_as_dvi_is_still_the_tv()
+    {
+        var matched = Match([Monitor("Dell", "HDMI", 61), Monitor("Mi TV", "DVI", 138)], []);
+
+        matched.Displays.Tv!.Name.ShouldBe("Mi TV");
+    }
+
+    [Fact]
     public void Single_display_is_not_assigned_to_any_role()
     {
         var matched = Match([Monitor("Dell", "HDMI", 61)], []);
@@ -51,6 +59,25 @@ public sealed class DeviceMatcherTests
 
         matched.TvProfile.Audio!.Name.ShouldBe("Mi TV (NVIDIA High Definition Audio)");
         matched.PcProfile.Audio!.Name.ShouldBe("Speakers");
+    }
+
+    [Fact]
+    public void Absent_sound_is_kept_only_for_a_connected_screen()
+    {
+        var tvSound = Endpoint("Mi TV (NVIDIA)") with { IsActive = false, IsPresent = false };
+        var forgotten = Endpoint("Old headset") with { IsActive = false, IsPresent = false };
+
+        ScreenSound.WithoutForgotten([tvSound, forgotten, Endpoint("Speakers")], [Monitor("Mi TV", "HDMI", 138)])
+            .ShouldBe([tvSound, Endpoint("Speakers")]);
+    }
+
+    [Fact]
+    public void Absent_copy_is_dropped_when_the_screen_already_has_a_sound()
+    {
+        var current = Endpoint("Dell (NVIDIA)");
+        var forgotten = Endpoint("4 - Dell (AMD)") with { IsActive = false, IsPresent = false };
+
+        ScreenSound.WithoutForgotten([current, forgotten], [Monitor("Dell", "DP", 61)]).ShouldBe([current]);
     }
 
     [Fact]

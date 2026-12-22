@@ -60,7 +60,10 @@ public sealed partial class SetupWizardViewModel : ObservableObject, ILanguageAw
 
     public string ConnectionTitle => UseSteamLink ? Strings.WizardConnectTitleSteamLink : Strings.WizardConnectTitleHdmi;
 
-    public string ConnectionLead => UseSteamLink ? Strings.WizardConnectLeadSteamLink : Strings.WizardConnectLeadHdmi;
+    public string ConnectionLead => UseSteamLink ? Strings.WizardConnectLeadSteamLink : HdmiConnectionLead;
+
+    private string HdmiConnectionLead =>
+        string.Format(CultureInfo.CurrentCulture, Strings.WizardConnectLeadHdmi, _session.Current.Displays.Tv?.Name ?? Strings.DeviceTv);
 
     public bool ChoosesHdmiInput => UseHdmi && Connection.IsConnected;
 
@@ -143,6 +146,8 @@ public sealed partial class SetupWizardViewModel : ObservableObject, ILanguageAw
             Screens.Enter();
         else if (Step == SetupStep.Combo)
             Combo.Enter();
+        else if (Step == SetupStep.Connection)
+            Connection.SearchWhenNotChosen();
 
         Refresh();
     }

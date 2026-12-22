@@ -31,7 +31,7 @@ public sealed class SwitchAudioStep(IAudioService audio, TimeProvider time) : IS
     {
         for (var attempt = 1; attempt <= TimeoutPolicy.AudioLookupAttempts; attempt++)
         {
-            if (audio.FindActive(target.Id) is { } endpoint)
+            if (FindActive(target) is { } endpoint)
                 return endpoint;
 
             if (attempt < TimeoutPolicy.AudioLookupAttempts)
@@ -40,4 +40,8 @@ public sealed class SwitchAudioStep(IAudioService audio, TimeProvider time) : IS
 
         return null;
     }
+
+    private AudioEndpoint? FindActive(AudioSelection target) =>
+        audio.FindActive(target.Id)
+        ?? audio.ListEndpoints().FirstOrDefault(endpoint => endpoint.IsActive && endpoint.Name == target.Name);
 }

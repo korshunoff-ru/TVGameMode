@@ -26,7 +26,7 @@ public static class DeviceOptions
 
     public static IReadOnlyList<DeviceOption> Audio(IReadOnlyList<AudioEndpoint> endpoints, AudioSelection? selected)
     {
-        List<DeviceOption> options = [.. endpoints.Select(AudioOption)];
+        List<DeviceOption> options = [.. WithoutDuplicates(endpoints, selected).Select(AudioOption)];
         if (selected is not null && endpoints.All(endpoint => endpoint.Id != selected.Id))
             options.Add(new DeviceOption(selected.Id.Value, selected.Name, Strings.DeviceNotConnected, GuessAudioIcon(selected.Name), DeviceStatus.Offline));
 
@@ -53,11 +53,29 @@ public static class DeviceOptions
             DeviceStatus.Online,
             takenByOtherRole?.Id == monitor.Id ? takenReason : null);
 
+    private static IEnumerable<AudioEndpoint> WithoutDuplicates(IReadOnlyList<AudioEndpoint> endpoints, AudioSelection? selected)
+    {
+        var present = endpoints.Where(endpoint => endpoint.IsPresent).ToList();
+        var absent = endpoints
+            .Where(endpoint => !endpoint.IsPresent && present.All(other => other.Name != endpoint.Name))
+            .OrderByDescending(endpoint => endpoint.Id == selected?.Id)
+            .DistinctBy(endpoint => endpoint.Name);
+        return present.Concat(absent);
+    }
+
+    private static string? AudioDescription(AudioEndpoint endpoint) =>
+        endpoint switch
+        {
+            { IsActive: true } => null,
+            { IsPresent: false } => Strings.AudioAppearsWithScreen,
+            _ => Strings.DeviceNotConnected,
+        };
+
     private static DeviceOption AudioOption(AudioEndpoint endpoint) =>
         new(
             endpoint.Id.Value,
             endpoint.Name,
-            endpoint.IsActive ? null : Strings.DeviceNotConnected,
+            AudioDescription(endpoint),
             GuessAudioIcon(endpoint.Name),
             endpoint.IsActive ? DeviceStatus.Online : DeviceStatus.Offline);
 

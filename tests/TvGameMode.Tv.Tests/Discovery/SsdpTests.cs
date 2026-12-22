@@ -68,13 +68,13 @@ public sealed class SsdpTests
     [Fact]
     public void Friendly_name_is_read_from_the_description_and_markup_stays_text()
     {
-        UpnpDescriptionParser.FriendlyName("<root><device><friendlyName> Room &lt;b&gt;TV </friendlyName></device></root>")
+        UpnpDescriptionParser.TvName("<root><device><friendlyName> Room &lt;b&gt;TV </friendlyName></device></root>")
             .ShouldBe("Room <b>TV");
     }
 
     [Fact]
     public void Broken_description_gives_no_name()
     {
-        UpnpDescriptionParser.FriendlyName("<root><device>").ShouldBeNull();
+        UpnpDescriptionParser.TvName("<root><device>").ShouldBeNull();
     }
 }

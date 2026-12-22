@@ -12,6 +12,7 @@ public sealed record MonitorInfo(
     string? EdidCode = null)
 {
     public const string HdmiConnector = "HDMI";
+    public const string DviConnector = "DVI";
 
     public int DiagonalCentimeters { get; init; }
 }

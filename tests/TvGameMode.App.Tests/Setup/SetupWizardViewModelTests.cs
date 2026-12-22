@@ -2,9 +2,12 @@ using TvGameMode.App.Resources;
 using TvGameMode.App.Tests.Support;
 using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.Setup;
+using TvGameMode.App.ViewModels.SmartTv;
 using TvGameMode.Core.Domain;
 using TvGameMode.Core.Settings;
 using TvGameMode.Core.Setup;
+using TvGameMode.Core.Tests.Support;
+using TvGameMode.Core.Tv;
 
 namespace TvGameMode.App.Tests.Setup;
 
@@ -100,6 +103,19 @@ public sealed class SetupWizardViewModelTests : IDisposable
         _fixture.Pages.IsHomeOpen.ShouldBeTrue();
         Stored.SmartTv.UseSteamLink.ShouldBeTrue();
         _fixture.Coordinator.Coordinator.State.IsConfigured.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Connection_step_starts_the_search_by_itself()
+    {
+        _fixture.Discovery.Discovered = [new DiscoveredTv("Mi TV", SettingsFactory.Ip("192.168.1.77"), "uuid", true)];
+        await StartCleanAsync();
+        Wizard.UseSteamLink = true;
+
+        Next();
+
+        Wizard.Connection.Stage.ShouldBe(TvConnectionStage.Found);
+        Wizard.Connection.Discovery.Cards.ShouldHaveSingleItem();
     }
 
     [Fact]

@@ -940,7 +940,7 @@
     <value>Connect your TV</value>
   </data>
   <data name="WizardConnectLeadHdmi" xml:space="preserve">
-    <value>The app can turn the TV on and open the right input. You can skip this step.</value>
+    <value>The picture on “{0}” is already set up. Connect to the TV over the network as well, and the app can turn it on and open the right input. You can skip this step.</value>
   </data>
   <data name="WizardConnectLeadSteamLink" xml:space="preserve">
     <value>The app will open Steam Link on it. Steam Link must be installed and connected to this computer once.</value>
@@ -986,5 +986,14 @@
   </data>
   <data name="WelcomeStart" xml:space="preserve">
     <value>Get started</value>
+  </data>
+  <data name="AudioAppearsWithScreen" xml:space="preserve">
+    <value>Appears when the picture moves to this screen</value>
+  </data>
+  <data name="TvCheckingTitle" xml:space="preserve">
+    <value>Connecting to {0}</value>
+  </data>
+  <data name="TvCheckingHint" xml:space="preserve">
+    <value>If the TV asks to allow debugging, agree on its screen.</value>
   </data>
 </root>

@@ -11,7 +11,7 @@ namespace TvGameMode.Platform.Audio;
 
 internal sealed class WasapiAudioService : IAudioService, IDisposable
 {
-    private const DeviceState ListedStates = DeviceState.Active | DeviceState.Disabled | DeviceState.Unplugged;
+    private const DeviceState ListedStates = DeviceState.Active | DeviceState.Disabled | DeviceState.Unplugged | DeviceState.NotPresent;
 
     private readonly MMDeviceEnumerator _enumerator = new();
     private readonly EndpointNotificationClient _notifications;
@@ -30,7 +30,7 @@ internal sealed class WasapiAudioService : IAudioService, IDisposable
         return
         [
             .. _enumerator.EnumerateAudioEndPoints(DataFlow.Render, ListedStates)
-                .Select(Describe)
+                .Select(DescribeReadable)
                 .OfType<AudioEndpoint>()
                 .Select(endpoint => endpoint with { IsDefault = endpoint.Id.Value == defaultId }),
         ];
@@ -70,9 +70,21 @@ internal sealed class WasapiAudioService : IAudioService, IDisposable
         return device.ID;
     }
 
+    private static AudioEndpoint? DescribeReadable(MMDevice device)
+    {
+        try
+        {
+            return Describe(device);
+        }
+        catch (COMException)
+        {
+            return null;
+        }
+    }
+
     private static AudioEndpoint? Describe(MMDevice device) =>
         AudioEndpointId.TryCreate(device.ID, out var id)
-            ? new AudioEndpoint(id, device.FriendlyName, device.State == DeviceState.Active)
+            ? new AudioEndpoint(id, device.FriendlyName, device.State == DeviceState.Active) { IsPresent = device.State != DeviceState.NotPresent }
             : null;
 
     private void RaiseEndpointsChanged() => EndpointsChanged?.Invoke(this, EventArgs.Empty);

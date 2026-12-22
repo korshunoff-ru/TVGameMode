@@ -25,7 +25,10 @@ public sealed class FakeAudioService(CallLog? log = null) : IAudioService
 
     public List<(AudioEndpoint Endpoint, int Percent)> VolumesSet { get; } = [];
 
-    public IReadOnlyList<AudioEndpoint> ListEndpoints() => Endpoints;
+    public IReadOnlyList<AudioEndpoint> ListEndpoints() =>
+        LookupsBeforeEndpointsAppear > 0 && _lookups <= LookupsBeforeEndpointsAppear
+            ? [.. Endpoints.Select(endpoint => endpoint with { IsActive = false })]
+            : Endpoints;
 
     public AudioEndpoint? FindActive(AudioEndpointId id)
     {

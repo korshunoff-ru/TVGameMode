@@ -81,6 +81,17 @@
     </Border>
 
     <Border Style="{StaticResource PanelStyle}"
+            Visibility="{Binding Stage, Converter={StaticResource StageVisibility}, ConverterParameter={x:Static tv:TvConnectionStage.CheckingAccess}}">
+      <DockPanel>
+        <c:Spinner DockPanel.Dock="Left" Margin="0,0,14,0" />
+        <StackPanel>
+          <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding CheckingTitle}" />
+          <TextBlock Style="{StaticResource LabelTextStyle}" TextWrapping="Wrap" Text="{DynamicResource Str_TvCheckingHint}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Border Style="{StaticResource PanelStyle}"
             Visibility="{Binding Stage, Converter={StaticResource StageVisibility}, ConverterParameter={x:Static tv:TvConnectionStage.Pairing}}">
       <StackPanel>
         <TextBlock FontWeight="SemiBold" Text="{Binding PairingTitle}" />

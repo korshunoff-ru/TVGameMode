@@ -30,6 +30,8 @@ public sealed partial class AdbToolsViewModel : ObservableObject
         draft.Changed += (_, _) => OnPropertyChanged(nameof(IsMissing));
     }
 
+    public event EventHandler? Installed;
+
     public bool IsMissing => !_toolchain.IsInstalled(_draft.Tv.Adb.Path);
 
     public string DownloadText => IsDownloading ? Strings.AdbDownloading : Strings.AdbDownload;
@@ -53,6 +55,9 @@ public sealed partial class AdbToolsViewModel : ObservableObject
             IsDownloading = false;
             OnPropertyChanged(nameof(IsMissing));
         }
+
+        if (!IsMissing)
+            Installed?.Invoke(this, EventArgs.Empty);
     }
 
     private bool CanDownload() => !IsDownloading;

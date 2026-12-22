@@ -44,6 +44,18 @@ public sealed class SwitchAudioAndSteamTests
     }
 
     [Fact]
+    public async Task Tv_sound_that_got_a_new_identifier_is_found_by_its_name()
+    {
+        var renewed = new AudioEndpoint(SettingsFactory.Audio("renewed").Id, "tv-audio", IsActive: true);
+        _fixture.Audio.Endpoints = [renewed];
+
+        var result = await _fixture.RunAsync(Mode.Tv);
+
+        result.Outcome.ShouldBe(SwitchOutcome.Success);
+        _fixture.Audio.DefaultsSet.ShouldHaveSingleItem().Endpoint.ShouldBe(renewed);
+    }
+
+    [Fact]
     public async Task Failed_audio_change_is_a_warning_and_later_steps_still_run()
     {
         _fixture.Audio.SetDefaultResult = StepResult.Failed(new StepFailure(FailureKind.AudioChangeFailed));
