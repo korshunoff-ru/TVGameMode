@@ -26,6 +26,18 @@ A Windows utility that lives in the tray, listens to your gamepad even while a g
 
 No administrator rights required.
 
+<div align="center">
+
+![Main screen: PC and TV profiles and the switch combination](docs/images/dashboard.png)
+
+*Main screen: two profiles, one button combination.*
+
+![Settings: displays and audio](docs/images/settings-screens-audio.png)
+
+*Settings → Screens and audio. The interface is currently in Russian.*
+
+</div>
+
 > **Note:** the application UI is currently in Russian. All strings live in a resource file (`Strings.resx`), so adding an English UI is straightforward.
 
 ## Features
