@@ -43,12 +43,27 @@ No administrator rights required.
 
 > **Languages:** the interface is available in English and Russian. It follows the Windows language by default and can be switched with the selector in the window header. A new language is one more `Strings.<culture>.resx` file, with no code changes.
 
+## Two ways to play on the TV
+
+Chosen on the **Smart TV** tab.
+
+| | Picture over HDMI (default) | Steam Link |
+| :--- | :--- | :--- |
+| **The TV is** | a display of the PC, connected by cable | an Android TV with the Steam Link app, on the same network |
+| **PC screens and audio** | switched to the TV | left as they are |
+| **To set up** | displays, audio devices, button combination | TV address, ADB pairing, button combination |
+
+With **Steam Link** the combination wakes the TV, starts Steam, opens the Steam Link app on the TV and connects. The app checks that the stream has really started, and returning to the PC stops the stream, closes Steam Link and brings back what the TV was showing. If you end the stream on the TV itself, the app returns to PC mode about 10 seconds later. Optionally the PC monitor is turned off while you play.
+
+Install [Steam Link](https://play.google.com/store/apps/details?id=com.valvesoftware.steamlink) on the TV and pair it with the PC once before the first switch.
+
 ## Features
 
 - **Switch with a button combo.** 2 to 4 buttons, configurable hold time. Works in the background via SDL3: Xbox (including Guide), DualSense, DualShock 4, Switch Pro and generic HID gamepads.
 - **Displays.** Topology (PC only, TV only, extend, duplicate), resolution, refresh rate, primary display and HDR are applied in one CCD API call. If applying fails, the previous configuration is restored from a snapshot.
 - **Audio.** The default output device follows the display. The app waits for Windows to bring up the TV's HDMI audio endpoint.
 - **Steam Big Picture.** Opens on the TV and closes when you return to the PC, before the displays change, so the window is not left behind on a turned-off TV.
+- **Steam Link** (optional): play on the TV over the network, without a cable and without switching the PC screens.
 - **Smart TV control over the network** (optional): power on (Wake-on-LAN or ADB), HDMI input selection, power off. Pairing is done from the UI.
 - **Tray and autostart.** Mode menu, switching animation, start minimized.
 - **Notifications, log and TV discovery.** Structured log with a tab in the settings, TV discovery via SSDP/mDNS/ARP, and automatic IP update when your router hands out a new address.
@@ -78,7 +93,7 @@ Requirements: Windows 10 22H2 or Windows 11, x64.
 
 1. Start the app. On the **Screens and audio** tab choose the PC display, the TV display and an audio device for each profile.
 2. On the main screen record your **button combination** (for example `Back + Start`).
-3. Optionally, on the **Smart TV** tab pick the platform, enter the IP, discover the TV on the network and pair with it. The "Test: wake TV" and "Test: switch HDMI" buttons check the connection without saving anything.
+3. Optionally, on the **Smart TV** tab enter the IP or discover the TV on the network and pair with it over ADB. Choose how to play: picture over HDMI or Steam Link. The "Test: turn the TV on" and "Test: switch HDMI" buttons check the connection without saving anything.
 4. Press Save. Once all required settings are filled in, the app is considered configured and the combination starts working.
 
 The configuration is stored in `%APPDATA%\TVGameMode\config.json`. Pairing tokens and keys are encrypted with DPAPI and never written to the log.
@@ -116,7 +131,7 @@ tests/                           xUnit + Shouldly + NSubstitute
 tools/TvGameMode.Sandbox/        console utility to check adapters on real hardware
 ```
 
-Dependencies point one way: `App → Core ← Platform.* / Tv.*`. `Core` knows nothing about Windows or specific TVs; adapters implement its interfaces and know nothing about each other. A new TV platform is added as new implementations of the ports, without touching existing code.
+Dependencies point one way: `App → Core ← Platform.* / Tv.*`. `Core` knows nothing about Windows or specific TVs; adapters implement its interfaces and know nothing about each other. Another TV platform can be added as new implementations of the ports, without touching existing code.
 
 **Stack:** C# 14, .NET 10, WPF, CommunityToolkit.Mvvm, Microsoft.Extensions.Hosting, SDL3, NAudio.Wasapi, CsWin32, H.NotifyIcon.Wpf, Serilog.
 
