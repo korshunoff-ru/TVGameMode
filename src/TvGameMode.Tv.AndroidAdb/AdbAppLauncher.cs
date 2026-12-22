@@ -20,14 +20,19 @@ public sealed class AdbAppLauncher(AdbConnection connection, AdbDevice device)
 
     public async Task<StepResult> OpenAsync(string package, CancellationToken cancellationToken)
     {
+        var launched = await LaunchAsync(package, FailureKind.TvSourceRestoreFailed, cancellationToken).ConfigureAwait(false);
+        return launched.IsFailed
+            ? await connection.SendKeyAsync(device, AdbKeyPress.Home, cancellationToken).ConfigureAwait(false)
+            : launched;
+    }
+
+    public async Task<StepResult> LaunchAsync(string package, FailureKind failureKind, CancellationToken cancellationToken)
+    {
         var result = await connection
             .ShellAsync(device, ["monkey", "-p", package, "-c", LauncherCategory, "1"], cancellationToken)
             .ConfigureAwait(false);
-        if (result.Value is not { } output)
-            return StepResult.Failed(result.Failure ?? new StepFailure(FailureKind.TvSourceRestoreFailed, device.Ip.Value));
-
-        return output.IsSuccess && !output.Text.Contains(LaunchAbortedMarker, StringComparison.OrdinalIgnoreCase)
-            ? StepResult.Success
-            : await connection.SendKeyAsync(device, AdbKeyPress.Home, cancellationToken).ConfigureAwait(false);
+        var isLaunched = result.Value is { IsSuccess: true } output
+            && !output.Text.Contains(LaunchAbortedMarker, StringComparison.OrdinalIgnoreCase);
+        return isLaunched ? StepResult.Success : StepResult.Failed(result.Failure ?? new StepFailure(failureKind, device.Ip.Value));
     }
 }

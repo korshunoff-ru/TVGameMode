@@ -22,7 +22,11 @@ public sealed record SmartTvSettings
 
     public bool TurnOffOnPc { get; init; } = Defaults.TurnOffOnPc;
 
+    public bool UseSteamLink { get; init; } = Defaults.UseSteamLink;
+
     public AdbSettings Adb { get; init; } = new();
 
     public bool IsControllable => IsEnabled && Ip is not null;
+
+    public bool IsStreaming => IsControllable && UseSteamLink;
 }

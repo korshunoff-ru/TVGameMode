@@ -263,6 +263,13 @@ The picture reaches the TV only when Steam is already there.
 8. *(If TV control is enabled and the TV answers)* The command to switch the input to the selected HDMI (timeout 3 s, 1 retry).
 9. **Finish:** `lastMode = tv` is saved to the config, the UI, the tray and the log are updated, and a notification is shown (by the rules of §4.3).
 
+### 5.1a. Playing through Steam Link
+With "Play through Steam Link" on, the screens and audio of the PC are not changed, and the TV display and TV audio device are not required for the setup.
+
+* **To the TV:** steps 1 and 2 of §5.1, then Steam is started (without Big Picture) if it is closed and autostart is on, then the app `com.valvesoftware.steamlink` is opened on the TV and after 5 s `OK` is pressed to connect. A missing or not opened app, or an unreachable TV, fails the switch.
+* **To the PC:** *(if "Close Big Picture" is on)* close Big Picture, return the remembered source, turn the TV off if enabled.
+* The mode is taken from `lastMode`, because the displays do not show it.
+
 ### 5.2. Switching to the PC
 1. *(If "Close Big Picture" is on and Big Picture is open)* `steam://close/bigpicture`. **Done first**, while the TV is still active, so that the Big Picture window does not stay on a turned-off screen.
 2. *(If TV control is enabled and a source was remembered)* Return the TV to it (timeout 3 s, 1 retry, an error gives `WARN`).

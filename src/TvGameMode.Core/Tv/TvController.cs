@@ -8,6 +8,7 @@ public sealed record TvController(
     ITvInputSwitcher Input,
     ITvInputReader ActiveInput,
     ITvSourceControl Source,
+    ITvSteamLink SteamLink,
     ITvPower Power,
     ITvWakeUp WakeUp,
     ITvPairing Pairing) : ITvController;

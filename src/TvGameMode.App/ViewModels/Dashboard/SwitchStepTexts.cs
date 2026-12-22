@@ -20,6 +20,7 @@ public static class SwitchStepTexts
             SwitchStepId.SwitchAudio => Strings.StepSwitchAudio,
             SwitchStepId.SetVolume => Strings.StepSetVolume,
             SwitchStepId.StartSteam => Strings.StepStartSteam,
+            SwitchStepId.OpenSteamLink => Strings.StepOpenSteamLink,
             _ => Strings.StepTurnOffTv,
         };
 }

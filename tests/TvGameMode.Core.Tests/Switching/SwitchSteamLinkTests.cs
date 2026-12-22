@@ -1,0 +1,64 @@
+using TvGameMode.Core.Domain;
+using TvGameMode.Core.Results;
+using TvGameMode.Core.Switching;
+using TvGameMode.Core.Tests.Support;
+using TvGameMode.Core.Validation;
+
+namespace TvGameMode.Core.Tests.Switching;
+
+public sealed class SwitchSteamLinkTests
+{
+    private readonly SwitchFixture _fixture = new();
+
+    public SwitchSteamLinkTests() =>
+        _fixture.Settings = _fixture.Settings with { SmartTv = _fixture.Settings.SmartTv with { UseSteamLink = true } };
+
+    [Fact]
+    public async Task Switching_to_tv_opens_steam_link_without_touching_screens_or_audio()
+    {
+        var run = _fixture.RunAsync(Mode.Tv);
+        await _fixture.Time.AdvanceWhenTimerCreatedAsync(5, TimeSpan.FromSeconds(5));
+
+        var result = await run;
+
+        result.Outcome.ShouldBe(SwitchOutcome.Success);
+        _fixture.Display.Applied.ShouldBeEmpty();
+        _fixture.Audio.DefaultsSet.ShouldBeEmpty();
+        _fixture.Steam.Launches.ShouldHaveSingleItem().InBigPicture.ShouldBeFalse();
+        _fixture.Log.Entries.TakeLast(2).ShouldBe(["tv.steamlink.open", "tv.steamlink.connect"]);
+    }
+
+    [Fact]
+    public async Task Switching_to_tv_fails_when_steam_link_cannot_be_opened()
+    {
+        _fixture.Tv.SteamLinkApp.OpenResult = StepResult.Failed(new StepFailure(FailureKind.SteamLinkMissing));
+
+        var result = await _fixture.RunAsync(Mode.Tv);
+
+        result.Outcome.ShouldBe(SwitchOutcome.Failed);
+        _fixture.Log.Entries.ShouldNotContain("tv.steamlink.connect");
+    }
+
+    [Fact]
+    public async Task Switching_back_to_pc_returns_the_tv_source_without_touching_screens()
+    {
+        _fixture.Settings = _fixture.Settings with { PreviousTvSource = Core.Tv.TvSource.Hdmi(1) };
+
+        await _fixture.RunAsync(Mode.Pc);
+
+        _fixture.Display.Applied.ShouldBeEmpty();
+        _fixture.Tv.SourceControl.Restored.ShouldBe([Core.Tv.TvSource.Hdmi(1)]);
+    }
+
+    [Fact]
+    public void Steam_link_needs_no_tv_display_and_tv_audio()
+    {
+        var settings = _fixture.Settings with
+        {
+            Displays = _fixture.Settings.Displays with { Tv = null },
+            TvProfile = _fixture.Settings.TvProfile with { Audio = null },
+        };
+
+        SettingsCompleteness.FindMissing(settings).ShouldBeEmpty();
+    }
+}

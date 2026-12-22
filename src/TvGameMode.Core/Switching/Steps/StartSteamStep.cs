@@ -14,7 +14,7 @@ public sealed class StartSteamStep(ISteamService steam, IDisplayService displays
 
     public async Task<StepResult> ExecuteAsync(SwitchContext context, CancellationToken cancellationToken)
     {
-        if (MonitorAvailability.FindMissing(context.Settings.Displays, context.Profile.Topology, displays.ListMonitors()) is not null)
+        if (IsTvDisplayMissing(context))
             return StepResult.Success;
 
         var settings = context.Settings.Steam;
@@ -22,8 +22,8 @@ public sealed class StartSteamStep(ISteamService steam, IDisplayService displays
         var result = state switch
         {
             SteamState.NotRunning when settings.StartIfClosed =>
-                await steam.LaunchAsync(new SteamLaunchRequest(settings.Path, settings.BigPicture), cancellationToken).ConfigureAwait(false),
-            SteamState.Running when settings.BigPicture =>
+                await steam.LaunchAsync(new SteamLaunchRequest(settings.Path, IsBigPictureWanted(context)), cancellationToken).ConfigureAwait(false),
+            SteamState.Running when IsBigPictureWanted(context) =>
                 await steam.OpenBigPictureAsync(cancellationToken).ConfigureAwait(false),
             _ => StepResult.Success,
         };
@@ -33,8 +33,15 @@ public sealed class StartSteamStep(ISteamService steam, IDisplayService displays
             : result;
     }
 
+    private bool IsTvDisplayMissing(SwitchContext context) =>
+        !context.Settings.SmartTv.IsStreaming
+        && MonitorAvailability.FindMissing(context.Settings.Displays, context.Profile.Topology, displays.ListMonitors()) is not null;
+
+    private static bool IsBigPictureWanted(SwitchContext context) =>
+        context.Settings.Steam.BigPicture && !context.Settings.SmartTv.IsStreaming;
+
     private static bool IsBigPictureExpected(SwitchContext context, SteamState initial) =>
-        context.Settings.Steam.BigPicture
+        IsBigPictureWanted(context)
         && (initial == SteamState.Running || (initial == SteamState.NotRunning && context.Settings.Steam.StartIfClosed));
 
     private async Task<StepResult> WaitForBigPictureAsync(CancellationToken cancellationToken)

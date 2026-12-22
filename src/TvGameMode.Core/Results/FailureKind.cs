@@ -23,6 +23,8 @@ public enum FailureKind
     SteamNotFound,
     SteamLaunchFailed,
     SteamCommandFailed,
+    SteamLinkMissing,
+    SteamLinkFailed,
     SteamBigPictureTimeout,
     AutostartFailed,
     NotificationFailed,

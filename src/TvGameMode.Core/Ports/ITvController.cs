@@ -12,6 +12,8 @@ public interface ITvController
 
     ITvSourceControl Source { get; }
 
+    ITvSteamLink SteamLink { get; }
+
     ITvPower Power { get; }
 
     ITvWakeUp WakeUp { get; }

@@ -27,6 +27,23 @@ public sealed class SwitchPlanFactory(IEnumerable<ISwitchStep> steps)
     private static readonly SwitchStepId[] SteamAfterPicture =
         [.. TvPreparation, .. TvPicture, SwitchStepId.StartSteam, SwitchStepId.SwitchTvInput];
 
+    private static readonly SwitchStepId[] StreamingToTv =
+    [
+        SwitchStepId.EnsureTvAwake,
+        SwitchStepId.RelocateTv,
+        SwitchStepId.WakeTv,
+        SwitchStepId.CaptureTvSource,
+        SwitchStepId.StartSteam,
+        SwitchStepId.OpenSteamLink,
+    ];
+
+    private static readonly SwitchStepId[] StreamingToPc =
+    [
+        SwitchStepId.CloseBigPicture,
+        SwitchStepId.RestoreTvSource,
+        SwitchStepId.TurnOffTv,
+    ];
+
     private static readonly SwitchStepId[] PcOrder =
     [
         SwitchStepId.CloseBigPicture,
@@ -45,7 +62,9 @@ public sealed class SwitchPlanFactory(IEnumerable<ISwitchStep> steps)
     private static SwitchStepId[] OrderFor(SwitchContext context) =>
         context.Target switch
         {
+            Mode.Pc when context.Settings.SmartTv.IsStreaming => StreamingToPc,
             Mode.Pc => PcOrder,
+            _ when context.Settings.SmartTv.IsStreaming => StreamingToTv,
             _ when context.Profile.Topology == Topology.Extend => SteamAfterPicture,
             _ => SteamBeforePicture,
         };

@@ -25,6 +25,10 @@ public sealed class FakeTvController(CallLog? log = null) : ITvController
 
     public ITvSourceControl Source => SourceControl;
 
+    public FakeTvSteamLink SteamLinkApp { get; } = new(log);
+
+    public ITvSteamLink SteamLink => SteamLinkApp;
+
     public ITvPower Power => PowerControl;
 
     public ITvWakeUp WakeUp => WakeUpControl;

@@ -14,6 +14,7 @@ public enum SwitchStepId
     SwitchAudio,
     SetVolume,
     StartSteam,
+    OpenSteamLink,
     RestoreTvSource,
     TurnOffTv,
 }

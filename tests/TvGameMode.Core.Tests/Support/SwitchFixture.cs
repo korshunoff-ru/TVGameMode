@@ -111,6 +111,7 @@ public sealed class SwitchFixture
             new SwitchAudioStep(Audio, Time),
             new SetVolumeStep(Audio),
             new StartSteamStep(Steam, Display, Time),
+            new OpenSteamLinkStep(resolver, runner, Time),
             new TurnOffTvStep(resolver, runner),
         ];
     }

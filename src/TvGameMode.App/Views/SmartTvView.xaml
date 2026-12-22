@@ -184,6 +184,13 @@
 
         <Grid Margin="0,14,0,0">
           <TextBlock Style="{StaticResource ToggleRowLabel}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextOnDarkBrush}"
+                     Text="{DynamicResource Str_SmartTvUseSteamLink}" />
+          <c:ToggleSwitch IsChecked="{Binding UseSteamLink, Mode=TwoWay}" />
+        </Grid>
+        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" Text="{DynamicResource Str_SmartTvSteamLinkHint}" />
+
+        <Grid Margin="0,14,0,0">
+          <TextBlock Style="{StaticResource ToggleRowLabel}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextOnDarkBrush}"
                      Text="{DynamicResource Str_SmartTvTurnOffOnPc}" />
           <c:ToggleSwitch IsChecked="{Binding TurnOffOnPc, Mode=TwoWay}" />
         </Grid>

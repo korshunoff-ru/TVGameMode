@@ -11,6 +11,9 @@ public static class ModeDetector
 
     public static Mode? Detect(AppSettings settings, DisplayState state)
     {
+        if (settings.SmartTv.IsStreaming)
+            return settings.LastMode;
+
         var matches = Candidates.Where(mode => Matches(settings, mode, state)).ToList();
         return matches is [var only] ? only : settings.LastMode;
     }

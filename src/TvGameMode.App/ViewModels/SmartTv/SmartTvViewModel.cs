@@ -92,6 +92,12 @@ public sealed partial class SmartTvViewModel : ObservableObject
         }
     }
 
+    public bool UseSteamLink
+    {
+        get => _draft.Tv.UseSteamLink;
+        set => _draft.Edit(tv => tv with { UseSteamLink = value });
+    }
+
     public bool TurnOffOnPc
     {
         get => _draft.Tv.TurnOffOnPc;

@@ -427,6 +427,13 @@ The reference for look and behaviour is the mockup `docs/tv_game_mode.html`. Vie
   - **Depends on:** T-50.
   - **Done when:** unit tests are green. Check on hardware: switch to the TV from an app and from another HDMI input, switch back, the TV returns to it.
 
+- [x] **T-71 Playing through Steam Link**
+  - **Why:** the user can play through the Steam Link app on the TV instead of moving the PC picture.
+  - **What:** the toggle on the "Smart TV" tab, the pipeline of §5.1a, `ITvSteamLink` over ADB.
+  - **Spec:** §5.1a.
+  - **Depends on:** T-70.
+  - **Done when:** unit tests are green. Check on hardware: Steam Link opens on the TV and `OK` after 5 s starts the stream; switching back returns the previous source.
+
 ## Open questions
 
 This is where the agent writes the ambiguities of the spec and the decisions that need the user. Format: `- [ ] Q-NN (task T-xx): question — options — recommendation`.

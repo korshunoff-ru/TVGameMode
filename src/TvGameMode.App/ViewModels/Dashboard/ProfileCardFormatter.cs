@@ -16,6 +16,9 @@ public static class ProfileCardFormatter
     {
         var profile = mode == Mode.Tv ? settings.TvProfile : settings.PcProfile;
         var display = mode == Mode.Tv ? settings.Displays.Tv : settings.Displays.Pc;
+        if (mode == Mode.Tv && settings.SmartTv.IsStreaming)
+            return FormatStreaming(settings);
+
         var (volume, fraction) = FormatVolume(profile);
         return new ProfileCardContent(
             mode == Mode.Tv ? TvSubtitle(settings) : PcSubtitle(settings),
@@ -26,6 +29,20 @@ public static class ProfileCardFormatter
             fraction,
             mode == Mode.Tv ? FormatPower(settings.SmartTv) : null,
             mode == Mode.Tv ? FormatTvSteam(settings.Steam) : FormatPcSteam(settings.Steam));
+    }
+
+    private static ProfileCardContent FormatStreaming(AppSettings settings)
+    {
+        var untouched = new FieldText(Strings.ValueUnchanged, ValueTone.Muted);
+        return new ProfileCardContent(
+            TvDisplayName.Of(settings.SmartTv),
+            new FieldText(Strings.ValueSteamLink),
+            untouched,
+            untouched,
+            untouched,
+            0,
+            FormatPower(settings.SmartTv),
+            new FieldText(Strings.ValueSteamLink));
     }
 
     private static string PcSubtitle(AppSettings settings) => settings.Displays.Pc?.Name ?? Strings.ProfilePcSubtitleNone;

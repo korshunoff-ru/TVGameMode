@@ -8,9 +8,9 @@ public static class SettingsCompleteness
     {
         List<SettingsField> missing = [];
         AddIf(missing, settings.Displays.Pc is null, SettingsField.PcMonitor);
-        AddIf(missing, settings.Displays.Tv is null, SettingsField.TvMonitor);
+        AddIf(missing, !settings.SmartTv.IsStreaming && settings.Displays.Tv is null, SettingsField.TvMonitor);
         AddIf(missing, settings.PcProfile.Audio is null, SettingsField.PcAudio);
-        AddIf(missing, settings.TvProfile.Audio is null, SettingsField.TvAudio);
+        AddIf(missing, !settings.SmartTv.IsStreaming && settings.TvProfile.Audio is null, SettingsField.TvAudio);
         AddIf(missing, !settings.Combo.IsAssigned, SettingsField.Combo);
         return [.. missing.Select(field => new SettingsIssue(field, SettingsIssueKind.Missing))];
     }

@@ -64,6 +64,7 @@ public static class CoreRegistration
             .AddSingleton<ISwitchStep, SwitchAudioStep>()
             .AddSingleton<ISwitchStep, SetVolumeStep>()
             .AddSingleton<ISwitchStep, StartSteamStep>()
+            .AddSingleton<ISwitchStep, OpenSteamLinkStep>()
             .AddSingleton<ISwitchStep, TurnOffTvStep>();
 
     private static IServiceCollection AddInput(this IServiceCollection services) =>

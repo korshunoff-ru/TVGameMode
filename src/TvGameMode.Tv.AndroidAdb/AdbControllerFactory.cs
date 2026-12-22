@@ -14,11 +14,13 @@ public sealed class AdbControllerFactory(AdbConnection adb, TimeProvider time) :
         var device = new AdbDevice(ip, connectPort, settings.Adb.Path);
         var inputQuery = new AdbTvInputQuery(adb, device);
         var switcher = new AdbInputSwitcher(adb, inputQuery, device);
+        var apps = new AdbAppLauncher(adb, device);
         return new TvController(
             connectPort,
             switcher,
             new AdbInputReader(inputQuery),
-            new AdbSourceControl(inputQuery, switcher, new AdbAppLauncher(adb, device)),
+            new AdbSourceControl(inputQuery, switcher, apps),
+            new AdbSteamLink(adb, device, apps),
             new AdbPower(adb, device),
             new AdbWakeUp(adb, device),
             new AdbPairing(adb, device, time));

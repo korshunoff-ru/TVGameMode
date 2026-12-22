@@ -22,5 +22,7 @@ public sealed record SmartTvDocument
 
     public bool TurnOffOnPc { get; init; } = Defaults.TurnOffOnPc;
 
+    public bool SteamLink { get; init; } = Defaults.UseSteamLink;
+
     public AdbDocument? Adb { get; init; }
 }
