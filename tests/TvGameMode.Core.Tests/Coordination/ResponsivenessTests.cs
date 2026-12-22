@@ -16,9 +16,8 @@ public sealed class ResponsivenessTests
         _fixture.Switch.Display.BlockingSnapshot = release;
 
         var (call, switchTask) = StartSwitch();
-        var returned = await Task.WhenAny(call, Task.Delay(CallerBudget));
+        await call.WaitAsync(CallerBudget);
 
-        returned.ShouldBe(call);
         switchTask().IsCompleted.ShouldBeFalse();
         release.Set();
         await switchTask();
@@ -31,7 +30,7 @@ public sealed class ResponsivenessTests
         _fixture.Switch.Display.BlockingSnapshot = release;
 
         var (call, switchTask) = StartSwitch();
-        await Task.WhenAny(call, Task.Delay(CallerBudget));
+        await call.WaitAsync(CallerBudget);
 
         _fixture.Coordinator.State.IsSwitching.ShouldBeTrue();
         release.Set();

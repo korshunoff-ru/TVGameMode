@@ -21,9 +21,8 @@ public sealed class DeviceCatalogResponsivenessTests : IDisposable
         {
             refresh = _fixture.Catalog.RefreshAsync();
         });
-        var returned = await Task.WhenAny(call, Task.Delay(CallerBudget));
+        await call.WaitAsync(CallerBudget);
 
-        returned.ShouldBe(call);
         refresh!.IsCompleted.ShouldBeFalse();
         release.Set();
         await refresh;
@@ -48,7 +47,6 @@ public sealed class DeviceCatalogResponsivenessTests : IDisposable
 
         _fixture.Coordinator.Switch.Display.RaiseDisplaysChanged();
 
-        var finished = await Task.WhenAny(refreshed.Task, Task.Delay(CallerBudget));
-        finished.ShouldBe(refreshed.Task);
+        await refreshed.Task.WaitAsync(CallerBudget);
     }
 }
