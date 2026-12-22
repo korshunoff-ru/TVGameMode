@@ -61,6 +61,7 @@ public sealed class SwitchPipelineBehaviorTests
     [Fact]
     public async Task Steps_that_do_not_apply_are_not_counted_in_progress()
     {
+        _fixture.Settings = _fixture.Settings with { Steam = _fixture.Settings.Steam with { CloseBigPictureOnPc = false } };
         _fixture.Settings = _fixture.Settings with { SmartTv = _fixture.Settings.SmartTv with { IsEnabled = false } };
         var progress = new ListProgress<SwitchProgress>();
 

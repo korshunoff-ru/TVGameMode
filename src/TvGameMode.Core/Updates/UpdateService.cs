@@ -15,7 +15,13 @@ public sealed class UpdateService(InstalledApp installed, IReleaseFeed feed, IUp
 
     public bool IsSupported => installed.CanUpdate;
 
-    public async Task CheckAsync(CancellationToken cancellationToken)
+    public Task FindAsync(CancellationToken cancellationToken) => RunAsync(FindUpdateAsync, cancellationToken);
+
+    public Task CheckAsync(CancellationToken cancellationToken) => RunAsync(PrepareUpdateAsync, cancellationToken);
+
+    public void Dispose() => _gate.Dispose();
+
+    private async Task RunAsync(Func<CancellationToken, Task<UpdateState>> search, CancellationToken cancellationToken)
     {
         if (!IsSupported || !await _gate.WaitAsync(TimeSpan.Zero, cancellationToken).ConfigureAwait(false))
             return;
@@ -23,7 +29,7 @@ public sealed class UpdateService(InstalledApp installed, IReleaseFeed feed, IUp
         try
         {
             Report(new UpdateState(UpdateStage.Checking));
-            Report(await FindUpdateAsync(cancellationToken).ConfigureAwait(false));
+            Report(await search(cancellationToken).ConfigureAwait(false));
         }
         catch (OperationCanceledException)
         {
@@ -36,24 +42,37 @@ public sealed class UpdateService(InstalledApp installed, IReleaseFeed feed, IUp
         }
     }
 
-    public void Dispose() => _gate.Dispose();
+    private async Task<UpdateState> FindUpdateAsync(CancellationToken cancellationToken) =>
+        StateOf(await FindNewerAsync(cancellationToken).ConfigureAwait(false));
 
-    private async Task<UpdateState> FindUpdateAsync(CancellationToken cancellationToken)
+    private async Task<UpdateState> PrepareUpdateAsync(CancellationToken cancellationToken)
+    {
+        var search = await FindNewerAsync(cancellationToken).ConfigureAwait(false);
+        var state = StateOf(search);
+        return state.Stage == UpdateStage.Available && search.Value is { } newer
+            ? await DownloadAsync(newer, cancellationToken).ConfigureAwait(false)
+            : state;
+    }
+
+    private UpdateState StateOf(Result<Release?> search) =>
+        search switch
+        {
+            { IsSuccess: false } => new UpdateState(UpdateStage.Failed),
+            { Value: null } => new UpdateState(UpdateStage.UpToDate),
+            { Value: { } newer } when newer.Version == packages.FindReady() => new UpdateState(UpdateStage.Ready, newer.Version),
+            { Value: { } newer } => new UpdateState(UpdateStage.Available, newer.Version),
+        };
+
+    private async Task<Result<Release?>> FindNewerAsync(CancellationToken cancellationToken)
     {
         var releases = await feed.ListAsync(cancellationToken).ConfigureAwait(false);
         if (releases.Value is not { } listed)
         {
             logger.LogWarning("Updates could not be checked: {Failure}", releases.Failure?.Kind);
-            return new UpdateState(UpdateStage.Failed);
+            return Result.Fail<Release?>(releases.Failure ?? new StepFailure(FailureKind.UpdateFeedUnavailable));
         }
 
-        var newer = ReleaseSelector.FindNewer(installed.Version, listed);
-        if (newer is null)
-            return new UpdateState(UpdateStage.UpToDate);
-
-        return newer.Version == packages.FindReady()
-            ? new UpdateState(UpdateStage.Ready, newer.Version)
-            : await DownloadAsync(newer, cancellationToken).ConfigureAwait(false);
+        return Result.Ok(ReleaseSelector.FindNewer(installed.Version, listed));
     }
 
     private async Task<UpdateState> DownloadAsync(Release release, CancellationToken cancellationToken)

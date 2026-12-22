@@ -35,6 +35,7 @@ public static class UiRegistration
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<ComboPanelViewModel>())
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<AppPageViewModel>())
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<AboutViewModel>())
+            .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<HeaderUpdateViewModel>())
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<PlayOnTvViewModel>())
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<BackToPcViewModel>())
             .AddSingleton<ILanguageAware>(provider => provider.GetRequiredService<TvConnectionViewModel>())
@@ -115,7 +116,10 @@ public static class UiRegistration
         services
             .AddSingleton<GamepadIndicatorViewModel>()
             .AddSingleton<HeaderViewModel>()
+            .AddSingleton<HeaderUpdateViewModel>()
+            .AddSingleton<ITrayNotice, WpfTrayNotice>()
             .AddSingleton<WelcomeViewModel>()
+            .AddSingleton<SetupFinishViewModel>()
             .AddSingleton<SetupPages>()
             .AddSingleton<SetupScreensViewModel>()
             .AddSingleton<SetupComboViewModel>()

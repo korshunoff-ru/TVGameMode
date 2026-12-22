@@ -8,11 +8,11 @@
   <UserControl.Resources>
     <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     <conv:EqualsToVisibilityConverter x:Key="StepVisibility" />
-    <conv:InverseBooleanToVisibilityConverter x:Key="InverseBool" />
   </UserControl.Resources>
   <Grid>
     <views:WelcomeView Visibility="{Binding IsWelcome, Converter={StaticResource BoolToVisibility}}" />
-    <Grid Visibility="{Binding IsWelcome, Converter={StaticResource InverseBool}}">
+    <views:SetupFinishView Visibility="{Binding IsFinish, Converter={StaticResource BoolToVisibility}}" />
+    <Grid Visibility="{Binding IsStep, Converter={StaticResource BoolToVisibility}}">
       <Grid.RowDefinitions>
         <RowDefinition Height="*" />
         <RowDefinition Height="76" />

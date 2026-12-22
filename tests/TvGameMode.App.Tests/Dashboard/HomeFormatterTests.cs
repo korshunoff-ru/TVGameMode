@@ -82,7 +82,7 @@ public sealed class HomeFormatterTests
         };
 
         PromiseFormatter.Of(settings, Mode.Tv).ShouldBe("Вернутся pc-monitor и pc-audio, Big Picture закроется, телевизор выключится.");
-        PromiseFormatter.Of(Settings, Mode.Tv).ShouldBe("Вернутся pc-monitor и pc-audio.");
+        PromiseFormatter.Of(Settings with { Steam = new SteamSettings { CloseBigPictureOnPc = false } }, Mode.Tv).ShouldBe("Вернутся pc-monitor и pc-audio.");
     }
 
     [Fact]

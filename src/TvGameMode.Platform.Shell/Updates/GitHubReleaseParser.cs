@@ -1,31 +1,29 @@
-using System.Text.Json;
+using System.Xml.Linq;
 using TvGameMode.Core.Updates;
 
 namespace TvGameMode.Platform.Shell.Updates;
 
 public static class GitHubReleaseParser
 {
-    private const string PackageSuffix = "-portable-win-x64.zip";
-    private const string ChecksumSuffix = PackageSuffix + ".sha256";
+    private const string PagePath = "/releases/tag/";
+    private const string DownloadPath = "/releases/download/";
+    private const string ChecksumSuffix = ".sha256";
+    private const char TagPrefix = 'v';
+    private static readonly XNamespace Atom = "http://www.w3.org/2005/Atom";
 
-    public static IReadOnlyList<Release> Parse(string json)
+    public static IReadOnlyList<Release> Parse(string feed) =>
+        [.. XDocument.Parse(feed).Descendants(Atom + "entry").Select(ReadRelease).OfType<Release>()];
+
+    private static Release? ReadRelease(XElement entry)
     {
-        using var document = JsonDocument.Parse(json);
-        return [.. document.RootElement.EnumerateArray().Where(release => !release.GetProperty("draft").GetBoolean()).Select(ReadRelease).OfType<Release>()];
+        var page = entry.Element(Atom + "link")?.Attribute("href")?.Value;
+        if (page?.Split(PagePath) is not [var project, var tag] || ReleaseVersion.Parse(tag) is not { } version)
+            return null;
+
+        var package = $"{project}{DownloadPath}{tag}/TvGameMode-{tag.TrimStart(TagPrefix)}-portable-win-x64.zip";
+        return IsSecure(package) ? new Release(version, new Uri(package), new Uri(package + ChecksumSuffix)) : null;
     }
 
-    private static Release? ReadRelease(JsonElement release)
-    {
-        var version = ReleaseVersion.Parse(release.GetProperty("tag_name").GetString());
-        var package = FindAsset(release, PackageSuffix);
-        var checksum = FindAsset(release, ChecksumSuffix);
-        return version is null || package is null || checksum is null ? null : new Release(version, package, checksum);
-    }
-
-    private static Uri? FindAsset(JsonElement release, string suffix) =>
-        release.GetProperty("assets").EnumerateArray()
-            .Where(asset => asset.GetProperty("name").GetString()?.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) == true)
-            .Select(asset => asset.GetProperty("browser_download_url").GetString())
-            .Select(address => Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? uri : null)
-            .FirstOrDefault();
+    private static bool IsSecure(string address) =>
+        Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps;
 }

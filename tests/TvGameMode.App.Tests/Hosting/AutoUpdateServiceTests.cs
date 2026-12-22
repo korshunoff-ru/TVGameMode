@@ -32,14 +32,16 @@ public sealed class AutoUpdateServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Nothing_is_checked_when_the_user_turned_it_off()
+    public async Task Update_is_only_offered_when_automatic_updates_are_off()
     {
+        _fixture.Releases.Offer("2.0.0");
         _fixture.AppPage.AutoUpdate = false;
         var timers = _fixture.Time.CreatedTimers;
 
         await _service.StartAsync(CancellationToken.None);
         await _fixture.Time.WaitForTimersAsync(timers + 1);
 
-        _fixture.Releases.Requests.ShouldBe(0);
+        _fixture.Header.Update.IsOffered.ShouldBeTrue();
+        _fixture.Packages.Downloaded.ShouldBeEmpty();
     }
 }

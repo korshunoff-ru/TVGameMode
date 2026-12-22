@@ -81,6 +81,7 @@ public sealed class SetupWizardViewModelTests : IDisposable
         Wizard.NextText.ShouldBe(Strings.WizardSkip);
 
         Next();
+        Wizard.CompleteCommand.Execute(null);
 
         _fixture.Pages.IsHomeOpen.ShouldBeTrue();
         _fixture.Coordinator.Coordinator.State.IsConfigured.ShouldBeTrue();
@@ -99,10 +100,26 @@ public sealed class SetupWizardViewModelTests : IDisposable
         PressCombo();
 
         Next();
+        Wizard.CompleteCommand.Execute(null);
 
         _fixture.Pages.IsHomeOpen.ShouldBeTrue();
         Stored.SmartTv.UseSteamLink.ShouldBeTrue();
         _fixture.Coordinator.Coordinator.State.IsConfigured.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Last_step_leads_to_a_summary_of_the_setup()
+    {
+        await OpenComboStepAsync();
+        PressCombo();
+
+        Next();
+
+        _fixture.Pages.IsWizardOpen.ShouldBeTrue();
+        Wizard.IsFinish.ShouldBeTrue();
+        Wizard.IsStep.ShouldBeFalse();
+        Wizard.Finish.Buttons.ShouldBe(["X", "Y"]);
+        Wizard.Finish.TvText.ShouldBe(Strings.FinishTvManual);
     }
 
     [Fact]

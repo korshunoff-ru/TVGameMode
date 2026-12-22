@@ -1,13 +1,14 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using Microsoft.Extensions.Logging;
+using TvGameMode.App.Infrastructure;
 using TvGameMode.Core.Logging;
 using TvGameMode.Core.Updates;
 using TvGameMode.Platform.Shell.Updates;
 
 namespace TvGameMode.App.Hosting;
 
-public sealed class UpdateStartup(UpdateStager stager, UpdateInstaller installer, InstalledApp installed, ILogger<UpdateStartup> logger)
+public sealed class UpdateStartup(UpdateStager stager, UpdateInstaller installer, InstalledApp installed, ILogger<UpdateStartup> logger) : IUpdateHandover
 {
     private static readonly TimeSpan LaunchProbe = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan ParentExitTimeout = TimeSpan.FromSeconds(30);
@@ -17,7 +18,7 @@ public sealed class UpdateStartup(UpdateStager stager, UpdateInstaller installer
         CleanLeftovers();
         try
         {
-            if (stager.Stage() is not { } staged)
+            if (await Task.Run(stager.Stage) is not { } staged)
                 return false;
 
             var update = new UpdateArguments(installed.Executable, Environment.ProcessId, arguments);

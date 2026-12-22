@@ -996,4 +996,37 @@
   <data name="TvCheckingHint" xml:space="preserve">
     <value>Если телевизор попросит разрешить отладку, согласитесь на его экране.</value>
   </data>
+  <data name="TrayNoticeTitle" xml:space="preserve">
+    <value>TV Game Mode продолжает работать</value>
+  </data>
+  <data name="TrayNoticeText" xml:space="preserve">
+    <value>Значок у часов, иногда под стрелкой ^. Чтобы закрыть программу совсем, нажмите на него правой кнопкой и выберите «Выход».</value>
+  </data>
+  <data name="UpdateOffer" xml:space="preserve">
+    <value>Обновить до {0}</value>
+  </data>
+  <data name="UpdateInstalling" xml:space="preserve">
+    <value>Обновляю…</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Доступна версия {0}</value>
+  </data>
+  <data name="UpdateNotInstalled" xml:space="preserve">
+    <value>Не удалось установить обновление</value>
+  </data>
+  <data name="FinishTitle" xml:space="preserve">
+    <value>Всё готово</value>
+  </data>
+  <data name="FinishHold" xml:space="preserve">
+    <value>Зажмите на геймпаде</value>
+  </data>
+  <data name="FinishStart" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="FinishTvConnected" xml:space="preserve">
+    <value>Телевизором программа управляет сама. Зажмите те же кнопки ещё раз, чтобы вернуться на компьютер.</value>
+  </data>
+  <data name="FinishTvManual" xml:space="preserve">
+    <value>Телевизор не подключён по сети, включайте его пультом. Подключить можно позже в настройках.</value>
+  </data>
 </root>

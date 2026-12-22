@@ -996,4 +996,37 @@
   <data name="TvCheckingHint" xml:space="preserve">
     <value>If the TV asks to allow debugging, agree on its screen.</value>
   </data>
+  <data name="TrayNoticeTitle" xml:space="preserve">
+    <value>TV Game Mode is still running</value>
+  </data>
+  <data name="TrayNoticeText" xml:space="preserve">
+    <value>Its icon is by the clock, sometimes under the ^ arrow. To close the app completely, right-click the icon and choose Exit.</value>
+  </data>
+  <data name="UpdateOffer" xml:space="preserve">
+    <value>Update to {0}</value>
+  </data>
+  <data name="UpdateInstalling" xml:space="preserve">
+    <value>Updating…</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Version {0} is available</value>
+  </data>
+  <data name="UpdateNotInstalled" xml:space="preserve">
+    <value>The update could not be installed</value>
+  </data>
+  <data name="FinishTitle" xml:space="preserve">
+    <value>All set</value>
+  </data>
+  <data name="FinishHold" xml:space="preserve">
+    <value>Hold on the gamepad</value>
+  </data>
+  <data name="FinishStart" xml:space="preserve">
+    <value>Finish</value>
+  </data>
+  <data name="FinishTvConnected" xml:space="preserve">
+    <value>The app controls the TV by itself. Hold the same buttons again to return to the computer.</value>
+  </data>
+  <data name="FinishTvManual" xml:space="preserve">
+    <value>The TV is not connected over the network, so turn it on with the remote. You can connect it later in the settings.</value>
+  </data>
 </root>

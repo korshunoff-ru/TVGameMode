@@ -76,8 +76,9 @@ A Windows desktop utility. A gamepad button combination (or a click in the windo
 * **How the mode is determined at startup:**
   1. The current display configuration is compared with the profiles. If only the TV display is active, or the TV is primary in "Extend" mode, it is `tv`. If only the PC monitor is active, it is `pc`.
   2. If the displays do not give a clear answer (for example "Duplicate" in both profiles), `lastMode` is used.
-  3. If there is none either, the mode is **unknown**: no screen is lit, and the tray says `Mode: unknown`.
-* If the user changes the configuration manually (for example through Win+P), the app determines the mode again on the `WM_DISPLAYCHANGE` event (with a 1 s delay, so as not to react to every intermediate step).
+  3. If there is none either (a clean install), it is `tv` when the main screen is the TV, otherwise `pc`.
+  4. The mode is **unknown** only until the first detection: no screen is lit, and the tray says `Mode: unknown`.
+* If the user changes the configuration manually (for example through Win+P), the app determines the mode again on the `WM_DISPLAYCHANGE` event (with a 1 s delay, so as not to react to every intermediate step). The same happens after a change of the settings, so the mode is right as soon as the wizard is finished.
 
 ### 3.2. Button combination
 * There is one combination and it **works as a toggle**: from `tv` it switches to `pc`, from `pc` or an unknown mode it switches to `tv`.
@@ -97,7 +98,7 @@ With Steam Link (§5.1a) only the button combination is required. Smart TV and S
 
 ### 3.4. Window, tray and closing
 * **"Minimize"** (`—`): an ordinary minimize to the taskbar.
-* **"Close"** (`✕`): if both "Tray icon" and "Minimize to tray on close" are on, the window hides to the tray. The first time after each start a Windows notification says that the app keeps running and how to exit. Otherwise the process exits.
+* **"Close"** (`✕`): if both "Tray icon" and "Minimize to tray on close" are on, the window hides to the tray. The first time after each start the app shows its own small notice near the tray for 8 s: the app keeps running, where its icon is and how to exit. It does not take the focus and does not depend on the "Do not disturb" mode of Windows, but it is not shown when "Windows notifications" is off. Otherwise the process exits.
 * **Protection against losing the window:** if "Tray icon" is off, the "Minimize to tray on close" toggle is disabled and forced off, with the hint "Requires the tray icon".
 * **Tray:** a single or double left click restores the window, a right click opens the menu (§4.4). There are two icons: "monitor" for `pc` and the unknown mode, "TV" for `tv`. The icon is animated during a switch. Tooltip: `TV Game Mode — TV mode` / `— PC mode` / `— not configured`.
 
@@ -138,7 +139,7 @@ With Steam Link (§5.1a) only the button combination is required. Smart TV and S
   "smartTv": { "enabled": true, "name": "Mi TV", "ip": "192.168.1.42", "mac": "A4:7E:39:1B:C2:08",
                "uuid": "...", "wol": true, "bootWaitSec": 5.0, "hdmiInput": 2, "turnOffOnPc": false,
                "adb": { "connectPort": 5555 } },
-  "steam": { "path": null, "startIfClosed": true, "bigPicture": true, "closeBigPictureOnPc": false },
+  "steam": { "path": null, "startIfClosed": true, "bigPicture": true, "closeBigPictureOnPc": true },
   "app": { "autostart": true, "startMinimized": true, "closeToTray": true, "trayIcon": true, "notifications": true, "autoUpdate": true,
            "holdTimeSec": 0.5, "gamepad": "any", "language": "en" },
   "combo": ["LB", "RB", "Start"],
@@ -151,7 +152,7 @@ With Steam Link (§5.1a) only the button combination is required. Smart TV and S
 ## 4. Screens and UI behaviour
 
 ### 4.1. Window header (custom title bar, `WindowChrome`)
-* **The logo and the name `TV Game Mode`.** The version is shown in the "App" section.
+* **The logo, the name `TV Game Mode` and the version.** When a newer version is known, an `Update to N` button follows (§4.5).
 * **Language selector:** a globe icon and the language code (`EN`, `RU`), always visible. The list names every available language in its own language (`English`, `Русский`). There is no "system default" entry: the selector always shows the language that is in use. Choosing a language applies it at once (§0) and stores it in `app.language`.
 * **Buttons:** `Settings` (pressing it again returns to the main screen; hidden in the first-run wizard), `Minimize`, `Close` (behaviour in §3.4). The window is dragged by the header. There is no maximize (a double click on the header does nothing). The window can be resized, but not below the minimum.
 
@@ -183,6 +184,8 @@ It opens with a welcome screen: the scene of §4.2, where the picture moves betw
 3. **"Which buttons should switch?"** Recording by the rules of §4.2, without the timeout. `Next` is disabled with fewer than 2 buttons.
 4. **TV connection:** the panel of the section of the same name (§4.3). The search starts by itself. It can be skipped.
 
+After the last step a summary says that everything is ready: the chosen screens with their sound, the combination, what will happen on the switch and whether the TV is connected. It is not counted as a step, the combination already works on it, and `Finish` opens the main screen.
+
 ### 4.3. Settings: 5 sections
 Side navigation: `Play on TV`, `Back to PC`, `TV connection`, `App` and, at the bottom, `Log`. `Home` returns to the main screen, `Esc` does the same.
 
@@ -207,7 +210,7 @@ Side navigation: `Play on TV`, `Back to PC`, `TV connection`, `App` and, at the 
 
 #### "Back to PC"
 * **Monitor** and **Sound** (hidden with Steam Link).
-* **Close Big Picture** (off by default).
+* **Close Big Picture** (on by default).
 * **Turn the TV off** (off by default, disabled without a TV connection).
 * **Fine-tuning:** active screens, resolution, HDR and volume, as above (hidden with Steam Link).
 
@@ -254,8 +257,9 @@ When the TV is connected:
 * The menu follows the selected language and is redrawn when the language changes.
 
 ### 4.5. Updates
-* The source is the releases of `github.com/korshunoff-ru/TVGameMode`. A pre-release is offered only if the installed version is a pre-release itself.
-* With "Update automatically" on, the app checks once at startup and then once a day, never during a switch. A newer version is downloaded in the background and installed on the **next start**. The running app is never restarted by itself.
+* The source is the public release feed `github.com/korshunoff-ru/TVGameMode/releases.atom`. The GitHub API is not used: it allows only 60 anonymous requests per hour for one IP address. A pre-release is offered only if the installed version is a pre-release itself.
+* The app checks once at startup and then once a day, never during a switch. With "Update automatically" on, a newer version is downloaded in the background and installed on the **next start**. With it off, the version is only offered. The running app is never restarted by itself.
+* **`Update to N`** in the header appears in both cases. It downloads the version if needed, installs it and restarts the app at once.
 * `Check for updates` does the same at once, regardless of the toggle.
 * The downloaded archive is installed only if its SHA-256 matches the `.sha256` file of the release. A mismatch deletes the archive and writes `ERR`.
 * A network error is `WARN` in the log and a text in the row, without a notification. A failed update never prevents the installed version from starting.
@@ -367,7 +371,7 @@ With the Steam Link method, the screens and audio of the PC are not changed, so 
 
 ## 9. Acceptance criteria
 
-1. A clean install, first run: the wizard is shown, the tray items are blocked. After its last step the main screen opens and switching works, without opening the settings.
+1. A clean install, first run: the wizard is shown, the tray items are blocked. After its last step and the summary the main screen opens in PC mode and switching works, without opening the settings.
 2. On a PC with a monitor (DP) and a TV (HDMI), the combination `LB + RB + Start` switches to TV mode: the monitor goes dark, the TV has the set resolution and HDR, the audio is on the TV with the volume from the profile, Steam is open in Big Picture **on the TV**. The same combination again returns everything, and Big Picture is closed before the screens change.
 3. The combination works while a fullscreen game has the focus. If it is held for less than `holdTime`, there is no switch.
 4. If the old version of the combination is pressed in the middle of recording a combination, there is no switch.

@@ -36,7 +36,4 @@
   <data name="Toast.SteamNotFound" xml:space="preserve">
     <value>steam.exe not found</value>
   </data>
-  <data name="Toast.HiddenToTray" xml:space="preserve">
-    <value>The app keeps running in the tray. To close it completely, right-click its icon and choose Exit</value>
-  </data>
 </root>

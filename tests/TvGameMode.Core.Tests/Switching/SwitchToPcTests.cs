@@ -37,6 +37,7 @@ public sealed class SwitchToPcTests
     [Fact]
     public async Task Switching_to_pc_leaves_big_picture_alone_when_the_option_is_off()
     {
+        _fixture.Settings = _fixture.Settings with { Steam = _fixture.Settings.Steam with { CloseBigPictureOnPc = false } };
         _fixture.Steam.State = SteamState.BigPicture;
 
         await _fixture.RunAsync(Mode.Pc);

@@ -12,8 +12,9 @@ public sealed class ModeWatcherTests
 {
     private readonly FakeTimeProvider _time = new();
     private readonly FakeDisplayService _displays = new();
-    private readonly List<Mode?> _detected = [];
+    private readonly List<Mode> _detected = [];
     private readonly CapturingLogger _logger = new();
+    private readonly FakeSettingsStore _settings = new(SettingsFactory.Configured());
 
     [Fact]
     public void Display_changes_are_reported_once_after_one_quiet_second()
@@ -42,7 +43,20 @@ public sealed class ModeWatcherTests
         _displays.RaiseDisplaysChanged();
         _time.Advance(TimeSpan.FromSeconds(1));
 
-        _logger.Entries.ShouldBe([(LogLevel.Information, "Display layout changed, detected mode Tv")]);
+        _logger.Entries.ShouldBe([(LogLevel.Information, "Detected mode Tv")]);
+    }
+
+    [Fact]
+    public async Task Screens_chosen_in_the_settings_are_detected_again()
+    {
+        using var watcher = CreateWatcher();
+        var tv = SettingsFactory.Monitor("tv-monitor").Id;
+        _displays.State = new DisplayState([tv], tv, false);
+
+        await _settings.UpdateAsync(settings => settings with { LastMode = null }, CancellationToken.None);
+        _time.Advance(TimeSpan.FromSeconds(1));
+
+        _detected.ShouldBe([Mode.Tv]);
     }
 
     [Fact]
@@ -59,7 +73,7 @@ public sealed class ModeWatcherTests
 
     private ModeWatcher CreateWatcher()
     {
-        var watcher = new ModeWatcher(_displays, new FakeSettingsAccessor(SettingsFactory.Configured()), _time, _logger);
+        var watcher = new ModeWatcher(_displays, _settings, _time, _logger);
         watcher.ModeDetected += (_, mode) => _detected.Add(mode);
         return watcher;
     }

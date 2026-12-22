@@ -15,9 +15,7 @@ public sealed class AutoUpdateService(UpdateService updates, ISettingsAccessor s
         while (updates.IsSupported)
         {
             await WaitForSwitchAsync(stoppingToken);
-            if (settings.Current.App.AutoUpdate)
-                await updates.CheckAsync(stoppingToken);
-
+            await (settings.Current.App.AutoUpdate ? updates.CheckAsync(stoppingToken) : updates.FindAsync(stoppingToken));
             await Task.Delay(CheckInterval, time, stoppingToken);
         }
     }

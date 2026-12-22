@@ -44,7 +44,9 @@ public sealed class ShellFixture : IDisposable
         var languageResolver = new LanguageResolver(languages);
         Switcher = new LanguageSwitcher(languageResolver, new LanguageApplier(UiCulture, LocalizedResources), Coordinator.Store, LanguageAware, Bindings, Catalog);
         Language = new LanguageViewModel(languages, languageResolver, Switcher, Coordinator.Store);
-        Header = new HeaderViewModel(Language, Coordinator.Store, Lifecycle, Coordinator.Publisher);
+        Updates = new UpdateService(new InstalledApp(ReleaseVersion.Parse("1.0.0")!, "app.exe", CanUpdate: true), Releases, Packages, NullLogger<UpdateService>.Instance);
+        var headerUpdate = new HeaderUpdateViewModel(Updates, new UpdateRestart(Handover, Lifecycle), Toasts, Ui);
+        Header = new HeaderViewModel(Language, Coordinator.Store, Lifecycle, TrayNotice, headerUpdate, new AppInfo());
         _detector = new ComboDetector(Gamepad, Coordinator.Store, Time);
         _recorder = new ComboRecorder(Gamepad, Coordinator.Store, _detector, Time);
         Recording = new ComboRecordingController(_recorder, Coordinator.Store, Gamepad, Coordinator.Coordinator);
@@ -54,7 +56,6 @@ public sealed class ShellFixture : IDisposable
         Dashboard = new DashboardViewModel(Scene, Panel, new SwitchProgressViewModel(Coordinator.Coordinator, Ui), Combo);
         RefreshDevices();
         var saver = new SettingsSaver(Coordinator.Store, Coordinator.Coordinator, Autostart, Toasts, NullLogger<SettingsSaver>.Instance);
-        Updates = new UpdateService(new InstalledApp(ReleaseVersion.Parse("1.0.0")!, "app.exe", CanUpdate: true), Releases, Packages, NullLogger<UpdateService>.Instance);
         Session = new SettingsSession(Coordinator.Store, saver, CreateValidator(), Ui);
         Devices = new DevicesViewModel(Session, Catalog, new ProfileEditorFactory(Session, Catalog));
         PlayOnTv = new PlayOnTvViewModel(Session, Devices);
@@ -78,7 +79,7 @@ public sealed class ShellFixture : IDisposable
         LogFiles = new LogFileService(new AppDirectories(LogDirectory, LogDirectory, LogDirectory), Folders, NullLogger<LogFileService>.Instance);
         Logs = new LogsViewModel(new LogFeed(LogBuffer, Ui), LogFiles, Clipboard, Time);
         Settings = new SettingsViewModel(Session, new SettingsPages(PlayOnTv, BackToPc, TvConnection, AppPage, Logs));
-        var wizard = new SetupWizardViewModel(Session, new SetupPages(new WelcomeViewModel(Time, Ui), new SetupScreensViewModel(Session, Catalog, Devices), new SetupComboViewModel(Recording, Indicator, Ui), TvConnection));
+        var wizard = new SetupWizardViewModel(Session, new SetupPages(new WelcomeViewModel(Time, Ui), new SetupScreensViewModel(Session, Catalog, Devices), new SetupComboViewModel(Recording, Indicator, Ui), TvConnection, new SetupFinishViewModel(Session)));
         Pages = new ShellPagesViewModel(Dashboard, Settings, wizard, Coordinator.Coordinator, Ui);
         Window = new MainWindowViewModel(Header, Pages, Toasts);
         Tray = new TrayViewModel(new TrayMenuActions(Window, Coordinator.Coordinator, Lifecycle), Coordinator.Coordinator, Coordinator.Store, Ui);
@@ -109,6 +110,10 @@ public sealed class ShellFixture : IDisposable
     public FakeFileProbe Files { get; } = new(SteamPath);
 
     public IAppLifecycle Lifecycle { get; }
+
+    public ITrayNotice TrayNotice { get; } = Substitute.For<ITrayNotice>();
+
+    public IUpdateHandover Handover { get; } = Substitute.For<IUpdateHandover>();
 
     public ToastCenter Toasts { get; }
 

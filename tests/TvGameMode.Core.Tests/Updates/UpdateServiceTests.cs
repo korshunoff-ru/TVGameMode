@@ -22,6 +22,18 @@ public sealed class UpdateServiceTests
     }
 
     [Fact]
+    public async Task Search_reports_a_newer_release_without_downloading_it()
+    {
+        _feed.Offer("1.1.0");
+        using var service = CreateService("1.0.0");
+
+        await service.FindAsync(CancellationToken.None);
+
+        service.State.ShouldBe(new UpdateState(UpdateStage.Available, ReleaseVersion.Parse("1.1.0")));
+        _packages.Downloaded.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Same_version_is_the_latest_one()
     {
         _feed.Offer("1.0.0");
@@ -82,9 +94,11 @@ public sealed class UpdateServiceTests
 
     private async Task<UpdateState> CheckAsync(string installed, bool canUpdate = true)
     {
-        var app = new InstalledApp(ReleaseVersion.Parse(installed)!, "app.exe", canUpdate);
-        using var service = new UpdateService(app, _feed, _packages, NullLogger<UpdateService>.Instance);
+        using var service = CreateService(installed, canUpdate);
         await service.CheckAsync(CancellationToken.None);
         return service.State;
     }
+
+    private UpdateService CreateService(string installed, bool canUpdate = true) =>
+        new(new InstalledApp(ReleaseVersion.Parse(installed)!, "app.exe", canUpdate), _feed, _packages, NullLogger<UpdateService>.Instance);
 }

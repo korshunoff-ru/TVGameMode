@@ -33,6 +33,7 @@ public sealed partial class AboutViewModel : ObservableObject, ILanguageAware
         {
             { Stage: UpdateStage.Checking } => new RowStatus(Strings.UpdateChecking),
             { Stage: UpdateStage.UpToDate } => new RowStatus(Strings.UpdateLatest, RowTone.Success),
+            { Stage: UpdateStage.Available, Version: { } version } => new RowStatus(string.Format(CultureInfo.CurrentCulture, Strings.UpdateAvailable, version), RowTone.Success),
             { Stage: UpdateStage.Ready, Version: { } version } => new RowStatus(string.Format(CultureInfo.CurrentCulture, Strings.UpdateReady, version), RowTone.Success),
             { Stage: UpdateStage.Failed } => new RowStatus(Strings.UpdateFailed, RowTone.Error),
             _ => null,

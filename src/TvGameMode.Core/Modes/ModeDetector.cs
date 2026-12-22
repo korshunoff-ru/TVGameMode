@@ -9,14 +9,17 @@ public static class ModeDetector
 {
     private static readonly Mode[] Candidates = [Mode.Pc, Mode.Tv];
 
-    public static Mode? Detect(AppSettings settings, DisplayState state)
+    public static Mode Detect(AppSettings settings, DisplayState state)
     {
         if (settings.SmartTv.IsStreaming)
-            return settings.LastMode;
+            return settings.LastMode ?? Mode.Pc;
 
         var matches = Candidates.Where(mode => Matches(settings, mode, state)).ToList();
-        return matches is [var only] ? only : settings.LastMode;
+        return matches is [var only] ? only : settings.LastMode ?? Guess(settings, state);
     }
+
+    private static Mode Guess(AppSettings settings, DisplayState state) =>
+        state.PrimaryMonitor is { } primary && primary == settings.Displays.Tv?.Id ? Mode.Tv : Mode.Pc;
 
     private static bool Matches(AppSettings settings, Mode mode, DisplayState state)
     {

@@ -5,36 +5,22 @@ namespace TvGameMode.App.Tests.Updates;
 public sealed class GitHubReleaseParserTests
 {
     [Fact]
-    public void Release_with_a_package_and_its_checksum_is_read()
+    public void Release_page_gives_the_version_and_the_download_addresses()
     {
-        var json = $"[{ReleaseJson("v0.2.0", "TvGameMode-0.2.0-portable-win-x64.zip", "TvGameMode-0.2.0-portable-win-x64.zip.sha256")}]";
+        var release = GitHubReleaseParser.Parse(Feed("https://github.com/owner/app/releases/tag/v0.2.0-alpha.1")).ShouldHaveSingleItem();
 
-        var release = GitHubReleaseParser.Parse(json).ShouldHaveSingleItem();
-
-        release.Version.ToString().ShouldBe("0.2.0");
-        release.Package.AbsolutePath.ShouldEndWith(".zip");
-        release.Checksum.AbsolutePath.ShouldEndWith(".sha256");
+        release.Version.ToString().ShouldBe("0.2.0-alpha.1");
+        release.Package.AbsoluteUri.ShouldBe("https://github.com/owner/app/releases/download/v0.2.0-alpha.1/TvGameMode-0.2.0-alpha.1-portable-win-x64.zip");
+        release.Checksum.AbsoluteUri.ShouldBe(release.Package.AbsoluteUri + ".sha256");
     }
 
-    [Fact]
-    public void Release_without_a_checksum_or_a_version_is_skipped()
-    {
-        var json = $"[{ReleaseJson("v0.2.0", "TvGameMode-0.2.0-portable-win-x64.zip")},{ReleaseJson("nightly")}]";
+    [Theory]
+    [InlineData("https://github.com/owner/app/releases/tag/nightly")]
+    [InlineData("https://github.com/owner/app/commits")]
+    [InlineData("http://github.com/owner/app/releases/tag/v0.2.0")]
+    public void Entry_that_is_not_a_secure_versioned_release_is_skipped(string address) =>
+        GitHubReleaseParser.Parse(Feed(address)).ShouldBeEmpty();
 
-        GitHubReleaseParser.Parse(json).ShouldBeEmpty();
-    }
-
-    [Fact]
-    public void Draft_is_skipped()
-    {
-        var json = $"[{ReleaseJson("v0.2.0", "a-portable-win-x64.zip", "a-portable-win-x64.zip.sha256").Replace("false", "true", StringComparison.Ordinal)}]";
-
-        GitHubReleaseParser.Parse(json).ShouldBeEmpty();
-    }
-
-    private static string ReleaseJson(string tag, params string[] assets)
-    {
-        var list = string.Join(',', assets.Select(name => $$"""{"name":"{{name}}","browser_download_url":"https://example.test/{{name}}"}"""));
-        return $$"""{"tag_name":"{{tag}}","draft":false,"assets":[{{list}}]}""";
-    }
+    private static string Feed(string address) =>
+        $"""<feed xmlns="http://www.w3.org/2005/Atom"><entry><link rel="alternate" href="{address}"/></entry></feed>""";
 }

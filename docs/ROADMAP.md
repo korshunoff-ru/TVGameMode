@@ -548,6 +548,14 @@ Look and behaviour: `docs/tv_game_mode_redesign.html`.
   - **Done when:** tests for every item except (5).
   - **Not checked by hand:** switching with the renewed sound device, the Windows notification.
 
+- [x] **T-93 Second round of first-run fixes**
+  - **Why:** user requests: nothing said that the setup is finished, the mode stayed unknown after the wizard, the tray notification was not seen, the update check failed with the GitHub API limit (403), the version was hidden in the settings.
+  - **What:** (1) a summary after the last step of the wizard; (2) the mode is detected again after a change of the settings, a clean install starts in the PC mode; (3) an own notice near the tray instead of a Windows notification; (4) releases are read from the public feed; (5) the version and `Update to N` in the header, the check runs even with automatic updates off; (6) `Close Big Picture` is on by default.
+  - **Spec:** §3.1, §3.4, §4.1, §4.2a, §4.3, §4.5.
+  - **Depends on:** T-92
+  - **Done when:** tests for every item; the notice window has no logic to test.
+  - **Not checked by hand:** the notice in a real session, a real update through the button (there is no newer release yet).
+
 ---
 
 ## Open questions

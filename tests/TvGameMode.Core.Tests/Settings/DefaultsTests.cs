@@ -49,7 +49,7 @@ public sealed class DefaultsTests
         _settings.Steam.Path.ShouldBeNull();
         _settings.Steam.StartIfClosed.ShouldBeTrue();
         _settings.Steam.BigPicture.ShouldBeTrue();
-        _settings.Steam.CloseBigPictureOnPc.ShouldBeFalse();
+        _settings.Steam.CloseBigPictureOnPc.ShouldBeTrue();
     }
 
     [Fact]

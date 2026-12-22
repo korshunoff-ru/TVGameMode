@@ -25,5 +25,5 @@ public sealed class ModeSynchronizationService(
         return Task.CompletedTask;
     }
 
-    private void OnModeDetected(object? sender, Mode? mode) => coordinator.ApplyDetectedMode(mode);
+    private void OnModeDetected(object? sender, Mode mode) => coordinator.ApplyDetectedMode(mode);
 }

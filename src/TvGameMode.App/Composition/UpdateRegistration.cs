@@ -15,5 +15,7 @@ public static class UpdateRegistration
             .AddSingleton(provider => InstalledAppFactory.Create(provider.GetRequiredService<AppInfo>()))
             .AddSingleton<UpdateService>()
             .AddSingleton<UpdateStartup>()
+            .AddSingleton<IUpdateHandover>(provider => provider.GetRequiredService<UpdateStartup>())
+            .AddSingleton<UpdateRestart>()
             .AddHostedService<AutoUpdateService>();
 }

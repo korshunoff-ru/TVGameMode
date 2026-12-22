@@ -36,7 +36,4 @@
   <data name="Toast.SteamNotFound" xml:space="preserve">
     <value>Не найден steam.exe</value>
   </data>
-  <data name="Toast.HiddenToTray" xml:space="preserve">
-    <value>Программа работает в трее. Чтобы закрыть её совсем, нажмите правой кнопкой на значок и выберите «Выход»</value>
-  </data>
 </root>

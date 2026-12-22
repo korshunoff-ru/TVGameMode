@@ -23,7 +23,7 @@ public static class Defaults
 
     public const bool SteamStartIfClosed = true;
     public const bool SteamBigPicture = true;
-    public const bool SteamCloseBigPictureOnPc = false;
+    public const bool SteamCloseBigPictureOnPc = true;
 
     public const bool Autostart = true;
     public const bool StartMinimized = true;

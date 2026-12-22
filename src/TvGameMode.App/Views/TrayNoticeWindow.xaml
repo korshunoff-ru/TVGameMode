@@ -1,0 +1,30 @@
+<Window x:Class="TvGameMode.App.Views.TrayNoticeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:TvGameMode.App.Controls"
+        Title="{DynamicResource Str_AppName}"
+        Width="372"
+        SizeToContent="Height"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowActivated="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        FontFamily="{StaticResource UiFont}"
+        Foreground="{StaticResource TextPrimaryBrush}">
+  <Border Margin="12" Padding="16" Background="{StaticResource PopupBrush}" BorderBrush="{StaticResource ToastBorderBrush}"
+          BorderThickness="1" CornerRadius="{StaticResource CardRadius}">
+    <DockPanel>
+      <Border DockPanel.Dock="Left" Width="28" Height="28" Margin="0,2,12,0" VerticalAlignment="Top" Background="{StaticResource LogoBrush}" CornerRadius="8">
+        <c:Icon Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White"
+                Data="{StaticResource IconGamepad}" StrokeThickness="2.2" />
+      </Border>
+      <StackPanel>
+        <TextBlock FontSize="{StaticResource FontSizeRow}" FontWeight="SemiBold" TextWrapping="Wrap" Text="{DynamicResource Str_TrayNoticeTitle}" />
+        <TextBlock Margin="0,4,0,0" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" Text="{DynamicResource Str_TrayNoticeText}" />
+      </StackPanel>
+    </DockPanel>
+  </Border>
+</Window>

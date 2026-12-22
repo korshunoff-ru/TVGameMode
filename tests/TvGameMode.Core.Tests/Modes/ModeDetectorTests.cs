@@ -44,8 +44,16 @@ public sealed class ModeDetectorTests
     }
 
     [Fact]
-    public void Nothing_matches_and_no_last_mode_means_unknown() =>
-        ModeDetector.Detect(SettingsFactory.Configured(), State([], null)).ShouldBeNull();
+    public void Nothing_matches_and_no_last_mode_means_pc() =>
+        ModeDetector.Detect(SettingsFactory.Configured(), State([Pc, Tv], Pc)).ShouldBe(Mode.Pc);
+
+    [Fact]
+    public void Main_screen_on_the_tv_without_a_last_mode_means_tv() =>
+        ModeDetector.Detect(SettingsFactory.Configured(), State([Pc, Tv], Tv)).ShouldBe(Mode.Tv);
+
+    [Fact]
+    public void Clean_install_starts_in_pc_mode() =>
+        ModeDetector.Detect(new AppSettings(), State([Pc], Pc)).ShouldBe(Mode.Pc);
 
     [Fact]
     public void Unconfigured_displays_fall_back_to_last_mode()

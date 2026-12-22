@@ -6,4 +6,5 @@ public sealed record SetupPages(
     WelcomeViewModel Welcome,
     SetupScreensViewModel Screens,
     SetupComboViewModel Combo,
-    TvConnectionViewModel Connection);
+    TvConnectionViewModel Connection,
+    SetupFinishViewModel Finish);

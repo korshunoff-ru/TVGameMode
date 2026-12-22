@@ -2,7 +2,6 @@ using NSubstitute;
 using TvGameMode.App.Tests.Support;
 using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.Shell;
-using TvGameMode.Core.Notifications;
 
 namespace TvGameMode.App.Tests.Shell;
 
@@ -27,13 +26,10 @@ public sealed class MainWindowViewModelTests : IDisposable
     [Fact]
     public async Task First_hiding_to_the_tray_is_explained_once()
     {
-        _fixture.Coordinator.Window.IsHidden = true;
-
         await _fixture.Header.CloseCommand.ExecuteAsync(null);
         await _fixture.Header.CloseCommand.ExecuteAsync(null);
 
-        _fixture.Coordinator.SystemNotifications.Sent.ShouldHaveSingleItem().Topic.ShouldBe(NotificationTopic.HiddenToTray);
-        _fixture.Toasts.Toasts.ShouldBeEmpty();
+        _fixture.TrayNotice.Received(1).Show();
     }
 
     [Fact]

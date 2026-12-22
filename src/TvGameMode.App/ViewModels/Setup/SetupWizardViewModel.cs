@@ -22,6 +22,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject, ILanguageAw
         Screens = pages.Screens;
         Combo = pages.Combo;
         Connection = pages.Connection;
+        Finish = pages.Finish;
         session.Changed += (_, _) => Refresh();
         Screens.PropertyChanged += (_, _) => Refresh();
         Combo.PropertyChanged += (_, _) => Refresh();
@@ -33,6 +34,12 @@ public sealed partial class SetupWizardViewModel : ObservableObject, ILanguageAw
     public WelcomeViewModel Welcome { get; }
 
     public bool IsWelcome { get; private set; }
+
+    public SetupFinishViewModel Finish { get; }
+
+    public bool IsFinish { get; private set; }
+
+    public bool IsStep => !IsWelcome && !IsFinish;
 
     public SetupScreensViewModel Screens { get; }
 
@@ -96,6 +103,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject, ILanguageAw
     {
         _session.Begin();
         IsWelcome = true;
+        IsFinish = false;
         Welcome.Enter();
         MoveTo(0);
     }
@@ -112,6 +120,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject, ILanguageAw
         Welcome.Refresh();
         Screens.Refresh();
         Combo.Refresh();
+        Finish.Refresh();
     }
 
     [RelayCommand]
@@ -133,11 +142,19 @@ public sealed partial class SetupWizardViewModel : ObservableObject, ILanguageAw
     private void Next()
     {
         Close();
-        if (IsLast)
-            Finished?.Invoke(this, EventArgs.Empty);
-        else
+        if (!IsLast)
+        {
             MoveTo(_index + 1);
+            return;
+        }
+
+        IsFinish = true;
+        Finish.Refresh();
+        Refresh();
     }
+
+    [RelayCommand]
+    private void Complete() => Finished?.Invoke(this, EventArgs.Empty);
 
     private void MoveTo(int index)
     {

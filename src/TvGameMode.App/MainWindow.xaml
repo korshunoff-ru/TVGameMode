@@ -51,6 +51,11 @@
                        FontSize="14"
                        FontWeight="SemiBold"
                        Text="{DynamicResource Str_AppName}" />
+            <TextBlock Margin="8,1,0,0" VerticalAlignment="Center" Style="{StaticResource CaptionTextStyle}" Text="{Binding Header.Version}" />
+            <Button Height="26" Margin="14,0,0,0" Padding="12,0" WindowChrome.IsHitTestVisibleInChrome="True"
+                    Command="{Binding Header.Update.InstallCommand}" Content="{Binding Header.Update.OfferText}"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    Visibility="{Binding Header.Update.IsOffered, Converter={StaticResource BoolToVisibility}}" />
           </StackPanel>
 
           <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
