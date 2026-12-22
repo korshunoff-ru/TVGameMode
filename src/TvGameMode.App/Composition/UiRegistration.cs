@@ -66,6 +66,7 @@ public static class UiRegistration
             .AddSingleton<TvPairingService>()
             .AddSingleton<TvWakeTest>()
             .AddSingleton<TvHdmiTest>()
+            .AddSingleton<TvInputProbe>()
             .AddSingleton<TvTests>()
             .AddSingleton<TvDiscoveryViewModel>()
             .AddSingleton<TvPairingViewModel>()

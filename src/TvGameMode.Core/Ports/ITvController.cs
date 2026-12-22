@@ -8,6 +8,8 @@ public interface ITvController
 
     ITvInputSwitcher Input { get; }
 
+    ITvInputReader ActiveInput { get; }
+
     ITvPower Power { get; }
 
     ITvWakeUp WakeUp { get; }

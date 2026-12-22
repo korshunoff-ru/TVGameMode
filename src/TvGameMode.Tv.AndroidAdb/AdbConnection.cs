@@ -31,14 +31,22 @@ public sealed class AdbConnection(AdbCommandRunner runner)
 
     public async Task<StepResult> SendKeyAsync(AdbDevice device, AdbKeyPress key, CancellationToken cancellationToken)
     {
+        var result = await ShellAsync(device, ["input", "keyevent", key.KeyCode], cancellationToken).ConfigureAwait(false);
+        return ToStepResult(result, key.FailureKind, device);
+    }
+
+    public async Task<Result<ProcessOutput>> ShellAsync(AdbDevice device, IReadOnlyList<ProcessArgument> command, CancellationToken cancellationToken)
+    {
         var connected = await ConnectAsync(device, cancellationToken).ConfigureAwait(false);
         if (connected.IsFailed)
-            return connected;
+            return Result.Fail<ProcessOutput>(connected.Failure ?? new StepFailure(FailureKind.TvUnreachable, device.Ip.Value));
 
-        var arguments = new List<ProcessArgument> { "-s", device.Address, "shell", "input", "keyevent", key.KeyCode };
-        var result = await runner.RunAsync(arguments, device.Executable, cancellationToken).ConfigureAwait(false);
-        return result.Value is { IsSuccess: true }
-            ? StepResult.Success
-            : StepResult.Failed(result.Failure ?? new StepFailure(key.FailureKind, device.Ip.Value));
+        List<ProcessArgument> arguments = ["-s", device.Address, "shell", .. command];
+        return await runner.RunAsync(arguments, device.Executable, cancellationToken).ConfigureAwait(false);
     }
+
+    public static StepResult ToStepResult(Result<ProcessOutput> result, FailureKind failureKind, AdbDevice device) =>
+        result.Value is { IsSuccess: true }
+            ? StepResult.Success
+            : StepResult.Failed(result.Failure ?? new StepFailure(failureKind, device.Ip.Value));
 }

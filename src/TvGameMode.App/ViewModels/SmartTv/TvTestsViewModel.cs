@@ -5,6 +5,8 @@ namespace TvGameMode.App.ViewModels.SmartTv;
 
 public sealed partial class TvTestsViewModel(TvTests tests, TvDraft draft, TvReporter reporter) : ObservableObject
 {
+    public event EventHandler? HdmiTestFinished;
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(TestWakeCommand), nameof(TestHdmiCommand))]
     private bool _isBusy;
@@ -57,6 +59,8 @@ public sealed partial class TvTestsViewModel(TvTests tests, TvDraft draft, TvRep
         {
             IsBusy = false;
         }
+
+        HdmiTestFinished?.Invoke(this, EventArgs.Empty);
     }
 
     private bool CanRun() => !IsBusy;

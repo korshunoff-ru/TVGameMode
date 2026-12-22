@@ -11,21 +11,20 @@ public sealed class AdbControlTests
     private readonly AdbFixture _fixture = new();
 
     [Fact]
-    public async Task Hdmi_input_is_switched_with_a_keyevent_for_the_selected_input()
+    public async Task Hdmi_input_falls_back_to_a_keyevent_when_the_tv_lists_no_such_input()
     {
-        _fixture.Runner.Returns(0, ConnectedOutput).Returns(0, string.Empty);
+        _fixture.Runner.Returns(0, ConnectedOutput).Returns(0, string.Empty).Returns(0, ConnectedOutput).Returns(0, string.Empty);
 
         var result = await _fixture.CreateController().Input.SwitchToHdmiAsync(2, CancellationToken.None);
 
         result.IsSuccess.ShouldBeTrue();
-        _fixture.CommandLines().ShouldBe(
-            ["connect 192.168.1.50:5555", "-s 192.168.1.50:5555 shell input keyevent KEYCODE_TV_INPUT_HDMI_2"]);
+        _fixture.CommandLines().ShouldContain("-s 192.168.1.50:5555 shell input keyevent KEYCODE_TV_INPUT_HDMI_2");
     }
 
     [Fact]
     public async Task Failed_keyevent_fails_the_input_step()
     {
-        _fixture.Runner.Returns(0, ConnectedOutput).Returns(1, "error: device offline");
+        _fixture.Runner.Returns(0, ConnectedOutput).Returns(0, string.Empty).Returns(0, ConnectedOutput).Returns(1, "error: device offline");
 
         var result = await _fixture.CreateController().Input.SwitchToHdmiAsync(1, CancellationToken.None);
 
@@ -68,7 +67,7 @@ public sealed class AdbControlTests
     public async Task Commands_run_through_the_adb_executable_from_the_settings()
     {
         const string CustomAdb = @"C:\Tools\platform-tools\adb.exe";
-        _fixture.Runner.Returns(0, ConnectedOutput).Returns(0, string.Empty);
+        _fixture.Runner.Returns(0, ConnectedOutput).Returns(0, string.Empty).Returns(0, ConnectedOutput).Returns(0, string.Empty);
 
         await _fixture.CreateController(adbPath: CustomAdb).Input.SwitchToHdmiAsync(1, CancellationToken.None);
 

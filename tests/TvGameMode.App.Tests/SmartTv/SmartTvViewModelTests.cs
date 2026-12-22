@@ -1,5 +1,6 @@
 using TvGameMode.App.Resources;
 using TvGameMode.App.Tests.Support;
+using TvGameMode.App.ViewModels.Common;
 using TvGameMode.App.ViewModels.Settings;
 using TvGameMode.App.ViewModels.SmartTv;
 using TvGameMode.Core.Domain;
@@ -26,6 +27,42 @@ public sealed class SmartTvViewModelTests : IDisposable
         _fixture.SmartTv.Mac.ShouldBe("A4:7E:39:1B:C2:08");
         _fixture.SmartTv.HdmiInputId.ShouldBe("2");
         _fixture.SmartTv.BootWaitSeconds.ShouldBe(5.0);
+    }
+
+    [Fact]
+    public async Task Refreshing_marks_the_hdmi_input_the_tv_is_currently_on()
+    {
+        _fixture.Coordinator.Switch.Tv.InputReader.ActiveHdmi = 3;
+
+        await _fixture.SmartTv.RefreshActiveInputCommand.ExecuteAsync(null);
+
+        _fixture.SmartTv.HdmiOptions.Single(option => option.Status == DeviceStatus.Online).Id.ShouldBe("3");
+    }
+
+    [Fact]
+    public async Task Hdmi_inputs_are_not_marked_when_the_tv_reports_no_active_input()
+    {
+        _fixture.Coordinator.Switch.Tv.InputReader.ActiveHdmi = null;
+
+        await _fixture.SmartTv.RefreshActiveInputCommand.ExecuteAsync(null);
+
+        _fixture.SmartTv.HdmiOptions.ShouldAllBe(option => option.Status == DeviceStatus.None);
+    }
+
+    [Fact]
+    public async Task Hdmi_options_are_the_inputs_the_tv_reports_plus_the_saved_one()
+    {
+        _fixture.Coordinator.Switch.Tv.InputReader.AvailableHdmi = [1, 3];
+
+        await _fixture.SmartTv.RefreshActiveInputCommand.ExecuteAsync(null);
+
+        _fixture.SmartTv.HdmiOptions.Select(option => option.Id).ShouldBe(["1", "2", "3"]);
+    }
+
+    [Fact]
+    public void Hdmi_options_default_to_four_inputs_before_the_tv_is_asked()
+    {
+        _fixture.SmartTv.HdmiOptions.Select(option => option.Id).ShouldBe(["1", "2", "3", "4"]);
     }
 
     [Fact]

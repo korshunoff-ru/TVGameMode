@@ -42,6 +42,9 @@
       <Ellipse x:Name="Dot" Grid.Column="2" Margin="10,0,0,0" Style="{StaticResource StatusDotStyle}" />
     </Grid>
     <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding DisplayDescription}" Value="{x:Null}">
+        <Setter TargetName="Description" Property="Visibility" Value="Collapsed" />
+      </DataTrigger>
       <DataTrigger Binding="{Binding Status}" Value="{x:Static vm:DeviceStatus.Online}">
         <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
         <Setter TargetName="Dot" Property="Fill" Value="{StaticResource SuccessBrush}" />

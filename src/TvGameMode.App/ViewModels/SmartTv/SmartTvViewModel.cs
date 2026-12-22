@@ -1,27 +1,31 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using TvGameMode.App.Resources;
 using TvGameMode.App.ViewModels.Common;
 using TvGameMode.Core.Domain;
+using TvGameMode.Core.Tv;
 using TvGameMode.Core.Validation;
 
 namespace TvGameMode.App.ViewModels.SmartTv;
 
-public sealed class SmartTvViewModel : ObservableObject
+public sealed partial class SmartTvViewModel : ObservableObject
 {
-    private const int FirstHdmiInput = 1;
-    private const int HdmiInputCount = 4;
-
     private readonly TvDraft _draft;
+    private readonly TvInputProbe _inputProbe;
+    private IReadOnlyList<DeviceOption> _hdmiOptions;
 
     public SmartTvViewModel(TvDraft draft, SmartTvParts parts)
     {
         _draft = draft;
+        _inputProbe = parts.InputProbe;
+        _hdmiOptions = HdmiOptionFactory.Create(TvInputSnapshot.Unknown, draft.Tv.HdmiInput);
         Discovery = parts.Discovery;
         Pairing = parts.Pairing;
         Tests = parts.Tests;
         AdbTools = parts.AdbTools;
         draft.Changed += (_, _) => OnPropertyChanged(string.Empty);
+        Tests.HdmiTestFinished += async (_, _) => await RefreshActiveInputAsync(CancellationToken.None);
     }
 
     public TvDiscoveryViewModel Discovery { get; }
@@ -39,8 +43,18 @@ public sealed class SmartTvViewModel : ObservableObject
         new(TvPlatform.Tizen, Strings.PlatformTizen),
     ];
 
-    public IReadOnlyList<DeviceOption> HdmiOptions { get; } =
-        [.. Enumerable.Range(FirstHdmiInput, HdmiInputCount).Select(HdmiOptionOf)];
+    public IReadOnlyList<DeviceOption> HdmiOptions
+    {
+        get => _hdmiOptions;
+        private set => SetProperty(ref _hdmiOptions, value);
+    }
+
+    [RelayCommand]
+    private async Task RefreshActiveInputAsync(CancellationToken cancellationToken)
+    {
+        var snapshot = await _inputProbe.ReadAsync(_draft.Settings, cancellationToken);
+        HdmiOptions = HdmiOptionFactory.Create(snapshot, _draft.Tv.HdmiInput);
+    }
 
     public bool IsEnabled
     {
@@ -97,9 +111,4 @@ public sealed class SmartTvViewModel : ObservableObject
         get => _draft.Tv.Platform;
         set => _draft.Edit(tv => tv with { Platform = value });
     }
-
-    private static DeviceOption HdmiOptionOf(int input) =>
-        new(
-            input.ToString(CultureInfo.InvariantCulture),
-            string.Format(CultureInfo.CurrentCulture, Strings.HdmiInputName, input));
 }

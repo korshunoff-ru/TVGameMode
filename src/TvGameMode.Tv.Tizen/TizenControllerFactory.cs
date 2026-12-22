@@ -17,6 +17,7 @@ public sealed class TizenControllerFactory(ITvWebSocketConnector connector, ITiz
         return new TvController(
             TizenProtocol.ControlPort,
             new TizenInputSwitcher(keys, capability, target),
+            new NoInputReader(),
             new TizenPower(keys, target),
             new NoWakeUp(),
             new TizenPairing(connector, time));

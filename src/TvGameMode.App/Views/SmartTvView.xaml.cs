@@ -1,12 +1,24 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using TvGameMode.App.ViewModels.SmartTv;
 
 namespace TvGameMode.App.Views;
 
 public partial class SmartTvView : UserControl
 {
-    public SmartTvView() => InitializeComponent();
+    public SmartTvView()
+    {
+        InitializeComponent();
+        IsVisibleChanged += (_, _) => RefreshActiveInput();
+        DataContextChanged += (_, _) => RefreshActiveInput();
+    }
+
+    private void RefreshActiveInput()
+    {
+        if (IsVisible && DataContext is SmartTvViewModel viewModel)
+            viewModel.RefreshActiveInputCommand.Execute(null);
+    }
 
     private static bool IsDigits(string? text) => text is not null && text.All(char.IsAsciiDigit);
 
