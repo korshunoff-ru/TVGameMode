@@ -7,6 +7,8 @@ public sealed class SwitchState
 {
     public bool IsTvReachable { get; set; }
 
+    public bool IsStreamMissing { get; set; }
+
     public DisplaySnapshot? DisplaySnapshot { get; set; }
 
     public bool AreDisplaysApplied { get; set; }

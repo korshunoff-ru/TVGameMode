@@ -14,6 +14,8 @@ public partial class SmartTvView : UserControl
         DataContextChanged += (_, _) => RefreshActiveInput();
     }
 
+    private void OnMethodChanged(object sender, SelectionChangedEventArgs e) => RefreshActiveInput();
+
     private void RefreshActiveInput()
     {
         if (IsVisible && DataContext is SmartTvViewModel viewModel)

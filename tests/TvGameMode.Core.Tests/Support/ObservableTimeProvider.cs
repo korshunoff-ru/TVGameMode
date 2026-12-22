@@ -23,6 +23,15 @@ public sealed class ObservableTimeProvider : FakeTimeProvider
         Advance(amount);
     }
 
+    public async Task AdvanceUntilCompletedAsync(Task task, TimeSpan step)
+    {
+        for (var attempt = 0; attempt < MaxYields && !task.IsCompleted; attempt++)
+        {
+            await Task.Delay(1);
+            Advance(step);
+        }
+    }
+
     public async Task WaitForTimersAsync(int timerCount)
     {
         for (var attempt = 0; attempt < MaxYields && CreatedTimers < timerCount; attempt++)

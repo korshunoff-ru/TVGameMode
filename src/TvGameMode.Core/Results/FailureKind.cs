@@ -25,6 +25,7 @@ public enum FailureKind
     SteamCommandFailed,
     SteamLinkMissing,
     SteamLinkFailed,
+    SteamLinkNotConnected,
     MonitorPowerFailed,
     SteamBigPictureTimeout,
     AutostartFailed,

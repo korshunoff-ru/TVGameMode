@@ -11,8 +11,11 @@ public sealed class SwitchSteamLinkTests
 {
     private readonly SwitchFixture _fixture = new();
 
-    public SwitchSteamLinkTests() =>
+    public SwitchSteamLinkTests()
+    {
         _fixture.Settings = _fixture.Settings with { SmartTv = _fixture.Settings.SmartTv with { UseSteamLink = true } };
+        _fixture.Tv.SteamLinkApp.Connected = _fixture.Stream.Start;
+    }
 
     [Fact]
     public async Task Switching_to_tv_opens_steam_link_without_touching_screens_or_audio()
@@ -91,6 +94,19 @@ public sealed class SwitchSteamLinkTests
 
     private void TurnOffPcMonitor() =>
         _fixture.Settings = _fixture.Settings with { SmartTv = _fixture.Settings.SmartTv with { TurnOffPcMonitor = true } };
+
+    [Fact]
+    public async Task Connect_is_pressed_again_and_the_switch_warns_when_no_stream_starts()
+    {
+        _fixture.Tv.SteamLinkApp.Connected = null;
+
+        var run = _fixture.RunAsync(Mode.Tv);
+        await _fixture.Time.AdvanceUntilCompletedAsync(run, TimeSpan.FromSeconds(1));
+        var result = await run;
+
+        result.Outcome.ShouldBe(SwitchOutcome.CompletedWithWarnings);
+        _fixture.Log.Entries.Count(entry => entry == "tv.steamlink.connect").ShouldBe(2);
+    }
 
     [Fact]
     public void Steam_link_needs_no_displays_and_no_audio()

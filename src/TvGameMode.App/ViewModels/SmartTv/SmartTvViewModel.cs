@@ -19,12 +19,15 @@ public sealed partial class SmartTvViewModel : ObservableObject, ILanguageAware
 
     private readonly TvDraft _draft;
     private readonly TvInputProbe _inputProbe;
+    private readonly TvSteamLinkProbe _steamLinkProbe;
+    private bool? _isSteamLinkInstalled;
     private IReadOnlyList<DeviceOption> _hdmiOptions;
 
     public SmartTvViewModel(TvDraft draft, SmartTvParts parts)
     {
         _draft = draft;
         _inputProbe = parts.InputProbe;
+        _steamLinkProbe = parts.SteamLinkProbe;
         _hdmiOptions = HdmiOptionFactory.Create(TvInputSnapshot.Unknown, draft.Tv.HdmiInput);
         Discovery = parts.Discovery;
         Pairing = parts.Pairing;
@@ -57,6 +60,24 @@ public sealed partial class SmartTvViewModel : ObservableObject, ILanguageAware
     {
         var snapshot = await _inputProbe.ReadAsync(_draft.Settings, cancellationToken);
         HdmiOptions = HdmiOptionFactory.Create(snapshot, _draft.Tv.HdmiInput);
+        await RefreshSteamLinkAsync(cancellationToken);
+    }
+
+    public string? SteamLinkStatusText =>
+        (UseSteamLink, _isSteamLinkInstalled) switch
+        {
+            (true, true) => Strings.SmartTvSteamLinkInstalled,
+            (true, false) => Strings.ToastSteamLinkMissing,
+            _ => null,
+        };
+
+    public bool IsSteamLinkMissing => _isSteamLinkInstalled == false;
+
+    private async Task RefreshSteamLinkAsync(CancellationToken cancellationToken)
+    {
+        _isSteamLinkInstalled = await _steamLinkProbe.IsInstalledAsync(_draft.Settings, cancellationToken);
+        OnPropertyChanged(nameof(SteamLinkStatusText));
+        OnPropertyChanged(nameof(IsSteamLinkMissing));
     }
 
     public bool IsEnabled

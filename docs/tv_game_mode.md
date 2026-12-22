@@ -268,9 +268,11 @@ The picture reaches the TV only when Steam is already there.
 ### 5.1a. Playing through Steam Link
 With the Steam Link method, the screens and audio of the PC are not changed, so no display or audio device is required for the setup. Both cards of the main screen show them as `Unchanged`.
 
-* **To the TV:** steps 1 and 2 of §5.1, then Steam is started (without Big Picture) if it is closed and autostart is on, then the app `com.valvesoftware.steamlink` is opened on the TV and after 5 s `OK` is pressed to connect. A missing or not opened app, or an unreachable TV, fails the switch. For a missing app the notification says to install Steam Link from Google Play.
+* **To the TV:** steps 1 and 2 of §5.1, then Steam is started (without Big Picture) if it is closed and autostart is on, then the app `com.valvesoftware.steamlink` is opened on the TV and after 5 s `OK` is pressed to connect. The start of the stream is confirmed by `logs/streaming_log.txt` of Steam (a new "Streaming started to" line): without it for 8 s `OK` is pressed once more, then the switch ends with a warning and the PC monitor stays on. If the log cannot be read, `OK` is pressed once without the check. A missing or not opened app, or an unreachable TV, fails the switch. For a missing app the notification says to install Steam Link from Google Play.
 * **PC monitor** *(if "Turn off the PC monitor" is on)*: 5 s after the connect step the monitor is powered off (`SC_MONITORPOWER`), the display configuration is not changed. On the return it is woken first, before anything else. Mouse or keyboard input wakes it earlier.
 * **To the PC:** first, if Steam is running, `steam://stopstreaming`, so that the PC ends the stream at once instead of waiting for the lost TV. Then stop the Steam Link app on the TV (`am force-stop`), which ends the stream: an app left in the background keeps streaming the PC desktop. Then return the remembered source, then *(if "Close Big Picture" is on)* close Big Picture, then turn the TV off if enabled. Closing Big Picture earlier would show the PC desktop on the TV.
+* **Automatic return:** in TV mode the log is read every 2 s. When a stream that was seen ends ("Restoring default audio device") and no new one starts within 10 s, the app switches to the PC by itself.
+* The Smart TV tab shows whether Steam Link is installed on the TV.
 * The mode is taken from `lastMode`, because the displays do not show it.
 
 ### 5.2. Switching to the PC

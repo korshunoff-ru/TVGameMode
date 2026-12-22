@@ -14,6 +14,9 @@ public sealed class TurnOffMonitorStep(IMonitorPower monitor, TimeProvider time)
 
     public async Task<StepResult> ExecuteAsync(SwitchContext context, CancellationToken cancellationToken)
     {
+        if (context.State.IsStreamMissing)
+            return StepResult.Success;
+
         await Task.Delay(TimeoutPolicy.MonitorOffDelay, time, cancellationToken).ConfigureAwait(false);
         return await monitor.TurnOffAsync(cancellationToken).ConfigureAwait(false);
     }

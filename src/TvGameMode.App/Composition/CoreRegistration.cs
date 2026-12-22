@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using TvGameMode.App.Hosting;
 using TvGameMode.App.Infrastructure;
 using TvGameMode.Core.Config;
 using TvGameMode.Core.Coordination;
@@ -64,6 +65,9 @@ public static class CoreRegistration
             .AddSingleton<ISwitchStep, SwitchAudioStep>()
             .AddSingleton<ISwitchStep, SetVolumeStep>()
             .AddSingleton<ISwitchStep, StartSteamStep>()
+            .AddSingleton<SteamLinkConnector>()
+            .AddSingleton<StreamEndWatcher>()
+            .AddHostedService<StreamEndService>()
             .AddSingleton<ISwitchStep, OpenSteamLinkStep>()
             .AddSingleton<ISwitchStep, CloseSteamLinkStep>()
             .AddSingleton<ISwitchStep, StopStreamingStep>()

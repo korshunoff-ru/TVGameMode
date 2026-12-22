@@ -81,9 +81,24 @@
 
       <StackPanel Margin="0,16,0,0" Visibility="{Binding IsEnabled, Converter={StaticResource BoolToVisibility}}">
         <TextBlock Margin="0,0,0,6" Style="{StaticResource LabelTextStyle}" Text="{DynamicResource Str_SmartTvMethodLabel}" />
-        <c:SegmentedControl ItemsSource="{Binding Methods}" SelectedValue="{Binding UseSteamLink, Mode=TwoWay}" />
+        <c:SegmentedControl ItemsSource="{Binding Methods}" SelectedValue="{Binding UseSteamLink, Mode=TwoWay}" SelectionChanged="OnMethodChanged" />
         <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Style="{StaticResource CaptionTextStyle}" Text="{DynamicResource Str_SmartTvSteamLinkHint}"
                    Visibility="{Binding UseSteamLink, Converter={StaticResource BoolToVisibility}}" />
+        <TextBlock Margin="0,4,0,0" FontSize="11" TextWrapping="Wrap" Text="{Binding SteamLinkStatusText}">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSteamLinkMissing}" Value="True">
+                  <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding SteamLinkStatusText}" Value="{x:Null}">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
         <StackPanel Margin="0,14,0,0" Visibility="{Binding UseSteamLink, Converter={StaticResource BoolToVisibility}}">
           <Grid>
             <TextBlock Style="{StaticResource ToggleRowLabel}" FontSize="12" FontWeight="Medium" Foreground="{StaticResource TextOnDarkBrush}"

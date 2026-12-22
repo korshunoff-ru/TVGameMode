@@ -5,4 +5,5 @@ public sealed record SmartTvParts(
     TvPairingViewModel Pairing,
     TvTestsViewModel Tests,
     AdbToolsViewModel AdbTools,
-    TvInputProbe InputProbe);
+    TvInputProbe InputProbe,
+    TvSteamLinkProbe SteamLinkProbe);

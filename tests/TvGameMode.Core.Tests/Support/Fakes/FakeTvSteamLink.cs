@@ -7,6 +7,12 @@ public sealed class FakeTvSteamLink(CallLog? log = null) : ITvSteamLink
 {
     public StepResult OpenResult { get; set; } = StepResult.Success;
 
+    public bool IsInstalled { get; set; } = true;
+
+    public Action? Connected { get; set; }
+
+    public Task<Result<bool>> IsInstalledAsync(CancellationToken cancellationToken) => Task.FromResult(Result.Ok(IsInstalled));
+
     public Task<StepResult> OpenAsync(CancellationToken cancellationToken)
     {
         log?.Record("tv.steamlink.open");
@@ -16,6 +22,7 @@ public sealed class FakeTvSteamLink(CallLog? log = null) : ITvSteamLink
     public Task<StepResult> ConnectAsync(CancellationToken cancellationToken)
     {
         log?.Record("tv.steamlink.connect");
+        Connected?.Invoke();
         return Task.FromResult(StepResult.Success);
     }
 

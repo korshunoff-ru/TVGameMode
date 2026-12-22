@@ -70,7 +70,8 @@ public sealed class ShellFixture : IDisposable
                 new TvPairingViewModel(Draft, new TvPairingService(Draft, resolver, reporter), Picker),
                 new TvTestsViewModel(tests, Draft, reporter),
                 new AdbToolsViewModel(Draft, Toolchain, reporter),
-                new TvInputProbe(resolver, new TvCommandRunner(Time))));
+                new TvInputProbe(resolver, new TvCommandRunner(Time)),
+                new TvSteamLinkProbe(resolver, new TvCommandRunner(Time))));
         LogFiles = new LogFileService(new AppDirectories(LogDirectory, LogDirectory), Folders, NullLogger<LogFileService>.Instance);
         Logs = new LogsViewModel(new LogFeed(LogBuffer, Ui), LogFiles, Clipboard, Toasts);
         Settings = new SettingsViewModel(Session, Saver, new SettingsTabs(ScreensAndAudio, SmartTv, General, Logs), Toasts);

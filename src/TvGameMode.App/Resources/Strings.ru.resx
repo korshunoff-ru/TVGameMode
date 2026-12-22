@@ -978,4 +978,7 @@
   <data name="StepWakeMonitor" xml:space="preserve">
     <value>Включаем монитор</value>
   </data>
+  <data name="SmartTvSteamLinkInstalled" xml:space="preserve">
+    <value>Steam Link на ТВ установлен</value>
+  </data>
 </root>

@@ -41,6 +41,8 @@ public sealed class SwitchFixture
 
     public FakeSteamService Steam { get; }
 
+    public FakeStreamProbe Stream { get; } = new();
+
     public FakeTvReachability Reachability { get; }
 
     public FakeWakeOnLan WakeOnLan { get; }
@@ -111,7 +113,7 @@ public sealed class SwitchFixture
             new SwitchAudioStep(Audio, Time),
             new SetVolumeStep(Audio),
             new StartSteamStep(Steam, Display, Time),
-            new OpenSteamLinkStep(resolver, runner, Time),
+            new OpenSteamLinkStep(resolver, runner, new SteamLinkConnector(Stream, runner, Time), Time),
             new CloseSteamLinkStep(resolver, runner),
             new StopStreamingStep(Steam),
             new TurnOffMonitorStep(new FakeMonitorPower(Log), Time),
