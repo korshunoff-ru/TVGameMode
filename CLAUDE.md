@@ -1,41 +1,41 @@
 # CLAUDE.md — TV Game Mode
 
-Утилита для Windows: по комбинации кнопок геймпада переключает ПК между режимами **ПК** и **ТВ** (дисплеи, звук, Steam Big Picture, управление Smart TV по сети).
+A Windows utility: a gamepad button combination switches the PC between **PC** and **TV** modes (displays, audio, Steam Big Picture, Smart TV control over the network).
 
-## Источники истины
+## Sources of truth
 
-| Документ | Назначение |
+| Document | Purpose |
 | :--- | :--- |
-| `docs/tv_game_mode.md` | Техническое задание. Единственный источник требований. |
-| `docs/tv_game_mode.html` | Интерактивный макет UI: внешний вид и поведение. Логику из его JS не переносить: это имитация. |
-| `docs/ROADMAP.md` | Порядок работ. Агент берёт задачи только оттуда. |
+| `docs/tv_game_mode.md` | The specification. The only source of requirements. |
+| `docs/tv_game_mode.html` | Interactive UI mockup: look and behaviour. Do not port logic from its JS: it is a simulation. |
+| `docs/ROADMAP.md` | The order of work. The agent takes tasks only from there. |
 
-Если код и ТЗ расходятся, прав ТЗ. Если ТЗ неоднозначно, не угадывай: запиши вопрос в раздел «Открытые вопросы» в `docs/ROADMAP.md` и остановись на этой задаче.
+If the code and the spec disagree, the spec is right. If the spec is ambiguous, do not guess: write the question into the "Open questions" section of `docs/ROADMAP.md` and stop working on that task.
 
 ---
 
-## Стек
+## Stack
 
-C# 14 · .NET 10 LTS · WPF · CommunityToolkit.Mvvm · Microsoft.Extensions.Hosting (DI, конфигурация, логирование) · SDL3 (`ppy.SDL3-CS`) · NAudio.Wasapi · CsWin32 · H.NotifyIcon.Wpf · Serilog · xUnit + Shouldly + NSubstitute · Inno Setup.
+C# 14 · .NET 10 LTS · WPF · CommunityToolkit.Mvvm · Microsoft.Extensions.Hosting (DI, configuration, logging) · SDL3 (`ppy.SDL3-CS`) · NAudio.Wasapi · CsWin32 · H.NotifyIcon.Wpf · Serilog · xUnit + Shouldly + NSubstitute · Inno Setup.
 
-Новые NuGet-пакеты добавляются только после того, как проверены лицензия (MIT/Apache/BSD) и активность поддержки. Каждое добавление обосновывается в описании коммита.
+New NuGet packages are added only after the license (MIT/Apache/BSD) and maintenance activity have been checked. Every addition is justified in the commit description.
 
-## Структура решения
+## Solution structure
 
 ```
 TvGameMode.sln
-Directory.Build.props          общие настройки, анализаторы, TreatWarningsAsErrors
-Directory.Packages.props       центральное управление версиями пакетов
+Directory.Build.props          shared settings, analyzers, TreatWarningsAsErrors
+Directory.Packages.props       central package version management
 .editorconfig
 src/
-  TvGameMode.Core/                 net10.0 — домен, pipeline, правила, интерфейсы портов. Без Windows API.
-  TvGameMode.App/                  net10.0-windows — WPF, ViewModels, трей, DI-композиция
+  TvGameMode.Core/                 net10.0 — domain, pipeline, rules, port interfaces. No Windows API.
+  TvGameMode.App/                  net10.0-windows — WPF, ViewModels, tray, DI composition
   TvGameMode.Platform.Display/     CCD API
   TvGameMode.Platform.Audio/       Core Audio + IPolicyConfig
   TvGameMode.Platform.Gamepad/     SDL3
-  TvGameMode.Platform.Steam/       процесс, реестр, URI
-  TvGameMode.Platform.Shell/       автозапуск, единственный экземпляр, уведомления, DPAPI
-  TvGameMode.Tv.Network/           WoL, проверка доступности, SSDP/mDNS, ARP
+  TvGameMode.Platform.Steam/       process, registry, URI
+  TvGameMode.Platform.Shell/       autostart, single instance, notifications, DPAPI
+  TvGameMode.Tv.Network/           WoL, reachability check, SSDP/mDNS, ARP
   TvGameMode.Tv.WebOs/
   TvGameMode.Tv.Tizen/
   TvGameMode.Tv.AndroidAdb/
@@ -44,105 +44,105 @@ tests/
   TvGameMode.Tv.Tests/
   TvGameMode.App.Tests/            ViewModels
 tools/
-  TvGameMode.Sandbox/              консольная утилита для ручной проверки адаптеров на реальном железе
+  TvGameMode.Sandbox/              console utility for manually checking adapters on real hardware
 ```
 
-**Направление зависимостей:** `App → Core ← Platform.* / Tv.*`. `Core` ни от кого не зависит. Адаптеры реализуют интерфейсы (порты) из `Core` и друг о друге не знают. Собирает всё вместе только `App` (composition root).
+**Dependency direction:** `App → Core ← Platform.* / Tv.*`. `Core` depends on nothing. Adapters implement interfaces (ports) from `Core` and know nothing about each other. Only `App` (the composition root) wires everything together.
 
-## Команды
+## Commands
 
 ```bash
-dotnet build -c Release                     # 0 ошибок, 0 предупреждений
-dotnet test                                 # все тесты зелёные
-dotnet format --verify-no-changes           # форматирование соответствует .editorconfig
-dotnet run --project tools/TvGameMode.Sandbox -- display list   # ручная проверка адаптера
+dotnet build -c Release                     # 0 errors, 0 warnings
+dotnet test                                 # all tests green
+dotnet format --verify-no-changes           # formatting matches .editorconfig
+dotnet run --project tools/TvGameMode.Sandbox -- display list   # manual adapter check
 ```
 
 ---
 
-## Как писать код
+## How to write code
 
-### Главное правило: код без комментариев
+### The main rule: code without comments
 
-Код объясняет себя сам: через имена, маленькие методы и типы. **Комментарии запрещены**, включая XML-doc, `// TODO`, закомментированный код и `#region`.
+Code explains itself through names, small methods and types. **Comments are forbidden**, including XML doc, `// TODO`, commented-out code and `#region`.
 
-Если хочется написать комментарий, это сигнал к рефакторингу:
+If you want to write a comment, that is a signal to refactor:
 
-| Хочется написать | Сделай вместо этого |
+| You want to write | Do this instead |
 | :--- | :--- |
-| `// ждём, пока Windows поднимет HDMI-аудио` | `await WaitForAudioEndpointAsync(...)` |
-| `// 9 — порт WoL` | `private const int WakeOnLanPort = 9;` |
-| `// проверяем, что настроено` | `if (!settings.IsComplete)` |
-| `// шаг 3: применяем дисплеи` | отдельный класс `ApplyDisplayStep` |
-| `// TODO` | задача в `docs/ROADMAP.md` |
+| `// wait until Windows brings up HDMI audio` | `await WaitForAudioEndpointAsync(...)` |
+| `// 9 is the WoL port` | `private const int WakeOnLanPort = 9;` |
+| `// check that everything is configured` | `if (!settings.IsComplete)` |
+| `// step 3: apply displays` | a separate class `ApplyDisplayStep` |
+| `// TODO` | a task in `docs/ROADMAP.md` |
 
-Почему именно так устроено (например, почему Big Picture закрывается до смены экранов), описано в ТЗ. В коде остаётся только **что** делается, выраженное именами.
+The reasons behind the design (for example, why Big Picture is closed before the displays are switched) are described in the spec. The code keeps only **what** is done, expressed through names.
 
-### Принципы
+### Principles
 
-* **SRP.** У класса одна причина для изменения. `SwitchPipeline` выстраивает шаги и не знает про CCD. `CcdDisplayConfigurator` применяет конфигурацию и не знает про профили.
-* **OCP.** Новая платформа ТВ — это новые реализации `ITvInputSwitcher` / `ITvPower` / `ITvPairing` и регистрация в `ITvControllerFactory`. Существующие классы не меняются: никаких `switch (platform)` в бизнес-логике.
-* **LSP.** Любая реализация порта взаимозаменяема и выполняет его контракт (таймауты, отмена, тип результата).
-* **ISP.** Узкие интерфейсы: `ITvPower`, `ITvInputSwitcher`, `ITvPairing`, а не один `ITvEverything`.
-* **DIP.** `Core` зависит только от абстракций. Конкретные классы создаются только в DI-контейнере `App`.
-* **DRY.** Одно знание хранится в одном месте: значения по умолчанию в одном классе, тексты UI в `.resx`, а таймауты в `TimeoutPolicy`. Совпадение по форме ещё не дублирование: обобщай после третьего повтора.
-* **KISS / YAGNI.** Не делай того, чего нет в ТЗ или задаче. Никаких «на будущее» фабрик, плагинов или настроек.
-* **Закон Деметры.** Не используй цепочки вида `a.B.C.Do()`: попроси нужное у ближайшего объекта.
-* **Композиция вместо наследования.** Наследование допускается только от фреймворковых базовых классов (`ObservableObject`, `Window`).
-* **CQS.** Метод либо меняет состояние, либо возвращает данные.
-* **Fail fast.** Проверки аргументов и защитные условия делаются в начале метода, затем следует основной путь без вложенности.
+* **SRP.** A class has one reason to change. `SwitchPipeline` arranges the steps and knows nothing about CCD. `CcdDisplayConfigurator` applies a configuration and knows nothing about profiles.
+* **OCP.** A new TV platform means new implementations of `ITvInputSwitcher` / `ITvPower` / `ITvPairing` and a registration in `ITvControllerFactory`. Existing classes do not change: no `switch (platform)` in business logic.
+* **LSP.** Any implementation of a port is interchangeable and honours its contract (timeouts, cancellation, result type).
+* **ISP.** Narrow interfaces: `ITvPower`, `ITvInputSwitcher`, `ITvPairing`, not one `ITvEverything`.
+* **DIP.** `Core` depends only on abstractions. Concrete classes are created only in the `App` DI container.
+* **DRY.** One piece of knowledge lives in one place: defaults in one class, UI texts in `.resx`, timeouts in `TimeoutPolicy`. Similar shape is not yet duplication: generalize after the third repetition.
+* **KISS / YAGNI.** Do not build what is not in the spec or the task. No "just in case" factories, plugins or settings.
+* **Law of Demeter.** No chains like `a.B.C.Do()`: ask the nearest object for what you need.
+* **Composition over inheritance.** Inheritance is allowed only from framework base classes (`ObservableObject`, `Window`).
+* **CQS.** A method either changes state or returns data.
+* **Fail fast.** Argument checks and guard clauses go at the start of the method, followed by the main path without nesting.
 
-### Ограничения размера
+### Size limits
 
-| Метрика | Предел |
+| Metric | Limit |
 | :--- | :--- |
-| Строк в методе | ≤ 20 |
-| Строк в классе | ≤ 200 |
-| Параметров метода | ≤ 3, иначе объект-параметр (`record`) |
-| Вложенность блоков | ≤ 2 |
-| Типов в файле | 1 (имя файла совпадает с именем типа) |
+| Lines per method | ≤ 20 |
+| Lines per class | ≤ 200 |
+| Method parameters | ≤ 3, otherwise a parameter object (`record`) |
+| Block nesting | ≤ 2 |
+| Types per file | 1 (the file name matches the type name) |
 
-### Именование
+### Naming
 
-* Имена полные и предметные: `displayDelay`, а не `dd`, `tmp` или `data`. Допустимые сокращения: `Id`, `Ip`, `Mac`, `Hdmi`, `Hdr`, `Adb`, `Ui`.
-* Классы — существительные (`AudioEndpointWatcher`), методы — глаголы (`ApplyAsync`, `TryParse`). Булевы члены начинаются с `Is`/`Has`/`Can`/`Should`.
-* Асинхронные методы оканчиваются на `Async`. Интерфейсы начинаются с `I`, приватные поля с `_camelCase`, константы пишутся в `PascalCase`.
-* Имена доменных понятий совпадают с ТЗ: `Mode.Pc`/`Mode.Tv`, `Topology`, `Combo`, `HoldTime`, `DisplayDelay`, `BootWait`.
-* Код и идентификаторы на английском. Тексты для пользователя на русском и только в `Resources/Strings.resx`.
+* Names are full and domain-specific: `displayDelay`, not `dd`, `tmp` or `data`. Allowed abbreviations: `Id`, `Ip`, `Mac`, `Hdmi`, `Hdr`, `Adb`, `Ui`.
+* Classes are nouns (`AudioEndpointWatcher`), methods are verbs (`ApplyAsync`, `TryParse`). Boolean members start with `Is`/`Has`/`Can`/`Should`.
+* Asynchronous methods end with `Async`. Interfaces start with `I`, private fields with `_camelCase`, constants are `PascalCase`.
+* Domain concept names match the spec: `Mode.Pc`/`Mode.Tv`, `Topology`, `Combo`, `HoldTime`, `DisplayDelay`, `BootWait`.
+* Code and identifiers are in English. User-facing texts live only in `Resources/Strings.resx` (neutral English) and its satellites `Resources/Strings.<culture>.resx` (for example `Strings.ru.resx`).
 
 ### C#
 
 * `<Nullable>enable</Nullable>`, `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`, `<AnalysisLevel>latest-recommended</AnalysisLevel>`.
-* File-scoped namespaces, primary constructors, `required`/`init`-свойства, collection expressions `[...]`.
-* Классы по умолчанию `sealed`. Модели и сообщения — `record` / `readonly record struct`. Состояние неизменяемо: изменения делаются через `with`.
-* Pattern matching и `switch`-выражения вместо цепочек `if/else` по типу или enum.
-* `var`, когда тип очевиден из правой части.
-* Никакого изменяемого статического состояния и самописных singleton: время жизни объектов задаёт DI.
-* Время и задержки берутся только через `TimeProvider` (в тестах `FakeTimeProvider`). `DateTime.Now`, `Thread.Sleep` и `Task.Delay` без провайдера запрещены.
-* Асинхронность сквозная: `.Result`, `.Wait()` и `async void` запрещены (кроме обработчиков событий WPF). Каждый асинхронный метод принимает `CancellationToken` последним параметром. В библиотеках используется `ConfigureAwait(false)`.
-* Ресурсы освобождаются через `using` / `await using`. Классы с нативными ресурсами реализуют `IDisposable`, хэндлы оборачиваются в `SafeHandle`.
-* Магические числа и строки запрещены: используй именованные константы или `TimeoutPolicy` / `Defaults`.
+* File-scoped namespaces, primary constructors, `required`/`init` properties, collection expressions `[...]`.
+* Classes are `sealed` by default. Models and messages are `record` / `readonly record struct`. State is immutable: changes are made with `with`.
+* Pattern matching and `switch` expressions instead of `if/else` chains over a type or an enum.
+* `var` when the type is obvious from the right-hand side.
+* No mutable static state and no hand-written singletons: DI defines object lifetimes.
+* Time and delays come only through `TimeProvider` (`FakeTimeProvider` in tests). `DateTime.Now`, `Thread.Sleep` and `Task.Delay` without a provider are forbidden.
+* Asynchrony goes all the way: `.Result`, `.Wait()` and `async void` are forbidden (except WPF event handlers). Every asynchronous method takes a `CancellationToken` as the last parameter. Libraries use `ConfigureAwait(false)`.
+* Resources are released through `using` / `await using`. Classes with native resources implement `IDisposable`, handles are wrapped in `SafeHandle`.
+* Magic numbers and strings are forbidden: use named constants or `TimeoutPolicy` / `Defaults`.
 
-### Ошибки
+### Errors
 
-* Ожидаемые сбои (ТВ не ответил, нет аудиоустройства, отказ сопряжения) возвращаются как значения: `StepResult` / `Result<T>` с типизированной причиной. Исключения нужны только для программных ошибок и нарушения инвариантов.
-* Пустые `catch` и `catch (Exception)` без повторного выброса запрещены. Исключение: граница pipeline-шага и глобальный обработчик в `App`, где ошибка логируется и превращается в `StepResult.Failed`.
-* Логи структурные: `logger.LogWarning("Audio endpoint {EndpointName} not found after {Attempts} attempts", ...)`. Уровни соответствуют ТЗ: `INFO`, `OK` (Information с признаком успеха), `WARN`, `ERR`.
-* **Секреты (client-key, токен, код ADB) никогда не попадают в лог.** Для них используется тип `Secret`, у которого `ToString()` возвращает `******`.
+* Expected failures (the TV did not respond, no audio device, pairing rejected) are returned as values: `StepResult` / `Result<T>` with a typed reason. Exceptions are for programming errors and invariant violations only.
+* Empty `catch` and `catch (Exception)` without a rethrow are forbidden. Exception: a pipeline step boundary and the global handler in `App`, where the error is logged and turned into `StepResult.Failed`.
+* Logs are structured: `logger.LogWarning("Audio endpoint {EndpointName} not found after {Attempts} attempts", ...)`. Levels match the spec: `INFO`, `OK` (Information with a success flag), `WARN`, `ERR`.
+* **Secrets (client-key, token, ADB code) never reach the log.** The `Secret` type is used for them; its `ToString()` returns `******`.
 
-### MVVM и UI
+### MVVM and UI
 
-* ViewModel не ссылается на типы WPF (`Window`, `Brush`, `Visibility`, `Dispatcher`), поэтому её можно тестировать в `net10.0`.
-* В code-behind допустим только код представления (анимации, фокус). Логика живёт в ViewModel, команды делаются через `[RelayCommand]`.
-* Каждый контрол из дизайн-кода (segmented control, dropdown, stepper, toggle, toast) — отдельный переиспользуемый `Control` со стилем в `Themes/`. Цвета и размеры задаются только ресурсами из `Themes/Tokens.xaml` и совпадают с §2 ТЗ.
-* Черновик настроек — неизменяемая копия `AppSettings`. «Сохранить» валидирует и коммитит её, «Отмена» отбрасывает.
+* A ViewModel does not reference WPF types (`Window`, `Brush`, `Visibility`, `Dispatcher`), so it can be tested in `net10.0`.
+* Code-behind may contain only view code (animations, focus). Logic lives in the ViewModel, commands are made with `[RelayCommand]`.
+* Every control from the design (segmented control, dropdown, stepper, toggle, toast) is a separate reusable `Control` with a style in `Themes/`. Colors and sizes come only from `Themes/Tokens.xaml` resources and match §2 of the spec.
+* The settings draft is an immutable copy of `AppSettings`. "Save" validates and commits it, "Cancel" discards it.
 
 ### Interop
 
-* Сигнатуры P/Invoke генерируются CsWin32 (`NativeMethods.txt`). Ручной `[DllImport]` допустим только для того, чего нет в metadata (`IPolicyConfig`).
-* Interop существует только внутри `Platform.*`. Наружу видны доменные типы, а не `DISPLAYCONFIG_PATH_INFO`.
+* P/Invoke signatures are generated by CsWin32 (`NativeMethods.txt`). A manual `[DllImport]` is allowed only for what is missing from the metadata (`IPolicyConfig`).
+* Interop exists only inside `Platform.*`. Domain types are exposed outward, not `DISPLAYCONFIG_PATH_INFO`.
 
-### Пример стиля
+### Style example
 
 ```csharp
 namespace TvGameMode.Core.Switching.Steps;
@@ -189,29 +189,29 @@ public sealed class SwitchAudioStep(IAudioService audio, TimeProvider time) : IS
 
 ---
 
-## Тесты
+## Tests
 
-* `Core` покрывается юнит-тестами на фейках портов. Каждая строка таблицы краевых случаев (§6 ТЗ) — хотя бы один тест.
-* Имя теста — фраза о поведении: `Switching_to_tv_skips_hdmi_when_tv_does_not_respond`.
-* Структура Arrange / Act / Assert разделяется пустыми строками, без комментариев.
-* Один сценарий поведения на тест. Никаких `Thread.Sleep`: время управляется через `FakeTimeProvider`.
-* Адаптеры к железу (`Platform.*`) юнит-тестами не покрываются. Их проверяют вручную через `tools/TvGameMode.Sandbox`, а сценарий проверки записывается в описание задачи в `docs/ROADMAP.md`.
-* Протокольные клиенты ТВ (`Tv.*`) тестируются на записанных сообщениях (фейковый WebSocket/UDP), без реального ТВ.
+* `Core` is covered by unit tests on port fakes. Every row of the edge case table (§6 of the spec) has at least one test.
+* A test name is a phrase about behaviour: `Switching_to_tv_skips_hdmi_when_tv_does_not_respond`.
+* The Arrange / Act / Assert structure is separated by blank lines, without comments.
+* One behaviour scenario per test. No `Thread.Sleep`: time is controlled through `FakeTimeProvider`.
+* Hardware adapters (`Platform.*`) are not covered by unit tests. They are checked manually through `tools/TvGameMode.Sandbox`, and the check scenario is written into the task description in `docs/ROADMAP.md`.
+* TV protocol clients (`Tv.*`) are tested on recorded messages (fake WebSocket/UDP), without a real TV.
 
-## Как работает агент
+## How the agent works
 
-1. Возьми **первую незакрытую задачу**, у которой закрыты все зависимости (`docs/ROADMAP.md`). Задачи с пометкой `∥` можно делать параллельно.
-2. Прочитай разделы ТЗ, указанные в задаче, и соответствующий экран макета.
-3. Для `Core` сначала пиши тесты, затем реализацию.
-4. Перед завершением выполни `build`, `test` и `format --verify-no-changes`. Все три должны пройти чисто.
-5. Отметь задачу `[x]` в `docs/ROADMAP.md`. Если появилась новая работа, добавь задачу в конец нужного этапа, а не делай её молча.
-6. Один коммит на задачу в формате Conventional Commits: `feat(core): switch pipeline with critical display step`.
-7. Не меняй ТЗ и макет без явного запроса пользователя.
+1. Take the **first unfinished task** whose dependencies are all closed (`docs/ROADMAP.md`). Tasks marked `∥` can be done in parallel.
+2. Read the spec sections named in the task and the matching mockup screen.
+3. For `Core`, write the tests first, then the implementation.
+4. Before finishing, run `build`, `test` and `format --verify-no-changes`. All three must pass cleanly.
+5. Mark the task `[x]` in `docs/ROADMAP.md`. If new work appears, add a task at the end of the right stage instead of doing it silently.
+6. One commit per task in Conventional Commits format: `feat(core): switch pipeline with critical display step`.
+7. Do not change the spec or the mockup without an explicit request from the user.
 
 ## Definition of Done
 
-* Требования задачи выполнены, критерии «Готово, когда» подтверждены.
-* Сборка без предупреждений, тесты зелёные, форматирование чистое.
-* Нет комментариев, магических чисел и закомментированного кода. Ограничения размера соблюдены.
-* Тексты UI в `.resx`, секреты не логируются.
-* Задача отмечена в `docs/ROADMAP.md`.
+* The task requirements are met, the "Done when" criteria are confirmed.
+* The build has no warnings, tests are green, formatting is clean.
+* No comments, magic numbers or commented-out code. Size limits are respected.
+* UI texts are in `.resx`, secrets are not logged.
+* The task is marked in `docs/ROADMAP.md`.

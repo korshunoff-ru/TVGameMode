@@ -1,125 +1,126 @@
-# Техническое задание: TV Game Mode
+# Specification: TV Game Mode
 
-Настольная утилита для Windows. По комбинации кнопок геймпада (или по клику в окне/трее) она переключает систему между двумя профилями: **Режим ПК** и **Режим ТВ**. Управляет конфигурацией дисплеев (топология, разрешение, частота, HDR), аудиовыходом по умолчанию, громкостью (по желанию), запуском Steam Big Picture и (по желанию) питанием и HDMI-входом Smart TV по локальной сети.
+A Windows desktop utility. A gamepad button combination (or a click in the window or the tray) switches the system between two profiles: **PC mode** and **TV mode**. It controls the display configuration (topology, resolution, refresh rate, HDR), the default audio output, the volume (optionally), the launch of Steam Big Picture and (optionally) the power and HDMI input of a Smart TV over the local network.
 
-> **Референс интерфейса:** интерактивный макет `docs/tv_game_mode.html`. Размер окна `880×610 px`, минимальный `760×540 px`. Макет задаёт внешний вид и поведение. Технически это веб-страница, в релизе интерфейс реализуется нативно (см. §1). Кнопки с пометкой **«Демо»** в шапке макета (геймпад, «Настроено / Первый запуск») нужны только для имитации состояний. В релиз они не входят: индикатор геймпада в релизе не кликабелен.
+> **UI reference:** the interactive mockup `docs/tv_game_mode.html`. Window size `880×610 px`, minimum `760×540 px`. The mockup defines the look and behaviour. Technically it is a web page; in the release the UI is implemented natively (see §1). The buttons marked **"Demo"** in the mockup header (gamepad, "Configured / First run") only simulate states. They are not part of the release: the gamepad indicator is not clickable in the release. The mockup texts are Russian; the release texts come from the resources (see §0).
 
-**Приоритеты:** **P1** обязательно для релиза, **P2** желательно, можно перенести в следующую версию. Если приоритет не указан, требование имеет P1.
-
----
-
-## 0. Границы и окружение
-
-* **ОС:** Windows 10 22H2 и Windows 11 23H2 / 24H2 / 25H2, только x64.
-* **Права:** обычного пользователя. **Права администратора не требуются и не запрашиваются**: с ними перестаёт работать автозапуск через `HKCU\...\Run`.
-* **Локализация:** русский язык. Все строки вынесены в ресурсы (`.resx`), чтобы потом можно было добавить английский.
-* **Экземпляр:** одновременно работает только одна копия. Повторный запуск разворачивает и активирует уже открытое окно (см. §3.6).
-* **Вне рамок проекта:** HDMI-CEC, автообновление, несколько ТВ в одном профиле, профили сверх двух.
+**Priorities:** **P1** is mandatory for the release, **P2** is desirable and may be moved to the next version. A requirement without a priority is P1.
 
 ---
 
-## 1. Технологический стек
+## 0. Scope and environment
 
-| Слой | Решение | Почему |
+* **OS:** Windows 10 22H2 and Windows 11 23H2 / 24H2 / 25H2, x64 only.
+* **Rights:** a regular user. **Administrator rights are not required and not requested**: with them, autostart through `HKCU\...\Run` stops working.
+* **Localization:** the neutral language is English; Russian ships as a satellite resource set. All strings live in resources (`Strings.resx` for English, `Strings.<culture>.resx` for every other language), so adding a language means adding one file. The UI language is chosen in the window header (§4.1). On the first run it is taken from the Windows UI language (English when that language is not available) and is then stored in the config (`app.language`). A language chosen by the user is never overridden by the system language. The language changes **live**, without restarting the app: window, tray menu, toasts and device names are redrawn in the new language.
+* **Instance:** only one copy runs at a time. A repeated launch restores and activates the window that is already open (see §3.6).
+* **Out of scope:** HDMI-CEC, auto-update, several TVs in one profile, more than two profiles.
+
+---
+
+## 1. Technology stack
+
+| Layer | Decision | Why |
 | :--- | :--- | :--- |
-| Язык / рантайм | **C# 14, .NET 10 LTS** (`net10.0-windows10.0.19041.0`) | LTS до ноября 2028. Прямой доступ к Win32/COM без прослоек. .NET 8 не подходит: его поддержка закончилась в ноябре 2026. |
-| UI | **WPF** + MVVM (`CommunityToolkit.Mvvm`). Свои `ControlTemplate` по дизайн-коду §2: segmented control, dropdown, stepper, toggle | Нативный процесс, ~60–90 МБ ОЗУ, полный контроль над окном и треем. WebView2 отклонён: лишние 100+ МБ, геймпад в браузерном движке работает только при фокусе окна, риск XSS из сетевых имён устройств. WinUI 3 отклонён: в unpackaged-режиме сложнее с треем и своим заголовком окна. |
-| Хост и DI | `Microsoft.Extensions.Hosting` (Generic Host внутри WPF) | Единые DI, конфигурация и логирование для приложения и Sandbox-утилиты. |
-| Геймпад | **SDL3** через биндинги `ppy.SDL3-CS`, хинт `SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1` | Читает кнопки **в фоне**, пока фокус у игры. Поддерживает Xbox (включая кнопку Guide), DualSense/DualShock 4, Switch Pro и обычные HID-геймпады. Голый XInput не видит Guide и контроллеры Sony. |
-| Дисплеи | **CCD API**: `QueryDisplayConfig` / `SetDisplayConfig` / `DisplayConfigGetDeviceInfo` / `DisplayConfigSetDeviceInfo`. P/Invoke генерирует `Microsoft.Windows.CsWin32` | Задаёт топологию, разрешение, частоту, основной дисплей и HDR одним вызовом и работает с конкретными мониторами. `DisplaySwitch.exe` оставлен только как запасной вариант: на настольном ПК `/internal` и `/external` непредсказуемы. |
-| Звук | **NAudio.Wasapi**: перечисление устройств, `IMMNotificationClient`, `AudioEndpointVolume`. Устройство по умолчанию меняется через COM-интерфейс **`IPolicyConfig`** (своя обёртка) | В Windows нет публичного API для смены устройства по умолчанию. `IPolicyConfig` стабилен с Windows 7, его используют все известные переключатели звука. |
-| Сеть | `System.Net.Sockets` (UDP: WoL, SSDP), `Makaretu.Dns.Multicast` (mDNS), `GetIpNetTable2` из `iphlpapi` (поиск MAC в ARP-таблице) | Без внешних служб. |
-| Управление ТВ | webOS и Tizen: `ClientWebSocket`. Android TV: `adb.exe` из Android SDK Platform-Tools | Подробности в §7. |
-| Steam | Реестр `HKCU\Software\Valve\Steam\SteamExe`, `Process`, URI `steam://open/bigpicture`, `steam://close/bigpicture` | |
-| Трей | `H.NotifyIcon.Wpf` | Иконки трея в WPF, поддержка тёмной темы меню. |
-| Уведомления Windows | `Microsoft.Toolkit.Uwp.Notifications` (`ToastContentBuilder`), AUMID регистрируется через ярлык в меню «Пуск» | Работает в unpackaged-приложении. |
-| Конфиг | `System.Text.Json`, `%APPDATA%\TVGameMode\config.json` | Атомарная запись (см. §3.7). |
-| Секреты | `System.Security.Cryptography.ProtectedData` (DPAPI, `CurrentUser`) | client-key webOS и токен Tizen не хранятся открытым текстом. |
-| Логи | `Serilog` + `Serilog.Sinks.File` | Ротация файлов (см. §4.3, вкладка «Логи»). |
-| Тесты | `xUnit` + `Shouldly` + `NSubstitute`, время через `FakeTimeProvider`. Pipeline тестируется на фейках портов: `IDisplayService`, `IAudioService`, `IGamepadService`, `ISteamService`, `ITvReachability`, `IWakeOnLan`, `ITvInputSwitcher`, `ITvPower`, `ITvPairing` | Краевые случаи из §6 проверяются без железа. |
-| Поставка | Установщик **Inno Setup** (framework-dependent, проверяет и при необходимости ставит .NET 10 Desktop Runtime) + portable ZIP (self-contained single-file) | |
+| Language / runtime | **C# 14, .NET 10 LTS** (`net10.0-windows10.0.19041.0`) | LTS until November 2028. Direct access to Win32/COM without layers. .NET 8 does not fit: its support ends in November 2026. |
+| UI | **WPF** + MVVM (`CommunityToolkit.Mvvm`). Own `ControlTemplate`s following the design code of §2: segmented control, dropdown, stepper, toggle | A native process, ~60–90 MB of RAM, full control over the window and the tray. WebView2 was rejected: an extra 100+ MB, the gamepad works in a browser engine only while the window has focus, XSS risk from network device names. WinUI 3 was rejected: in unpackaged mode the tray and a custom window title bar are harder. |
+| Host and DI | `Microsoft.Extensions.Hosting` (Generic Host inside WPF) | One DI, configuration and logging for the app and the Sandbox utility. |
+| Gamepad | **SDL3** through the `ppy.SDL3-CS` bindings, hint `SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1` | Reads buttons **in the background** while a game has the focus. Supports Xbox (including the Guide button), DualSense/DualShock 4, Switch Pro and ordinary HID gamepads. Bare XInput does not see Guide and Sony controllers. |
+| Displays | **CCD API**: `QueryDisplayConfig` / `SetDisplayConfig` / `DisplayConfigGetDeviceInfo` / `DisplayConfigSetDeviceInfo`. P/Invoke is generated by `Microsoft.Windows.CsWin32` | Sets topology, resolution, refresh rate, primary display and HDR in one call and works with specific monitors. `DisplaySwitch.exe` stays only as a fallback: on a desktop PC `/internal` and `/external` are unpredictable. |
+| Audio | **NAudio.Wasapi**: device enumeration, `IMMNotificationClient`, `AudioEndpointVolume`. The default device is changed through the COM interface **`IPolicyConfig`** (own wrapper) | Windows has no public API for changing the default device. `IPolicyConfig` has been stable since Windows 7 and every known audio switcher uses it. |
+| Network | `System.Net.Sockets` (UDP: WoL, SSDP), `Makaretu.Dns.Multicast` (mDNS), `GetIpNetTable2` from `iphlpapi` (MAC lookup in the ARP table) | No external services. |
+| TV control | webOS and Tizen: `ClientWebSocket`. Android TV: `adb.exe` from Android SDK Platform-Tools | Details in §7. |
+| Steam | Registry `HKCU\Software\Valve\Steam\SteamExe`, `Process`, URIs `steam://open/bigpicture`, `steam://close/bigpicture` | |
+| Tray | `H.NotifyIcon.Wpf` | Tray icons in WPF, dark theme menu support. |
+| Windows notifications | `Microsoft.Toolkit.Uwp.Notifications` (`ToastContentBuilder`), the AUMID is registered through a Start menu shortcut | Works in an unpackaged app. |
+| Config | `System.Text.Json`, `%APPDATA%\TVGameMode\config.json` | Atomic write (see §3.7). |
+| Secrets | `System.Security.Cryptography.ProtectedData` (DPAPI, `CurrentUser`) | The webOS client-key and the Tizen token are not stored as plain text. |
+| Logs | `Serilog` + `Serilog.Sinks.File` | File rotation (see §4.3, the "Logs" tab). |
+| Tests | `xUnit` + `Shouldly` + `NSubstitute`, time through `FakeTimeProvider`. The pipeline is tested on port fakes: `IDisplayService`, `IAudioService`, `IGamepadService`, `ISteamService`, `ITvReachability`, `IWakeOnLan`, `ITvInputSwitcher`, `ITvPower`, `ITvPairing` | The edge cases of §6 are checked without hardware. |
+| Delivery | **Inno Setup** installer (framework-dependent, checks and installs the .NET 10 Desktop Runtime when needed) + portable ZIP (self-contained single file) | |
 
-**Модули:** `App` (WPF, ViewModels, DI) · `Core` (pipeline, модель профилей, конфиг, интерфейсы портов; `net10.0` без Windows API) · `Platform.Display` · `Platform.Audio` · `Platform.Gamepad` · `Platform.Steam` · `Platform.Shell` (автозапуск, единственный экземпляр, уведомления, DPAPI) · `Tv.Network` (WoL, доступность, SSDP/mDNS, ARP) · `Tv.WebOs` · `Tv.Tizen` · `Tv.AndroidAdb`. Направление зависимостей: `App → Core ← Platform.* / Tv.*`.
-
----
-
-## 2. Дизайн-код и общие правила UI
-
-* **Палитра (тёмная тема в стиле Steam):**
-  * Фон окна `#171A21`, шапка и футер `#13161C` / `#12151B`.
-  * Карточки `#1E232D`, рамка `#2A313E`, скругление `12px`.
-  * Акцент (активный профиль, primary-кнопки, активные вкладки, фокус) `#1A9FFF`, hover `#33ADFF`.
-  * Статусы: успех/онлайн `#4ADE80`, предупреждение/первый запуск `#FBBF24`, ошибка `#F87171`.
-  * Текст: основной `#F1F5F9`, вторичный `#94A3B8`.
-* **Контролы (без нативных `ComboBox` / `<select>`):**
-  * Выбор из 2–4 вариантов: **segmented control** (топология экранов, HDR, платформа ТВ).
-  * Списки устройств (дисплеи, аудио, геймпады) и перечни (HDMI-вход, разрешение): **свой дропдаун** с иконкой типа и подписью. Точка статуса *онлайн/офлайн* показывается **только у физических устройств**, а у HDMI-входов она значит «ТВ открыт на этом входе сейчас». У разрешений точки нет.
-  * Если значение не выбрано, дропдаун показывает янтарный текст `Не выбрано`.
-  * Числовые параметры (паузы, удержание): **stepper** `− / +`. Кнопка на границе диапазона неактивна.
-  * Булевы настройки: **toggle switch**. Неактивный тумблер имеет прозрачность 40% и подсказку с причиной.
-  * Ошибка валидации: красная рамка поля и текст ошибки под ним.
-* **Иконки** в трее и UI: только векторные SVG/Path в один цвет (без эмодзи).
-* **Тосты внутри окна:** четыре типа: `info` (синий), `success` (зелёный), `warn` (янтарный), `error` (красный). У каждого своя иконка. `info`/`success` показываются 3,2 с, `warn`/`error` 6 с.
-* **Выделение текста:** по умолчанию выключено, **но в логах и полях ввода текст можно выделять и копировать**.
-* **Фокус:** у всех интерактивных элементов видимое кольцо фокуса `2px #1A9FFF`. Всё доступно с клавиатуры (Tab, Enter/Space, стрелки внутри segmented control и дропдауна, Esc закрывает дропдаун).
-* **Управление окном с геймпада (P2):** только когда окно в фокусе. D-pad или левый стик переносят фокус, `A` активирует элемент, `B` означает «назад» или закрывает дропдаун, `LB`/`RB` переключают вкладки настроек.
-* **Адаптивность:** при минимальной ширине `760px` карточки профилей стоят **в две колонки**. Поддержка масштабирования DPI от 100% до 200% (Per-Monitor V2).
+**Modules:** `App` (WPF, ViewModels, DI) · `Core` (pipeline, profile model, config, port interfaces; `net10.0` without Windows API) · `Platform.Display` · `Platform.Audio` · `Platform.Gamepad` · `Platform.Steam` · `Platform.Shell` (autostart, single instance, notifications, DPAPI) · `Tv.Network` (WoL, reachability, SSDP/mDNS, ARP) · `Tv.WebOs` · `Tv.Tizen` · `Tv.AndroidAdb`. Dependency direction: `App → Core ← Platform.* / Tv.*`.
 
 ---
 
-## 3. Модель работы
+## 2. Design code and general UI rules
 
-### 3.1. Режимы и активный режим
-* Режимов два: `pc` и `tv`. В конфиг сохраняется последний успешно применённый режим (`lastMode`).
-* **Как режим определяется при запуске:**
-  1. Текущая конфигурация дисплеев сравнивается с профилями. Если активен только дисплей ТВ, или ТВ основной в режиме «Расширить», это `tv`. Если активен только монитор ПК, это `pc`.
-  2. Если по дисплеям однозначно определить нельзя (например, «Дублировать» в обоих профилях), берётся `lastMode`.
-  3. Если и его нет, режим считается **неизвестным**: ни одна карточка не подсвечена, в трее написано `Режим: не определён`.
-* Если пользователь сам поменял конфигурацию (например, через Win+P), программа заново определяет режим по событию `WM_DISPLAYCHANGE` (с задержкой 1 с, чтобы не реагировать на каждый промежуточный шаг).
+* **Palette (a dark theme in the Steam style):**
+  * Window background `#171A21`, header and footer `#13161C` / `#12151B`.
+  * Cards `#1E232D`, border `#2A313E`, corner radius `12px`.
+  * Accent (active profile, primary buttons, active tabs, focus) `#1A9FFF`, hover `#33ADFF`.
+  * Statuses: success/online `#4ADE80`, warning/first run `#FBBF24`, error `#F87171`.
+  * Text: primary `#F1F5F9`, secondary `#94A3B8`.
+* **Controls (no native `ComboBox` / `<select>` look):**
+  * Choice among 2–4 options: **segmented control** (screen topology, HDR, TV platform).
+  * Device lists (displays, audio, gamepads) and enumerations (HDMI input, resolution, language): **own dropdown** with a type icon and a caption. The *online/offline* status dot is shown **only for physical devices**; for HDMI inputs it means "the TV is open on this input right now". Resolutions have no dot.
+  * When no value is selected, the dropdown shows the amber text `Not selected`.
+  * Numeric parameters (pauses, hold): **stepper** `− / +`. A button at the edge of the range is disabled.
+  * Boolean settings: **toggle switch**. A disabled toggle has 40% opacity and a hint with the reason.
+  * Validation error: a red field border and the error text under it.
+* **Icons** in the tray and the UI: only vector SVG/Path in a single color (no emoji).
+* **In-window toasts:** four types: `info` (blue), `success` (green), `warn` (amber), `error` (red). Each has its own icon. `info`/`success` are shown for 3.2 s, `warn`/`error` for 6 s.
+* **Text selection:** off by default, **but text in the logs and in input fields can be selected and copied**.
+* **Focus:** every interactive element has a visible `2px #1A9FFF` focus ring. Everything is reachable from the keyboard (Tab, Enter/Space, arrows inside the segmented control and the dropdown, Esc closes the dropdown).
+* **Window control from the gamepad (P2):** only while the window has the focus. The D-pad or the left stick moves the focus, `A` activates an element, `B` means "back" or closes a dropdown, `LB`/`RB` switch the settings tabs.
+* **Responsiveness:** at the minimum width of `760px` the profile cards stand **in two columns**. DPI scaling from 100% to 200% is supported (Per-Monitor V2).
+* **Text length:** texts differ in length between languages, so labels never rely on a fixed width: long text is trimmed with an ellipsis or wrapped.
 
-### 3.2. Комбинация кнопок
-* Комбинация одна и **работает как переключатель**: из `tv` переключает в `pc`, из `pc` или неизвестного режима переключает в `tv`.
-* Состоит из **2–4 кнопок**, нажатых одновременно. Порядок нажатия не важен.
-* Срабатывает, если все кнопки комбинации удерживаются не меньше времени `holdTime`. Следующее срабатывание возможно только после того, как **все** кнопки отпущены.
-* Доступные кнопки: `A B X Y LB RB LT RT Back Start Guide LS RS D↑ D↓ D← D→`. Курки (`LT`/`RT`) считаются нажатыми при отклонении больше 50%. На DualSense кнопки показываются под именами Xbox.
-* Комбинация **игнорируется**, если: идёт переключение; идёт запись новой комбинации; программа не настроена (тогда показывается тост `warn`: «Сначала завершите настройку»).
-* Источник ввода выбирается в настройке «Геймпад»: «Любой подключённый» или конкретное устройство. Устройство сохраняется по GUID из SDL. Виртуальные дубли, которые создаёт Steam Input (VID `0x28DE`), отфильтровываются, чтобы одно нажатие не засчитывалось дважды.
+---
 
-### 3.3. Состояние «Настроено»
-Программа считается **настроенной**, если заданы все поля:
-* Дисплей ПК и дисплей ТВ (§4.3, вкладка 1).
-* Аудиоустройство для обоих профилей.
-* Комбинация кнопок (не меньше 2 кнопок).
+## 3. Working model
 
-Smart TV и Steam необязательны. Пока программа не настроена, переключение из UI, трея и по комбинации заблокировано.
+### 3.1. Modes and the active mode
+* There are two modes: `pc` and `tv`. The config stores the last successfully applied mode (`lastMode`).
+* **How the mode is determined at startup:**
+  1. The current display configuration is compared with the profiles. If only the TV display is active, or the TV is primary in "Extend" mode, it is `tv`. If only the PC monitor is active, it is `pc`.
+  2. If the displays do not give a clear answer (for example "Duplicate" in both profiles), `lastMode` is used.
+  3. If there is none either, the mode is **unknown**: no card is highlighted, and the tray says `Mode: unknown`.
+* If the user changes the configuration manually (for example through Win+P), the app determines the mode again on the `WM_DISPLAYCHANGE` event (with a 1 s delay, so as not to react to every intermediate step).
 
-### 3.4. Окно, трей и закрытие
-* **«Свернуть»** (`—`): обычное сворачивание в панель задач.
-* **«Закрыть»** (`✕`): если включены и «Иконка в трее», и «Сворачивать в трей при закрытии», окно прячется в трей. Иначе процесс завершается.
-* **Защита от потери окна:** если «Иконка в трее» выключена, тумблер «Сворачивать в трей при закрытии» неактивен и принудительно выключен, с подсказкой «Требуется иконка в трее».
-* **Трей:** одиночный или двойной ЛКМ разворачивает окно, ПКМ открывает меню (§4.4). Иконки две: «монитор» для `pc` и неизвестного режима, «ТВ» для `tv`. Во время переключения иконка анимирована. Подсказка: `TV Game Mode — Режим ТВ` / `— Режим ПК` / `— не настроено`.
+### 3.2. Button combination
+* There is one combination and it **works as a toggle**: from `tv` it switches to `pc`, from `pc` or an unknown mode it switches to `tv`.
+* It consists of **2–4 buttons** pressed at the same time. The order of pressing does not matter.
+* It fires when all the combination buttons are held for at least `holdTime`. The next trigger is possible only after **all** buttons are released.
+* Available buttons: `A B X Y LB RB LT RT Back Start Guide LS RS D↑ D↓ D← D→`. Triggers (`LT`/`RT`) count as pressed when deflected by more than 50%. On DualSense the buttons are shown under their Xbox names.
+* The combination is **ignored** when: a switch is in progress; a new combination is being recorded; the app is not configured (then a `warn` toast is shown: "Finish the setup first").
+* The input source is chosen in the "Gamepad" setting: "Any connected" or a specific device. The device is stored by its SDL GUID. Virtual duplicates created by Steam Input (VID `0x28DE`) are filtered out so that one press is not counted twice.
 
-### 3.5. Автозапуск
-* Пишется в `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` с аргументом `--minimized`.
-* Тумблер «Запускать свёрнутым»: при автозапуске окно не показывается. Программа стартует в трее, а если иконка в трее выключена, то свёрнутой в панель задач.
+### 3.3. The "Configured" state
+The app is considered **configured** when all of these fields are set:
+* The PC display and the TV display (§4.3, tab 1).
+* An audio device for both profiles.
+* A button combination (at least 2 buttons).
 
-### 3.6. Один экземпляр
-* Именованный `Mutex` `Local\TVGameMode`. Второй экземпляр передаёт первому команду `activate` через named pipe и завершается.
+Smart TV and Steam are optional. While the app is not configured, switching from the UI, the tray and by the combination is blocked.
 
-### 3.7. Хранение данных
-| Что | Где |
+### 3.4. Window, tray and closing
+* **"Minimize"** (`—`): an ordinary minimize to the taskbar.
+* **"Close"** (`✕`): if both "Tray icon" and "Minimize to tray on close" are on, the window hides to the tray. Otherwise the process exits.
+* **Protection against losing the window:** if "Tray icon" is off, the "Minimize to tray on close" toggle is disabled and forced off, with the hint "Requires the tray icon".
+* **Tray:** a single or double left click restores the window, a right click opens the menu (§4.4). There are two icons: "monitor" for `pc` and the unknown mode, "TV" for `tv`. The icon is animated during a switch. Tooltip: `TV Game Mode — TV mode` / `— PC mode` / `— not configured`.
+
+### 3.5. Autostart
+* Written to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` with the argument `--minimized`.
+* The "Start minimized" toggle: on autostart the window is not shown. The app starts in the tray, or minimized to the taskbar when the tray icon is off.
+
+### 3.6. Single instance
+* A named `Mutex` `Local\TVGameMode`. The second instance sends the `activate` command to the first one through a named pipe and exits.
+
+### 3.7. Data storage
+| What | Where |
 | :--- | :--- |
-| Настройки | `%APPDATA%\TVGameMode\config.json` (+ `config.json.bak`, предыдущая корректная версия) |
-| Секреты (client-key, токен) | поле `secrets` в `config.json`, зашифровано DPAPI `CurrentUser` |
-| Ключ ADB | `%APPDATA%\TVGameMode\adb\` (переменная `ADB_VENDOR_KEYS`) |
-| Логи | `%LOCALAPPDATA%\TVGameMode\logs\tv_game_mode.log` |
-| `adb.exe` | `%LOCALAPPDATA%\TVGameMode\platform-tools\` (скачивается, см. §7.3) |
+| Settings | `%APPDATA%\TVGameMode\config.json` (+ `config.json.bak`, the previous valid version) |
+| Secrets (client-key, token) | the `secrets` field in `config.json`, encrypted with DPAPI `CurrentUser` |
+| ADB key | `%APPDATA%\TVGameMode\adb\` (the `ADB_VENDOR_KEYS` variable) |
+| Logs | `%LOCALAPPDATA%\TVGameMode\logs\tv_game_mode.log` |
+| `adb.exe` | `%LOCALAPPDATA%\TVGameMode\platform-tools\` (downloaded, see §7.3) |
 
-* Запись атомарная: сначала `config.json.tmp`, затем `File.Replace` с созданием `.bak`.
-* В конфиге есть поле `"schemaVersion": 2`. Старые версии мигрируют, а неизвестные поля сохраняются как есть.
-* Аудиоустройства сохраняются по **endpoint ID** (имя хранится только для отображения). Дисплеи сохраняются по **пути устройства монитора** (`monitorDevicePath`) плюс коду производителя и модели из EDID.
+* The write is atomic: first `config.json.tmp`, then `File.Replace` creating the `.bak`.
+* The config has the field `"schemaVersion": 2`. Old versions are migrated, and unknown fields are preserved as they are.
+* Audio devices are stored by **endpoint ID** (the name is stored for display only). Displays are stored by the **monitor device path** (`monitorDevicePath`) plus the manufacturer code and model from EDID.
 
-**Схема `config.json` (сокращённо):**
+**`config.json` schema (abridged):**
 ```json
 {
   "schemaVersion": 2,
@@ -137,7 +138,7 @@ Smart TV и Steam необязательны. Пока программа не �
                "adb": { "connectPort": 5555 } },
   "steam": { "path": null, "startIfClosed": true, "bigPicture": true, "closeBigPictureOnPc": false },
   "app": { "autostart": true, "startMinimized": true, "closeToTray": true, "trayIcon": true, "notifications": true,
-           "holdTimeSec": 0.5, "gamepad": "any" },
+           "holdTimeSec": 0.5, "gamepad": "any", "language": "en" },
   "combo": ["LB", "RB", "Start"],
   "secrets": "<DPAPI base64>"
 }
@@ -145,199 +146,205 @@ Smart TV и Steam необязательны. Пока программа не �
 
 ---
 
-## 4. Экраны и поведение интерфейса
+## 4. Screens and UI behaviour
 
-### 4.1. Шапка окна (свой заголовок, `WindowChrome`)
-* **Логотип, название `TV Game Mode`, бейдж версии.**
-* **Индикатор геймпада:** зелёная пульсирующая точка и имя контроллера. При отключении красная точка и текст `Не подключён`. Если подключено несколько контроллеров и выбран «Любой», показывается имя последнего активного и `+N`.
-* **Кнопки:** `Настройки` (шестерёнка; повторное нажатие в настройках равносильно «Отмене»), `Свернуть`, `Закрыть` (поведение в §3.4). Окно перетаскивается за шапку. Разворачивания на весь экран нет (двойной клик по шапке ничего не делает). Размер окна меняется, но не меньше минимального.
+### 4.1. Window header (custom title bar, `WindowChrome`)
+* **Logo, the name `TV Game Mode`, the version badge.**
+* **Gamepad indicator:** a green pulsing dot and the controller name. When disconnected, a red dot and the text `Not connected`. If several controllers are connected and "Any" is selected, the name of the last active one and `+N` are shown.
+* **Language selector:** a dropdown with a globe icon, always visible. The options are the available languages, each named in its own language (`English`, `Русский`). There is no "system default" entry: the dropdown always shows the language that is in use. Choosing a language applies it at once (§0) and stores it in `app.language`.
+* **Buttons:** `Settings` (a gear; pressing it again inside the settings equals "Cancel"), `Minimize`, `Close` (behaviour in §3.4). The window is dragged by the header. There is no maximize (a double click on the header does nothing). The window can be resized, but not below the minimum.
 
-### 4.2. Главный экран (Dashboard)
-* **Не настроено (§3.3):**
-  * Сверху янтарный баннер *«Программа ещё не настроена»* со списком того, чего не хватает, и кнопкой **`Открыть настройки`** (открывает первую вкладку, где есть незаполненное поле).
-  * В карточках незаданные поля янтарные (`Не задан` / `Не выбрано`). Строка комбинации: *«Комбинация ещё не назначена»*.
-  * Кнопки переключения и пункты режимов в трее **заблокированы**.
-  * Статус-бар: `Требуется первоначальная настройка` (янтарная точка).
-* **Настроено:**
-  * Две карточки, **Режим ПК** и **Режим ТВ**. Строки: `Экран` (топология), `Видео` (разрешение @ частота, HDR, или `Без изменений`), `Звук`, `Громкость`, у ТВ дополнительно `Питание / Вход ТВ`, и `Steam`.
-  * Активный профиль подсвечен синей рамкой и бейджем **`АКТИВЕН`**, его кнопка primary. Если режим неизвестен, подсветки нет.
-  * Если «Менять громкость» выключено: текст `Без изменений`, полоса громкости пустая.
-  * Кнопка уже активного профиля **применяет его повторно** (для восстановления после ручных изменений).
-  * Во время переключения прогресс показывается **в одном месте**: в строке заголовка «Профили переключения» спиннер, текст текущего шага и счётчик `шаг N из M`, под строкой тонкая полоса прогресса, заполняемая по завершённым шагам. Место под полосой зарезервировано, чтобы раскладка не прыгала. Статус-бар при этом показывает только общее состояние `Переключение режима…` без текста шага. Обе кнопки и пункты трея заблокированы.
-* **Блок «Комбинация кнопок»:**
-  * Текущая комбинация в виде клавиш (`LB + RB + Start`).
-  * **`Записать новую`** включает режим записи. Глобальная комбинация на это время **приостановлена**. Нажатия на реальном геймпаде добавляют кнопки (до 4, повторы игнорируются). Кнопки `Очистить`, `Отмена` и `Готово` (активна при 2 и более кнопках). `Esc` на клавиатуре равносилен `Отмене`. Если за 15 с ничего не нажато, запись отменяется автоматически.
-  * Новая комбинация **сразу сохраняется в конфиг**, отдельное «Сохранить» не нужно.
-* **Статус-бар:** слева состояние приложения с цветной точкой: `Готово к работе` (зелёная), `Переключение режима…` (синяя), `Переключено с предупреждениями` (янтарная, до следующего действия), `Ошибка: …` (красная), `Требуется первоначальная настройка` (янтарная). Справа статус Steam: `Steam: не запущен` / `Steam: запущен` / `Steam: Big Picture`. Статус Steam опрашивается раз в 3 с.
+### 4.2. Main screen (Dashboard)
+* **Not configured (§3.3):**
+  * At the top an amber banner *"The app is not configured yet"* with a list of what is missing and the **`Open settings`** button (opens the first tab that has an empty field).
+  * In the cards, unset fields are amber (`Not set` / `Not selected`). The combination line: *"No combination assigned yet"*.
+  * The switch buttons and the mode items in the tray are **blocked**.
+  * Status bar: `Initial setup required` (an amber dot).
+* **Configured:**
+  * Two cards, **PC mode** and **TV mode**. Rows: `Screen` (topology), `Video` (resolution @ refresh rate, HDR, or `Unchanged`), `Audio`, `Volume`, for the TV additionally `Power / TV input`, and `Steam`.
+  * The active profile is highlighted with a blue border and the **`ACTIVE`** badge, and its button is primary. If the mode is unknown, nothing is highlighted.
+  * If "Change volume" is off: the text `Unchanged`, and the volume bar is empty.
+  * The button of the already active profile **applies it again** (to recover after manual changes).
+  * During a switch the progress is shown **in one place**: in the "Switching profiles" heading row a spinner, the text of the current step and the counter `step N of M`; under the row a thin progress bar filled by the completed steps. The space under the bar is reserved so that the layout does not jump. The status bar shows only the general state `Switching mode…` without the step text. Both buttons and the tray items are blocked.
+* **"Button combination" block:**
+  * The current combination as keys (`LB + RB + Start`).
+  * **`Record new`** turns on the recording mode. The global combination is **suspended** for that time. Presses on the real gamepad add buttons (up to 4, repeats are ignored). Buttons `Clear`, `Cancel` and `Done` (active with 2 or more buttons). `Esc` on the keyboard equals `Cancel`. If nothing is pressed within 15 s, the recording is cancelled automatically.
+  * The new combination is **saved to the config at once**; a separate "Save" is not needed.
+* **Status bar:** on the left the app state with a colored dot: `Ready` (green), `Switching mode…` (blue), `Switched with warnings` (amber, until the next action), `Error: …` (red), `Initial setup required` (amber). On the right the Steam status: `Steam: not running` / `Steam: running` / `Steam: Big Picture`. The Steam status is polled every 3 s.
 
-### 4.3. Настройки: 4 вкладки
-**Как работают изменения:**
-* При открытии настроек создаётся **черновик** (копия текущей конфигурации). Все контролы меняют только черновик.
-* **`Сохранить`** проверяет черновик. При ошибке подсвечиваются поля и открывается вкладка с первой ошибкой. Если всё верно, черновик записывается в конфиг и применяется: трей, автозапуск, дашборд.
-* **`Отмена`**, стрелка «Назад» и шестерёнка **отбрасывают** черновик. Если в черновике были изменения, показывается тост `info` «Изменения не сохранены».
-* **Сразу**, вне черновика, сохраняются только результаты сопряжения с ТВ (ключ, токен, авторизация ADB) и комбинация кнопок.
-* На вкладке «Логи» футер `Отмена / Сохранить` скрыт.
+### 4.3. Settings: 4 tabs
+**How changes work:**
+* When the settings are opened, a **draft** (a copy of the current configuration) is created. All controls change only the draft.
+* **`Save`** validates the draft. On an error the fields are highlighted and the tab with the first error opens. If everything is correct, the draft is written to the config and applied: tray, autostart, dashboard.
+* **`Cancel`**, the "Back" arrow and the gear **discard** the draft. If the draft had changes, an `info` toast "Changes not saved" is shown.
+* **Immediately**, outside the draft, only the results of pairing with the TV (key, token, ADB authorization) and the button combination are saved.
+* On the "Logs" tab the `Cancel / Save` footer is hidden.
 
-#### Вкладка 1: «Экраны и звук»
-* **Карточка «Дисплеи»:** дропдауны **`Монитор ПК`** и **`Дисплей ТВ`** со списком подключённых мониторов (имя из EDID, разъём, родное разрешение). Нельзя выбрать один и тот же дисплей дважды. Кнопка **`Обновить`** заново опрашивает и дисплеи, и аудиоустройства. Список также обновляется сам по событиям `WM_DISPLAYCHANGE` и `IMMNotificationClient`.
-* **Отдельные карточки «Режим ТВ» и «Режим ПК»:**
-  * **Режим экранов** (segmented): `Только ПК`, `Только ТВ`, `Расширить`, `Дублировать`. Соответствуют `SDC_TOPOLOGY_INTERNAL / EXTERNAL / EXTEND / CLONE` в CCD API, но применяются к выбранным в «Дисплеях» мониторам, а не к «внутреннему»/«внешнему» с точки зрения Windows.
-  * **Разрешение и частота** (дропдаун): `Не менять` или один из режимов, которые поддерживает целевой дисплей профиля (для ТВ это дисплей ТВ, для ПК монитор).
-  * **HDR** (segmented): `Не менять` / `Вкл` / `Выкл`. Если дисплей не поддерживает HDR, контрол неактивен.
-  * **Только для ТВ:** тумблер **«ТВ — основной экран»**. Виден при топологии `Расширить` или `Дублировать`. Нужен, чтобы Big Picture и игры открывались на ТВ.
-  * **Устройство вывода звука** (дропдаун). Отключённые устройства показаны с серой точкой, но их можно выбрать.
-  * **Тумблер «Менять громкость»** и слайдер `0–100%`. Если тумблер выключен, слайдер неактивен и подписан `Без изменений`.
-  * **Только для ТВ:** **«Пауза после смены режима экранов»**, stepper `0.0–10.0 с`, шаг `0.5`, по умолчанию `2.0`. Даёт Windows время поднять HDMI-аудиоустройство.
-* **Карточка «Звук: дополнительно»:** тумблер **«Менять также устройство связи»** (роль `eCommunications`, для Discord и звонков), по умолчанию выключен. Роли `eConsole` и `eMultimedia` меняются всегда.
+#### Tab 1: "Screens and audio"
+* **"Displays" card:** dropdowns **`PC monitor`** and **`TV display`** listing the connected monitors (EDID name, connector, native resolution). The same display cannot be chosen twice. The **`Refresh`** button queries both the displays and the audio devices again. The list also refreshes by itself on the `WM_DISPLAYCHANGE` and `IMMNotificationClient` events.
+* **Separate "TV mode" and "PC mode" cards:**
+  * **Screen mode** (segmented): `PC only`, `TV only`, `Extend`, `Duplicate`. They correspond to `SDC_TOPOLOGY_INTERNAL / EXTERNAL / EXTEND / CLONE` in the CCD API, but are applied to the monitors chosen in "Displays", not to the "internal"/"external" ones from the Windows point of view.
+  * **Resolution and refresh rate** (dropdown): `Keep` or one of the modes supported by the profile's target display (the TV display for the TV, the monitor for the PC).
+  * **HDR** (segmented): `Keep` / `On` / `Off`. If the display does not support HDR, the control is disabled.
+  * **TV only:** the toggle **"TV is the primary screen"**. Visible with the `Extend` or `Duplicate` topology. Needed so that Big Picture and games open on the TV.
+  * **Audio output device** (dropdown). Disconnected devices are shown with a gray dot, but can be selected.
+  * **The "Change volume" toggle** and a `0–100%` slider. If the toggle is off, the slider is disabled and labeled `Unchanged`.
+  * **TV only:** **"Pause after the screen mode change"**, a stepper `0.0–10.0 s`, step `0.5`, default `2.0`. Gives Windows time to bring up the HDMI audio device.
+* **"Audio: additional" card:** the toggle **"Also change the communications device"** (the `eCommunications` role, for Discord and calls), off by default. The `eConsole` and `eMultimedia` roles are always changed.
 
-#### Вкладка 2: «Умный ТВ»
-* **Главный тумблер «Управление ТВ по сети»** (по умолчанию выкл). Если он выключен, блок **скрыт**, а переключение выполняется только средствами Windows.
-* **`Найти ТВ`:** SSDP (`M-SEARCH`, 3 с) и mDNS (`_androidtvremote2._tcp`, `_googlecast._tcp`) одновременно, общий таймаут 4 с. До первого поиска показывается подсказка «Нажмите «Найти ТВ»». Карточки найденных ТВ: имя, IP, платформа, бейдж `онлайн/офлайн`. Клик по карточке подставляет имя, IP, платформу и UUID, а MAC берёт из ARP-таблицы. Если MAC не найден, показывается подсказка «Введите MAC вручную: он есть в настройках сети ТВ».
-* **Ручной ввод:** `IP-адрес` (IPv4) и `MAC-адрес` (`AA:BB:CC:DD:EE:FF` или через `-`). Если IP изменён вручную, выбор карточки снимается, имя становится `ТВ <IP>`, а статус сопряжения сбрасывается (он привязан к паре «платформа + IP»).
-* **Смена IP по DHCP:** если по сохранённому IP ТВ не отвечает, программа в фоне ищет его по UUID (SSDP) или MAC (ARP), сама обновляет IP и пишет `WARN` в лог. В подсказке рекомендуется закрепить IP за ТВ на роутере.
-* **Тумблер «Включать ТВ (Wake-on-LAN)»** и stepper **«Ждать загрузки ТВ»** `1.0–20.0 с`, шаг `0.5`, по умолчанию `5.0`. Это **максимальное** ожидание: программа проверяет, отвечает ли ТВ, каждые 500 мс и продолжает, как только он ответил.
-* **Вход HDMI:** дропдаун с иконкой HDMI. Для Android TV список берётся у ТВ (входы `HDMI n` из `dumpsys tv_input`), для webOS и Tizen или пока ТВ не ответил это `HDMI 1–4`. Сохранённый вход остаётся в списке, даже если ТВ его не показывает. Текст пунктов по вертикали по центру строки. Вход, на котором ТВ открыт сейчас, помечается только зелёной точкой, без подписи. Состояние читается при открытии вкладки и после теста HDMI. Если платформа не умеет сообщать вход (webOS, Tizen) или ТВ не ответил, пометки нет.
-* **Тумблер «Выключать ТВ при возврате на ПК»** (по умолчанию выкл).
-* **Платформа** (segmented):
-  * **LG webOS:** кнопка *«Запросить разрешение на ТВ»*. На экране ТВ появляется запрос, пользователь подтверждает его, `client-key` сохраняется, статус становится `Ключ сохранён`. Подсказка: «Для включения по сети включите на ТВ «Быстрый запуск+» и «Включение через Wi‑Fi / LAN»».
-  * **Android TV (ADB):** поля `Порт подключения` (по умолчанию `5555`), `Порт сопряжения` и `Код сопряжения` (6 цифр). Подсказка: «Android 11+: включите «Отладку по Wi‑Fi» → «Подключить устройство с помощью кода». Порт сопряжения и код показаны в этом окне, порт подключения указан на экране «Отладка по Wi‑Fi». Для старых ТВ с «Сетевой отладкой» оставьте код пустым и подтвердите запрос на экране ТВ». Кнопка *«Подключить по ADB»*. Если задан код, выполняются `adb pair <ip>:<pairPort> <code>` и затем `adb connect <ip>:<connectPort>`, иначе только `connect`. Итоговый статус `Авторизован`.
-  * **Samsung Tizen:** кнопка *«Запросить токен»*. ТВ показывает запрос, токен сохраняется, статус `Токен получен`.
-* **Кнопки проверки:** `Тест: включить ТВ` (Magic Packet и ожидание ответа ТВ до `bootWaitSec`) и `Тест: сменить HDMI`. Тесты используют **черновик**, сохранять настройки не нужно. Результат пишется в лог и показывается тостом (`success` / `error`).
+#### Tab 2: "Smart TV"
+* **The main toggle "Control the TV over the network"** (off by default). If it is off, the block is **hidden** and switching is done by Windows means only.
+* **`Find TV`:** SSDP (`M-SEARCH`, 3 s) and mDNS (`_androidtvremote2._tcp`, `_googlecast._tcp`) at the same time, a common timeout of 4 s. Before the first search a hint "Press "Find TV"" is shown. Cards of the found TVs: name, IP, platform, an `online/offline` badge. A click on a card fills in the name, IP, platform and UUID, and the MAC is taken from the ARP table. If the MAC is not found, a hint "Enter the MAC manually: it is in the TV network settings" is shown.
+* **Manual input:** `IP address` (IPv4) and `MAC address` (`AA:BB:CC:DD:EE:FF` or with `-`). If the IP is changed manually, the card selection is cleared, the name becomes `TV <IP>` and the pairing status is reset (it is bound to the pair "platform + IP").
+* **IP change by DHCP:** if the TV does not answer at the saved IP, the app searches for it in the background by UUID (SSDP) or MAC (ARP), updates the IP itself and writes `WARN` to the log. The hint recommends reserving the IP for the TV on the router.
+* **The "Turn the TV on (Wake-on-LAN)" toggle** and the stepper **"Wait for the TV to boot"** `1.0–20.0 s`, step `0.5`, default `5.0`. This is the **maximum** wait: the app checks whether the TV answers every 500 ms and continues as soon as it has.
+* **HDMI input:** a dropdown with an HDMI icon. For Android TV the list is taken from the TV (the `HDMI n` inputs from `dumpsys tv_input`); for webOS and Tizen, or until the TV has answered, it is `HDMI 1–4`. The saved input stays in the list even if the TV does not report it. The item text is vertically centered in the row. The input on which the TV is open right now is marked only with a green dot, without a caption. The state is read when the tab is opened and after the HDMI test. If the platform cannot report the input (webOS, Tizen) or the TV did not answer, there is no mark.
+* **The "Turn the TV off when returning to the PC" toggle** (off by default).
+* **Platform** (segmented):
+  * **LG webOS:** the button *"Request permission on the TV"*. A request appears on the TV screen, the user confirms it, the `client-key` is saved, the status becomes `Key saved`. Hint: "To power on over the network, enable "Quick Start+" and "Turn on via Wi‑Fi / LAN" on the TV".
+  * **Android TV (ADB):** the fields `Connection port` (default `5555`), `Pairing port` and `Pairing code` (6 digits). Hint: "Android 11+: enable "Wireless debugging" → "Pair device with pairing code". The pairing port and the code are shown in that window, the connection port is shown on the "Wireless debugging" screen. For old TVs with "Network debugging" leave the code empty and confirm the request on the TV screen". The button *"Connect over ADB"*. If a code is set, `adb pair <ip>:<pairPort> <code>` and then `adb connect <ip>:<connectPort>` are run, otherwise only `connect`. The final status is `Authorized`.
+  * **Samsung Tizen:** the button *"Request token"*. The TV shows a request, the token is saved, the status is `Token received`.
+* **Check buttons:** `Test: turn the TV on` (a Magic Packet and waiting for the TV to answer up to `bootWaitSec`) and `Test: switch HDMI`. The tests use the **draft**, saving the settings is not needed. The result is written to the log and shown as a toast (`success` / `error`).
 
-#### Вкладка 3: «Общие»
-* **Блок Steam:**
-  * `Путь к steam.exe` и кнопка `Обзор…`. Если поле пустое, путь берётся из реестра. Если файл по пути не существует, поле подсвечивается как ошибка при сохранении.
-  * `Запускать Steam, если выключен` (по умолчанию вкл).
-  * `Открывать в Big Picture` (по умолчанию вкл).
-  * `Закрывать Big Picture при возврате на ПК` (по умолчанию выкл).
-* **Блок Программа:**
-  * `Автозапуск с Windows` (по умолчанию вкл) и `Запускать свёрнутым` (по умолчанию вкл, неактивен без автозапуска).
-  * `Иконка в системном трее` (по умолчанию вкл).
-  * `Сворачивать в трей при закрытии` (по умолчанию вкл, неактивен без иконки в трее, §3.4).
-  * `Уведомления Windows` (по умолчанию вкл). Управляет системными уведомлениями о переключениях, когда окно скрыто или свёрнуто. **Ошибки показываются всегда.** Тосты внутри окна от этого тумблера не зависят.
-  * `Удержание комбинации`: `0.1–3.0 с`, шаг `0.1`, по умолчанию `0.5`. Защищает от случайных нажатий в играх.
-  * `Геймпад`: дропдаун `Любой подключённый` или конкретный контроллер (§3.2).
+#### Tab 3: "General"
+* **Steam block:**
+  * `Path to steam.exe` and a `Browse…` button. If the field is empty, the path is taken from the registry. If the file at the path does not exist, the field is highlighted as an error on save.
+  * `Start Steam if it is not running` (on by default).
+  * `Open in Big Picture` (on by default).
+  * `Close Big Picture when returning to the PC` (off by default).
+* **Application block:**
+  * `Start with Windows` (on by default) and `Start minimized` (on by default, disabled without autostart).
+  * `System tray icon` (on by default).
+  * `Minimize to tray on close` (on by default, disabled without the tray icon, §3.4).
+  * `Windows notifications` (on by default). Controls the system notifications about switches when the window is hidden or minimized. **Errors are always shown.** In-window toasts do not depend on this toggle.
+  * `Combination hold time`: `0.1–3.0 s`, step `0.1`, default `0.5`. Protects against accidental presses in games.
+  * `Gamepad`: a dropdown `Any connected` or a specific controller (§3.2).
 
-#### Вкладка 4: «Логи»
-* Терминальный вид последних **500** строк с автопрокруткой вниз (если пользователь прокрутил вверх, автопрокрутка приостанавливается до возврата вниз). Текст можно выделять.
-* Формат строки: `[HH:MM:SS] [INFO|OK|WARN|ERR] Сообщение`. В файле дополнительно пишется дата.
-* Файл ротируется при размере 5 МБ или раз в сутки, хранится 7 файлов.
-* Кнопки: **`Копировать`** (весь видимый журнал в буфер обмена), **`Открыть папку`** (Проводник), **`Очистить`** (очищает экран и обрезает текущий файл, архивы остаются).
-* Секреты (ключи, токены, коды сопряжения) **в лог не пишутся**: код ADB маскируется как `******`.
+#### Tab 4: "Logs"
+* A terminal view of the last **500** lines with auto-scroll down (if the user scrolled up, auto-scroll pauses until they return to the bottom). The text can be selected.
+* Line format: `[HH:MM:SS] [INFO|OK|WARN|ERR] Message`. The file additionally contains the date.
+* The file is rotated at a size of 5 MB or once a day, 7 files are kept.
+* Buttons: **`Copy`** (the whole visible log to the clipboard), **`Open folder`** (Explorer), **`Clear`** (clears the screen and truncates the current file, archives stay).
+* Secrets (keys, tokens, pairing codes) are **not written to the log**: the ADB code is masked as `******`.
+* Log messages are written in the language selected in the app.
 
-### 4.4. Контекстное меню трея
-* Заголовок с текущим режимом и цветной точкой (`Режим: ТВ (LG OLED C3)` / `Режим: ПК` / `Режим: не определён` / `Не настроено`).
-* Пункты с иконками SVG: `Режим ПК`, `Режим ТВ` (у активного галочка; оба неактивны, если программа не настроена или идёт переключение), разделитель, `Настройки…`, `Выход`.
-* `Выход` завершает процесс: снимает регистрацию трея и останавливает опрос геймпада.
+### 4.4. Tray context menu
+* A header with the current mode and a colored dot (`Mode: TV (LG OLED C3)` / `Mode: PC` / `Mode: unknown` / `Not configured`).
+* Items with SVG icons: `PC mode`, `TV mode` (the active one has a check mark; both are disabled if the app is not configured or a switch is in progress), a separator, `Settings…`, `Exit`.
+* `Exit` ends the process: unregisters the tray and stops the gamepad polling.
+* The menu follows the selected language and is redrawn when the language changes.
 
 ---
 
-## 5. Сценарии выполнения (Pipeline)
+## 5. Execution scenarios (Pipeline)
 
-**Общие правила:**
-* Шаги выполняются последовательно в фоновом потоке, UI обновляется через `Dispatcher`.
-* **Критический шаг один: применение конфигурации дисплеев.** Если он не удался, pipeline прерывается, программа пытается восстановить снимок конфигурации, сделанный до переключения, и режим остаётся прежним (`ERR`, тост `error`, красный статус).
-* Остальные шаги **не критичны**: ошибка пишется как `WARN`/`ERR`, pipeline продолжается, и в конце статус `Переключено с предупреждениями`.
-* У каждого сетевого шага свой таймаут, весь pipeline не может длиться дольше `bootWaitSec + displayDelaySec + 20 с`.
+**General rules:**
+* Steps run sequentially on a background thread, the UI is updated through the `Dispatcher`.
+* **There is one critical step: applying the display configuration.** If it fails, the pipeline is aborted, the app tries to restore the configuration snapshot taken before the switch, and the mode stays as it was (`ERR`, an `error` toast, a red status).
+* The other steps are **not critical**: an error is written as `WARN`/`ERR`, the pipeline continues, and the final status is `Switched with warnings`.
+* Every network step has its own timeout; the whole pipeline cannot last longer than `bootWaitSec + displayDelaySec + 20 s`.
 
-### 5.1. Переключение на ТВ
-1. *(Если включено управление ТВ)* **Проверка, отвечает ли ТВ:** TCP-подключение к управляющему порту платформы (webOS `3001`, Tizen `8002`, ADB `connectPort`), таймаут 1 с.
-   * Не отвечает и включён WoL: отправить Magic Packet (3 пакета с интервалом 100 мс на `255.255.255.255:9` и на широковещательный адрес подсети) и проверять ответ каждые 500 мс до `bootWaitSec`.
-   * Всё ещё не отвечает: `ERR` в лог, тост `warn` «ТВ не ответил — вход HDMI не переключён», **шаг 2 пропускается**.
-2. *(Если включено управление ТВ и ТВ отвечает)* Команда смены входа на выбранный HDMI (таймаут 3 с, 1 повтор).
-3. **Снимок текущей конфигурации дисплеев**, затем применение профиля ТВ: топология, разрешение и частота, основной дисплей, HDR. Если `SetDisplayConfig` вернул ошибку, используется запасной вариант `DisplaySwitch.exe /<topology>` (без разрешения и HDR, с `WARN`). Если не помог и он, это критическая ошибка (см. общие правила).
-4. Пауза `displayDelaySec`.
-5. **Звук:** дождаться появления аудиоустройства ТВ (3 попытки с интервалом 1 с, плюс подписка на `OnDeviceAdded`/`OnDeviceStateChanged`), сделать его устройством по умолчанию (`eConsole` + `eMultimedia`, и `eCommunications`, если включено). Если устройство так и не появилось, `WARN` и переход к шагу 7.
-6. *(Если включено «Менять громкость»)* установить уровень громкости (`SetMasterVolumeLevelScalar`) и снять mute.
+### 5.1. Switching to the TV
+1. *(If TV control is enabled)* **Check whether the TV answers:** a TCP connection to the platform control port (webOS `3001`, Tizen `8002`, ADB `connectPort`), timeout 1 s.
+   * Not answering and WoL is on: send a Magic Packet (3 packets with a 100 ms interval to `255.255.255.255:9` and to the subnet broadcast address) and check for an answer every 500 ms up to `bootWaitSec`.
+   * Still not answering: `ERR` in the log, a `warn` toast "The TV did not respond — HDMI input not switched", **step 2 is skipped**.
+2. *(If TV control is enabled and the TV answers)* The command to switch the input to the selected HDMI (timeout 3 s, 1 retry).
+3. **A snapshot of the current display configuration**, then applying the TV profile: topology, resolution and refresh rate, primary display, HDR. If `SetDisplayConfig` returned an error, the fallback `DisplaySwitch.exe /<topology>` is used (without resolution and HDR, with `WARN`). If that did not help either, it is a critical error (see the general rules).
+4. The `displayDelaySec` pause.
+5. **Audio:** wait for the TV audio device to appear (3 attempts at 1 s intervals, plus a subscription to `OnDeviceAdded`/`OnDeviceStateChanged`), make it the default (`eConsole` + `eMultimedia`, and `eCommunications` if enabled). If the device never appeared, `WARN` and go to step 7.
+6. *(If "Change volume" is on)* set the volume level (`SetMasterVolumeLevelScalar`) and clear mute.
 7. **Steam:**
-   * Не запущен, автозапуск включён: запустить `steam.exe -bigpicture` (или без флага, если Big Picture выключен).
-   * Не запущен, автозапуск выключен: `INFO` в лог, ничего не делать.
-   * Запущен, Big Picture включён: `steam://open/bigpicture`.
-   * Ненайденный `steam.exe` даёт `ERR` (см. §6).
-8. **Финал:** `lastMode = tv` сохраняется в конфиг, обновляются UI, трей, лог и (по правилам §4.3) уведомление.
+   * Not running, autostart on: start `steam.exe -bigpicture` (or without the flag if Big Picture is off).
+   * Not running, autostart off: `INFO` in the log, do nothing.
+   * Running, Big Picture on: `steam://open/bigpicture`.
+   * A missing `steam.exe` gives `ERR` (see §6).
+8. **Finish:** `lastMode = tv` is saved to the config, the UI, the tray and the log are updated, and a notification is shown (by the rules of §4.3).
 
-### 5.2. Переключение на ПК
-1. *(Если включено «Закрывать Big Picture» и Big Picture открыт)* `steam://close/bigpicture`. **Делается первым**, пока ТВ ещё активен, чтобы окно Big Picture не осталось на выключенном экране.
-2. Снимок текущей конфигурации дисплеев и применение профиля ПК (те же правила, что в шаге 3 §5.1).
-3. **Звук** аудиоустройства ПК (3 попытки по 1 с, если устройство отключено, например USB-гарнитура не подключена).
-4. *(Если включено «Менять громкость»)* установить громкость.
-5. *(Если включено управление ТВ и «Выключать ТВ при возврате на ПК»)* выключить ТВ (webOS `ssap://system/turnOff`, Tizen `KEY_POWER`, Android `KEYCODE_SLEEP`). Таймаут 3 с, ошибка даёт `WARN`.
-6. **Финал:** `lastMode = pc`, UI, трей, лог, уведомление.
+### 5.2. Switching to the PC
+1. *(If "Close Big Picture" is on and Big Picture is open)* `steam://close/bigpicture`. **Done first**, while the TV is still active, so that the Big Picture window does not stay on a turned-off screen.
+2. A snapshot of the current display configuration and applying the PC profile (the same rules as in step 3 of §5.1).
+3. **Audio** of the PC audio device (3 attempts at 1 s if the device is disconnected, for example a USB headset is not plugged in).
+4. *(If "Change volume" is on)* set the volume.
+5. *(If TV control is enabled and "Turn the TV off when returning to the PC" is on)* turn the TV off (webOS `ssap://system/turnOff`, Tizen `KEY_POWER`, Android `KEYCODE_SLEEP`). Timeout 3 s, an error gives `WARN`.
+6. **Finish:** `lastMode = pc`, UI, tray, log, notification.
 
 ---
 
-## 6. Краевые случаи и обработка ошибок
+## 6. Edge cases and error handling
 
-| Ситуация | Ожидаемая реакция программы |
+| Situation | Expected reaction of the app |
 | :--- | :--- |
-| **Повторное нажатие во время переключения** | Пока `isSwitching = true`, комбинация, кнопки и пункты трея игнорируются (кнопки и пункты неактивны). |
-| **Комбинация нажата, программа не настроена** | Переключения нет, тост `warn` «Сначала завершите настройку» (не чаще раза в 5 с). |
-| **Запись комбинации** | Глобальная комбинация приостановлена до `Готово` или `Отмены`. Готово неактивно, пока выбрано меньше 2 кнопок. |
-| **Геймпад отключился или уснул** | Программа не падает. Индикатор `Не подключён`, `WARN` в лог. SDL сам сообщит о повторном подключении (`SDL_EVENT_GAMEPAD_ADDED`), опрашивать не нужно. При подключении `INFO` в лог и индикатор зелёный. |
-| **Выбранный дисплей не подключён** | При переключении `ERR` «Дисплей «…» не найден», pipeline прерывается до изменения конфигурации. Состояние «Настроено» не сбрасывается. |
-| **`SetDisplayConfig` вернул ошибку** | Запасной вариант `DisplaySwitch.exe`. Если и он не сработал, восстановление снимка и `ERR` (§5). |
-| **Аудиоустройство не появилось после смены экранов** | 3 попытки по 1 с после `displayDelaySec`. Если устройства всё нет, `WARN` и переход к шагу Steam. Итоговый статус `Переключено с предупреждениями`. |
-| **ТВ не отвечает по сети / WoL не разбудил** | Переключение на ПК не блокируется. Ожидание не дольше `bootWaitSec`, затем `ERR` в лог, тост `warn`, шаг HDMI пропускается, шаги Windows и Steam выполняются. |
-| **ТВ сменил IP (DHCP)** | Фоновый поиск по UUID/MAC до 4 с. Если нашёлся, IP обновляется в конфиге и пишется `WARN`. Если нет, как в предыдущей строке. |
-| **Сопряжение отклонено на ТВ или истёк таймаут (30 с)** | `ERR` в лог, тост `error`, статус `Не сопряжён` / `Нет токена` / `Не авторизован`. |
-| **Неверный код или порт ADB** | Проверка **до отправки**: код ровно 6 цифр (поле принимает только цифры), порты `1–65535`, при заданном коде обязателен порт сопряжения. Ошибка подсвечивает поле. Если `adb pair` отказал, `ERR` и статус `Не авторизован`. |
-| **`adb.exe` не установлен** | При первом выборе Android TV диалог с лицензией Platform-Tools и кнопкой «Скачать» (§7.3). Без него сопряжение недоступно. |
-| **Ключ webOS или токен Tizen больше не принимается** (сброс ТВ) | `ERR`, статус сопряжения сброшен, тост `warn` с предложением повторить сопряжение. |
-| **Не найден `steam.exe`** | `ERR` в лог, тост `error` с кнопкой «Открыть настройки» (вкладка «Общие»). Переключение считается выполненным с предупреждениями. |
-| **Ручная смена конфигурации экранов (Win+P)** | Повторное определение режима (§3.1), обновление UI и трея. В лог `INFO`. |
-| **Повреждён `config.json`** | Восстановление из `config.json.bak` с `WARN`. Если и он повреждён или отсутствует, запуск в состоянии «Первый запуск», повреждённый файл переименовывается в `config.json.broken-<дата>`, программа не падает. |
-| **Повторный запуск exe** | Активируется окно уже работающей копии (§3.6). |
-| **Не удалось расшифровать секреты** (профиль Windows перенесён на другой ПК) | Секреты сбрасываются, статусы сопряжения `Не сопряжён`, `WARN`. |
-| **Имена устройств из сети содержат спецсимволы или разметку** | Выводятся как обычный текст. В WPF по умолчанию так и есть: не используйте `XamlReader` и `Run` из строк. |
+| **Repeated press during a switch** | While `isSwitching = true`, the combination, the buttons and the tray items are ignored (the buttons and items are disabled). |
+| **Combination pressed, app not configured** | No switch, a `warn` toast "Finish the setup first" (no more than once per 5 s). |
+| **Combination recording** | The global combination is suspended until `Done` or `Cancel`. Done is disabled while fewer than 2 buttons are selected. |
+| **Gamepad disconnected or went to sleep** | The app does not crash. The indicator shows `Not connected`, `WARN` in the log. SDL itself reports the reconnection (`SDL_EVENT_GAMEPAD_ADDED`), polling is not needed. On connection `INFO` in the log and the indicator turns green. |
+| **The selected display is not connected** | On a switch `ERR` "Display "…" not found", the pipeline is aborted before the configuration is changed. The "Configured" state is not reset. |
+| **`SetDisplayConfig` returned an error** | The `DisplaySwitch.exe` fallback. If it failed too, the snapshot is restored and `ERR` (§5). |
+| **The audio device did not appear after the screens changed** | 3 attempts at 1 s after `displayDelaySec`. If the device is still missing, `WARN` and go to the Steam step. The final status is `Switched with warnings`. |
+| **The TV does not answer over the network / WoL did not wake it** | Switching to the PC is not blocked. Waiting for no longer than `bootWaitSec`, then `ERR` in the log, a `warn` toast, the HDMI step is skipped, the Windows and Steam steps run. |
+| **The TV changed its IP (DHCP)** | A background search by UUID/MAC for up to 4 s. If found, the IP is updated in the config and `WARN` is written. If not, as in the previous row. |
+| **Pairing rejected on the TV or timed out (30 s)** | `ERR` in the log, an `error` toast, the status `Not paired` / `No token` / `Not authorized`. |
+| **Wrong ADB code or port** | Checked **before sending**: the code is exactly 6 digits (the field accepts only digits), ports `1–65535`, with a code set the pairing port is mandatory. The error highlights the field. If `adb pair` refused, `ERR` and the status `Not authorized`. |
+| **`adb.exe` is not installed** | On the first choice of Android TV, a panel with the Platform-Tools license and a "Download" button (§7.3). Without it pairing is unavailable. |
+| **The webOS key or the Tizen token is no longer accepted** (TV reset) | `ERR`, the pairing status is reset, a `warn` toast offering to pair again. |
+| **`steam.exe` not found** | `ERR` in the log, an `error` toast with an "Open settings" button (the "General" tab). The switch is considered done with warnings. |
+| **Manual change of the screen configuration (Win+P)** | The mode is determined again (§3.1), the UI and the tray are updated. `INFO` in the log. |
+| **`config.json` is corrupted** | Restored from `config.json.bak` with `WARN`. If it is corrupted or missing too, the app starts in the "First run" state, the corrupted file is renamed to `config.json.broken-<date>`, the app does not crash. |
+| **Repeated launch of the exe** | The window of the already running copy is activated (§3.6). |
+| **Secrets could not be decrypted** (the Windows profile was moved to another PC) | The secrets are reset, the pairing statuses become `Not paired`, `WARN`. |
+| **Device names from the network contain special characters or markup** | Shown as plain text. In WPF that is the default: do not use `XamlReader` and `Run` built from strings. |
+| **The saved language is not available** (for example, the config came from another build) | The system language is used if it is available, otherwise English. The config is not overwritten until the user chooses a language. |
 
 ---
 
-## 7. Платформы ТВ: протоколы и ограничения
+## 7. TV platforms: protocols and limitations
 
 ### 7.1. LG webOS
-* `wss://<ip>:3001` (самоподписанный сертификат, доверие только для этого IP), протокол SSAP. Регистрация через `register` с манифестом, возвращает `client-key`.
-* Вход: `ssap://tv/switchInput` `{ "inputId": "HDMI_2" }`. Выключение: `ssap://system/turnOff`.
-* WoL работает только при включённых «Быстрый запуск+» (Quick Start+) и «Включение через Wi‑Fi / мобильное устройство». При подключении по Wi‑Fi надёжность ниже, чем по кабелю.
+* `wss://<ip>:3001` (a self-signed certificate, trusted for this IP only), the SSAP protocol. Registration through `register` with a manifest returns the `client-key`.
+* Input: `ssap://tv/switchInput` `{ "inputId": "HDMI_2" }`. Power off: `ssap://system/turnOff`.
+* WoL works only with "Quick Start+" and "Turn on via Wi‑Fi / mobile device" enabled. Over Wi‑Fi it is less reliable than over a cable.
 
-### 7.2. Samsung Tizen (модели 2016+)
-* `wss://<ip>:8002/api/v2/channels/samsung.remote.control?name=<base64>&token=<token>`. При первом подключении ТВ показывает запрос и возвращает токен.
-* Вход: `KEY_HDMI1`…`KEY_HDMI4`. **Ограничение:** на части моделей есть только `KEY_HDMI`, который перебирает входы по кругу. В этом случае прямой выбор недоступен: показывается предупреждение, а тест HDMI сообщает «Модель не поддерживает прямой выбор входа».
-* WoL поддерживается на моделях 2018+ при подключении по кабелю или с включённой опцией «Включение с мобильного устройства».
+### 7.2. Samsung Tizen (2016+ models)
+* `wss://<ip>:8002/api/v2/channels/samsung.remote.control?name=<base64>&token=<token>`. On the first connection the TV shows a request and returns a token.
+* Input: `KEY_HDMI1`…`KEY_HDMI4`. **Limitation:** some models have only `KEY_HDMI`, which cycles through the inputs. In that case direct selection is unavailable: a warning is shown, and the HDMI test reports "The model does not support direct input selection".
+* WoL is supported on 2018+ models when connected by cable or with the "Turn on from mobile device" option enabled.
 
 ### 7.3. Android TV / Google TV (ADB)
-* `adb.exe` **не входит в дистрибутив** (лицензия Android SDK). При первом выборе платформы программа предлагает скачать Platform-Tools с `dl.google.com`, показав лицензию. Также можно указать путь к уже установленному `adb.exe`.
-* Сопряжение (Android 11+): `adb pair <ip>:<pairPort> <code>`. **Порт сопряжения отличается от порта подключения и меняется при каждом открытии окна сопряжения.** Подключение: `adb connect <ip>:<connectPort>`.
-* Вход: список входов читается командой `adb shell dumpsys tv_input` (метка `HDMI n` и идентификатор входа). Переключение: `adb shell am start -a android.intent.action.VIEW -d content://android.media.tv/passthrough/<идентификатор входа, URL-кодированный>`. Если ТВ не перечисляет нужный вход, используется `adb shell input keyevent KEYCODE_TV_INPUT_HDMI_1` … `_4` (коды 243–246): его поддерживают не все прошивки, например Xiaomi Mi TV его игнорирует.
-* Текущий вход: идентификатор входа из открытой сессии в `sessionStateMap` того же `dumpsys tv_input`.
-* Включение: **WoL на большинстве Android TV не работает** (в режиме ожидания сеть выключена). Если ТВ в сетевом ожидании, используется `adb shell input keyevent KEYCODE_WAKEUP`. Выключение: `KEYCODE_SLEEP`.
+* `adb.exe` is **not part of the distribution** (the Android SDK license). On the first choice of the platform the app offers to download Platform-Tools from `dl.google.com`, showing the license. A path to an already installed `adb.exe` can also be set.
+* Pairing (Android 11+): `adb pair <ip>:<pairPort> <code>`. **The pairing port differs from the connection port and changes every time the pairing window is opened.** Connection: `adb connect <ip>:<connectPort>`.
+* Input: the list of inputs is read with `adb shell dumpsys tv_input` (the `HDMI n` label and the input identifier). Switching: `adb shell am start -a android.intent.action.VIEW -d content://android.media.tv/passthrough/<URL-encoded input identifier>`. If the TV does not list the needed input, `adb shell input keyevent KEYCODE_TV_INPUT_HDMI_1` … `_4` (codes 243–246) is used: not all firmwares support it, for example Xiaomi Mi TV ignores it.
+* Current input: the input identifier from the open session in the `sessionStateMap` of the same `dumpsys tv_input`.
+* Power on: **WoL does not work on most Android TVs** (the network is off in standby). If the TV is in network standby, `adb shell input keyevent KEYCODE_WAKEUP` is used. Power off: `KEYCODE_SLEEP`.
 
 ---
 
-## 8. Нефункциональные требования
+## 8. Non-functional requirements
 
-| Параметр | Значение |
+| Parameter | Value |
 | :--- | :--- |
-| Время переключения ПК → ТВ (без WoL, без учёта пауз из настроек) | ≤ 5 с |
-| Задержка от удержания комбинации до старта pipeline | ≤ 100 мс после `holdTime` |
-| ЦП в простое (окно скрыто) | < 0,5% |
-| ОЗУ в простое | < 120 МБ |
-| Холодный старт до готовности (окно или трей) | ≤ 2 с |
-| Масштабирование | 100–200%, Per-Monitor V2 |
-| Сетевой трафик в простое | Нет (кроме фонового поиска ТВ при смене IP) |
-| Телеметрия | Нет |
+| PC → TV switch time (without WoL, not counting the pauses from the settings) | ≤ 5 s |
+| Delay from holding the combination to the pipeline start | ≤ 100 ms after `holdTime` |
+| CPU at idle (window hidden) | < 0.5% |
+| RAM at idle | < 120 MB |
+| Cold start until ready (window or tray) | ≤ 2 s |
+| Language switch (window redrawn) | ≤ 1 s, without restarting |
+| Scaling | 100–200%, Per-Monitor V2 |
+| Network traffic at idle | None (except the background TV search after an IP change) |
+| Telemetry | None |
 
 ---
 
-## 9. Критерии приёмки
+## 9. Acceptance criteria
 
-1. Чистая установка, первый запуск: показан баннер, кнопки и трей заблокированы. После выбора дисплеев, аудиоустройств и комбинации баннер исчезает и кнопки становятся активны.
-2. На ПК с монитором (DP) и ТВ (HDMI) комбинация `LB + RB + Start` переключает в режим ТВ: монитор гаснет, на ТВ заданное разрешение и HDR, звук на ТВ с громкостью из профиля, Steam открыт в Big Picture **на ТВ**. Повторная комбинация возвращает всё обратно, Big Picture закрывается до смены экранов.
-3. Комбинация срабатывает, пока в фокусе полноэкранная игра. Если держать её меньше `holdTime`, переключения нет.
-4. Если на середине записи комбинации нажать её старую версию, переключения нет.
-5. Выключенный ТВ (webOS, кабель) включается по WoL. Если ТВ обесточен, переключение Windows и Steam выполняется, а в логе `ERR` о том, что ТВ не ответил.
-6. «Отмена» в настройках полностью откатывает все изменения, включая дропдауны, сегменты, степперы и слайдеры.
-7. Неверный IP, MAC или код ADB не дают сохранить настройки, поле подсвечивается.
-8. Удалённый или повреждённый `config.json` не приводит к падению (§6).
-9. Выключить иконку в трее и при этом сохранить «Сворачивать в трей при закрытии» невозможно.
-10. Повторный запуск exe активирует уже открытое окно.
-11. В логах нет client-key, токенов и кодов сопряжения.
+1. A clean install, first run: the banner is shown, the buttons and the tray are blocked. After the displays, audio devices and the combination are chosen, the banner disappears and the buttons become active.
+2. On a PC with a monitor (DP) and a TV (HDMI), the combination `LB + RB + Start` switches to TV mode: the monitor goes dark, the TV has the set resolution and HDR, the audio is on the TV with the volume from the profile, Steam is open in Big Picture **on the TV**. The same combination again returns everything, and Big Picture is closed before the screens change.
+3. The combination works while a fullscreen game has the focus. If it is held for less than `holdTime`, there is no switch.
+4. If the old version of the combination is pressed in the middle of recording a combination, there is no switch.
+5. A turned-off TV (webOS, cable) is turned on by WoL. If the TV is without power, the Windows and Steam switch is performed, and the log has an `ERR` saying the TV did not respond.
+6. "Cancel" in the settings fully rolls back all changes, including dropdowns, segments, steppers and sliders.
+7. A wrong IP, MAC or ADB code does not allow saving the settings, the field is highlighted.
+8. A deleted or corrupted `config.json` does not crash the app (§6).
+9. It is impossible to turn the tray icon off and still keep "Minimize to tray on close".
+10. A repeated launch of the exe activates the window that is already open.
+11. The logs contain no client-key, tokens or pairing codes.
+12. On the first run the UI is in the Windows language (English when it is not available). Choosing a language in the header redraws the whole UI at once, without a restart, and the choice persists after a restart. Dropdown selections (for example the resolution) survive the language change.

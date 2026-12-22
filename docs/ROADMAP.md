@@ -1,481 +1,484 @@
 # ROADMAP — TV Game Mode
 
-План работ для агентов. Правила выполнения описаны в `CLAUDE.md` (раздел «Как работает агент»), требования — в `docs/tv_game_mode.md` (далее «ТЗ»).
+The work plan for agents. The execution rules are in `CLAUDE.md` (the "How the agent works" section), the requirements are in `docs/tv_game_mode.md` (hereafter "the spec").
 
-**Как читать:**
-* `[ ]` / `[x]` — статус. Задачу можно брать, когда все задачи из «Зависит» закрыты.
-* `∥` — задачу можно делать параллельно с другими задачами того же этапа.
-* **Зачем** — ради чего задача существует. Если решение не служит этой цели, оно лишнее.
-* **Готово, когда** — проверяемые критерии. Кроме них всегда действует Definition of Done из `CLAUDE.md`.
+**How to read:**
+* `[ ]` / `[x]` — status. A task can be taken when all tasks listed under "Depends on" are closed.
+* `∥` — the task can be done in parallel with other tasks of the same stage.
+* **Why** — the reason the task exists. A solution that does not serve this goal is redundant.
+* **Done when** — verifiable criteria. Besides them, the Definition of Done from `CLAUDE.md` always applies.
 
-**Логика порядка:** сначала каркас и вся бизнес-логика в `Core` на фейках. Её можно полностью проверить тестами без железа, и она фиксирует контракты (порты). Затем адаптеры к Windows и UI, параллельно, по готовым контрактам. Smart TV идёт отдельным блоком: он необязателен для базового сценария. В конце интеграция на реальном железе и выпуск.
+**Order logic:** first the skeleton and all business logic in `Core` on fakes. It can be fully verified by tests without hardware, and it fixes the contracts (ports). Then the Windows adapters and the UI, in parallel, against the ready contracts. Smart TV is a separate block: it is optional for the basic scenario. At the end, integration on real hardware and the release.
 
 ```
-Этап 0 ─► Этап 1 ─┬─► Этап 2 (адаптеры Windows) ─┐
-                  ├─► Этап 3 (UI)                ├─► Этап 5 (интеграция) ─► Этап 6 (выпуск)
-                  └─► Этап 4 (Smart TV)          ┘
+Stage 0 ─► Stage 1 ─┬─► Stage 2 (Windows adapters) ─┐
+                    ├─► Stage 3 (UI)                ├─► Stage 5 (integration) ─► Stage 6 (release)
+                    └─► Stage 4 (Smart TV)          ┘
 ```
 
 ---
 
-## Этап 0 — Фундамент
+## Stage 0 — Foundation
 
-- [x] **T-01 Каркас решения**
-  - **Зачем:** у всех агентов одинаковые правила сборки и структура, и нарушения стиля ловит компилятор, а не ревью.
-  - **Что:** `TvGameMode.sln` и все проекты из раздела «Структура решения» в `CLAUDE.md` (пустые). `Directory.Build.props`: `net10.0` / `net10.0-windows10.0.19041.0`, `Nullable`, `TreatWarningsAsErrors`, `AnalysisLevel latest-recommended`, `ImplicitUsings`. `Directory.Packages.props` с центральным управлением версиями. `.editorconfig` с правилами стиля C#, включая severity для IDE-правил. Ссылки между проектами только по направлению `App → Core ← Platform.*/Tv.*`. Тестовые проекты с xUnit, Shouldly и NSubstitute.
-  - **ТЗ:** §1.
-  - **Зависит:** —
-  - **Готово, когда:** `dotnet build`, `dotnet test` и `dotnet format --verify-no-changes` проходят на пустом решении. `Core` не ссылается ни на один проект и собирается как `net10.0` (без `-windows`).
+- [x] **T-01 Solution skeleton**
+  - **Why:** all agents share the same build rules and structure, and style violations are caught by the compiler, not by review.
+  - **What:** `TvGameMode.sln` and all projects from the "Solution structure" section of `CLAUDE.md` (empty). `Directory.Build.props`: `net10.0` / `net10.0-windows10.0.19041.0`, `Nullable`, `TreatWarningsAsErrors`, `AnalysisLevel latest-recommended`, `ImplicitUsings`. `Directory.Packages.props` with central version management. `.editorconfig` with C# style rules, including severities for IDE rules. References between projects only in the direction `App → Core ← Platform.*/Tv.*`. Test projects with xUnit, Shouldly and NSubstitute.
+  - **Spec:** §1.
+  - **Depends on:** —
+  - **Done when:** `dotnet build`, `dotnet test` and `dotnet format --verify-no-changes` pass on the empty solution. `Core` references no project and builds as `net10.0` (without `-windows`).
 
 - [ ] **T-02 CI**
-  - **Зачем:** ни одна задача не сливается с красной сборкой или нарушением форматирования.
-  - **Что:** пайплайн на `windows-latest`: restore, build Release, test, format verify. Публикуются артефакты тестов.
-  - **ТЗ:** —
-  - **Зависит:** T-01.
-  - **Готово, когда:** пайплайн зелёный на основной ветке и падает на PR с предупреждением компилятора.
-  - **Сделано (не закрыта):** `.github/workflows/ci.yml` (решение Q-02: GitHub Actions): `windows-latest`, .NET 10, restore, build Release, test с `.trx`, `format --verify-no-changes`, загрузка `.trx` артефактом. У репозитория нет `remote`, пайплайн ни разу не запускался. Закрыть после первого пуша на GitHub: проверить зелёный прогон на `main` и красный на PR с предупреждением компилятора. Те же три команды локально проходят.
+  - **Why:** no task is merged with a red build or a formatting violation.
+  - **What:** a pipeline on `windows-latest`: restore, build Release, test, format verify. Test artifacts are published.
+  - **Spec:** —
+  - **Depends on:** T-01.
+  - **Done when:** the pipeline is green on the main branch and fails on a PR with a compiler warning.
+  - **Done (not closed):** `.github/workflows/ci.yml` (decision Q-02: GitHub Actions): `windows-latest`, .NET 10, restore, build Release, test with `.trx`, `format --verify-no-changes`, `.trx` uploaded as an artifact. The repository is now on GitHub. Close after checking a green run on `main` and a red run on a PR with a compiler warning. The same three commands pass locally.
 
-- [x] **T-03 Хост приложения и логирование**
-  - **Зачем:** у всех следующих задач есть DI, конфигурация и единый лог, через который проверяется поведение.
-  - **Что:** Generic Host в WPF (`App.xaml.cs` запускает и останавливает хост). Serilog: файл `%LOCALAPPDATA%\TVGameMode\logs\tv_game_mode.log`, ротация 5 МБ или сутки, хранение 7 файлов, плюс кольцевой sink на 500 записей для вкладки «Логи». Тип `Secret`, у которого `ToString()` возвращает `******`, и деструктуризация Serilog, маскирующая `Secret`. Уровень `OK` из ТЗ — это `Information` со свойством `Outcome=Success`. Глобальный обработчик необработанных исключений пишет `ERR` и не роняет процесс.
-  - **ТЗ:** §1, §4.3 (вкладка «Логи»), §3.7.
-  - **Зависит:** T-01.
-  - **Готово, когда:** пустое окно запускается, в файле и в кольцевом буфере есть строка старта, тест подтверждает, что `Secret` не попадает в лог открытым текстом.
+- [x] **T-03 App host and logging**
+  - **Why:** all following tasks have DI, configuration and a single log through which behaviour is verified.
+  - **What:** Generic Host in WPF (`App.xaml.cs` starts and stops the host). Serilog: the file `%LOCALAPPDATA%\TVGameMode\logs\tv_game_mode.log`, rotation 5 MB or daily, 7 files kept, plus a ring sink of 500 entries for the "Logs" tab. The `Secret` type whose `ToString()` returns `******`, and a Serilog destructuring that masks `Secret`. The `OK` level of the spec is `Information` with the property `Outcome=Success`. The global handler of unhandled exceptions writes `ERR` and does not kill the process.
+  - **Spec:** §1, §4.3 ("Logs" tab), §3.7.
+  - **Depends on:** T-01.
+  - **Done when:** an empty window starts, the file and the ring buffer contain a start line, a test confirms that `Secret` does not reach the log as plain text.
 
 ---
 
-## Этап 1 — Ядро (`Core`, только на фейках)
+## Stage 1 — Core (`Core`, on fakes only)
 
-- [x] **T-10 Доменная модель и значения по умолчанию**
-  - **Зачем:** у всех слоёв один словарь понятий из ТЗ, а значения по умолчанию заданы в одном месте (DRY).
-  - **Что:** неизменяемые `record`: `AppSettings`, `DisplayAssignment` (pc/tv), `ProfileSettings` (topology, resolution/refresh, hdr, tvIsPrimary, audio, volume, displayDelay), `SmartTvSettings`, `SteamSettings`, `ShellSettings`, `Combo`, `Mode` (`Pc`, `Tv`, неизвестный режим как `Mode?`). Value-объекты: `IpAddressV4`, `MacAddress`, `Port`, `PairingCode`, `AudioEndpointId`, `MonitorId`, `VolumeSetting` (`Unchanged` | `Level`), `HdrSetting`, `Topology`. Класс `Defaults` со всеми значениями по умолчанию из §4.3.
-  - **ТЗ:** §3.7 (схема), §4.3 (значения по умолчанию и диапазоны).
-  - **Зависит:** T-01.
-  - **Готово, когда:** у каждого value-объекта есть `TryCreate` с тестами граничных значений (MAC через `:` и `-`, порт 0/1/65535/65536, код ровно 6 цифр). Значения по умолчанию совпадают с ТЗ, это проверено тестом.
+- [x] **T-10 Domain model and defaults**
+  - **Why:** all layers share one vocabulary from the spec, and the defaults are set in one place (DRY).
+  - **What:** immutable `record`s: `AppSettings`, `DisplayAssignment` (pc/tv), `ProfileSettings` (topology, resolution/refresh, hdr, tvIsPrimary, audio, volume, displayDelay), `SmartTvSettings`, `SteamSettings`, `ShellSettings`, `Combo`, `Mode` (`Pc`, `Tv`, the unknown mode as `Mode?`). Value objects: `IpAddressV4`, `MacAddress`, `Port`, `PairingCode`, `AudioEndpointId`, `MonitorId`, `VolumeSetting` (`Unchanged` | `Level`), `HdrSetting`, `Topology`. A `Defaults` class with all default values from §4.3.
+  - **Spec:** §3.7 (schema), §4.3 (defaults and ranges).
+  - **Depends on:** T-01.
+  - **Done when:** every value object has a `TryCreate` with boundary value tests (MAC with `:` and `-`, port 0/1/65535/65536, a code of exactly 6 digits). The defaults match the spec, verified by a test.
 
-- [x] **T-11 Правило «Настроено» и валидация настроек** ∥
-  - **Зачем:** одно правило решает, доступно ли переключение (UI, трей, комбинация), и одна валидация определяет, можно ли сохранить черновик.
-  - **Что:** `SettingsCompleteness`, который возвращает список недостающего (монитор ПК, дисплей ТВ, звук ПК, звук ТВ, комбинация из 2 и более кнопок) с привязкой к вкладке. `SettingsValidator`, который возвращает ошибки по полям: IP и MAC (MAC обязателен при WoL), порт подключения ADB, путь Steam (пустой допустим, иначе файл `steam.exe`). Запрет на один и тот же дисплей в двух ролях. Нормализация MAC в `AA:BB:..`.
-  - **ТЗ:** §3.3, §4.3, §4.2 (баннер).
-  - **Зависит:** T-10.
-  - **Готово, когда:** на каждое правило есть тест. Валидатор возвращает идентификатор поля и вкладки, а не текст (тексты живут в UI).
+- [x] **T-11 The "Configured" rule and settings validation** ∥
+  - **Why:** one rule decides whether switching is available (UI, tray, combination), and one validation decides whether a draft can be saved.
+  - **What:** `SettingsCompleteness`, which returns the list of what is missing (PC monitor, TV display, PC audio, TV audio, a combination of 2 or more buttons) bound to a tab. `SettingsValidator`, which returns errors per field: IP and MAC (MAC is required with WoL), the ADB connection port, the Steam path (empty is allowed, otherwise a `steam.exe` file). A ban on the same display in two roles. MAC normalization to `AA:BB:..`.
+  - **Spec:** §3.3, §4.3, §4.2 (banner).
+  - **Depends on:** T-10.
+  - **Done when:** every rule has a test. The validator returns a field and tab identifier, not text (texts live in the UI).
 
-- [x] **T-12 Хранилище конфига** ∥
-  - **Зачем:** настройки переживают перезапуск, сбой при записи и повреждение файла без потери данных и без падения.
-  - **Что:** `ConfigStore`: чтение и запись `%APPDATA%\TVGameMode\config.json` (System.Text.Json, source generator). Атомарная запись (`.tmp` → `File.Replace` с `.bak`). Восстановление из `.bak` с `WARN`. Если повреждены оба файла, повреждённый переименовывается в `config.json.broken-<дата>` и возвращаются значения по умолчанию (состояние «Первый запуск»). `schemaVersion` и мигратор. Неизвестные поля сохраняются (`JsonExtensionData`). Порт `ISecretProtector`: секреты сериализуются в поле `secrets` через него. Если расшифровать не удалось, секреты сбрасываются с `WARN`.
-  - **ТЗ:** §3.7, §6 (повреждённый `config.json`, не удалось расшифровать секреты).
-  - **Зависит:** T-10.
-  - **Готово, когда:** тесты на временной папке покрывают: первый запуск, круговую запись и чтение, повреждённый основной файл, повреждённые оба, неизвестное поле сохраняется, секрет на диске не лежит открытым текстом (фейковый protector).
+- [x] **T-12 Config store** ∥
+  - **Why:** settings survive a restart, a write failure and file corruption without data loss and without a crash.
+  - **What:** `ConfigStore`: reading and writing `%APPDATA%\TVGameMode\config.json` (System.Text.Json, source generator). Atomic write (`.tmp` → `File.Replace` with `.bak`). Restore from `.bak` with `WARN`. If both files are corrupted, the corrupted one is renamed to `config.json.broken-<date>` and the defaults are returned (the "First run" state). `schemaVersion` and a migrator. Unknown fields are preserved (`JsonExtensionData`). The `ISecretProtector` port: secrets are serialized into the `secrets` field through it. If decryption fails, the secrets are reset with `WARN`.
+  - **Spec:** §3.7, §6 (corrupted `config.json`, secrets could not be decrypted).
+  - **Depends on:** T-10.
+  - **Done when:** tests on a temporary folder cover: the first run, a round-trip write and read, a corrupted main file, both corrupted, an unknown field is preserved, a secret is not stored on disk as plain text (a fake protector).
 
-- [x] **T-13 Порты адаптеров**
-  - **Зачем:** зафиксировать контракты до начала параллельной работы над адаптерами, UI и ТВ. После этой задачи этапы 2–4 не блокируют друг друга.
-  - **Что:** интерфейсы в `Core`, узкие по ISP:
-    - `IDisplayService` (список мониторов, снимок, применение `DisplayConfiguration`, восстановление снимка, событие изменения).
-    - `IAudioService` (активные устройства, событие изменений, установка устройства по умолчанию по ролям, громкость и mute).
-    - `IGamepadService` (устройства, поток состояний кнопок).
-    - `ISteamService` (состояние, запуск, открытие и закрытие Big Picture).
-    - `ITvReachability`, `IWakeOnLan`, `ITvDiscovery`, `ITvInputSwitcher`, `ITvPower`, `ITvPairing`, `ITvControllerFactory` (по платформе).
+- [x] **T-13 Adapter ports**
+  - **Why:** to fix the contracts before the parallel work on adapters, UI and TV starts. After this task stages 2–4 do not block each other.
+  - **What:** interfaces in `Core`, narrow by ISP:
+    - `IDisplayService` (monitor list, snapshot, applying a `DisplayConfiguration`, restoring a snapshot, a change event).
+    - `IAudioService` (active devices, a change event, setting the default device by role, volume and mute).
+    - `IGamepadService` (devices, a stream of button states).
+    - `ISteamService` (state, launch, opening and closing Big Picture).
+    - `ITvReachability`, `IWakeOnLan`, `ITvDiscovery`, `ITvInputSwitcher`, `ITvPower`, `ITvPairing`, `ITvControllerFactory` (per platform).
     - `INotificationService`, `IAutostartService`, `ISecretProtector`.
-    - Для всех результатов ожидаемых сбоев используются `StepResult` / `Result<T>` с типизированной причиной.
-  - **ТЗ:** §1 (модули), §5, §6.
-  - **Зависит:** T-10.
-  - **Готово, когда:** у каждого порта есть фейк в `Core.Tests`, в интерфейсах нет типов Windows, у всех асинхронных методов есть `CancellationToken`.
+    - All results of expected failures use `StepResult` / `Result<T>` with a typed reason.
+  - **Spec:** §1 (modules), §5, §6.
+  - **Depends on:** T-10.
+  - **Done when:** every port has a fake in `Core.Tests`, the interfaces contain no Windows types, all asynchronous methods have a `CancellationToken`.
 
-- [x] **T-14 Pipeline переключения**
-  - **Зачем:** это сердце продукта. Порядок шагов, критичность, откат и таймауты должны быть доказаны тестами до появления железа.
-  - **Что:** `SwitchPipeline` и шаги `ISwitchStep` (каждый шаг — отдельный класс). Для ТВ: доступность ТВ + WoL, вход HDMI, снимок и применение дисплеев, пауза, звук, громкость, Steam. Для ПК: закрытие BP **до** смены дисплеев, дисплеи, звук, громкость, выключение ТВ. Дисплеи — критический шаг: при ошибке восстанавливается снимок и pipeline прерывается. Остальные шаги дают `Warning`. Итог: `Success` / `CompletedWithWarnings` / `Failed`. События прогресса (номер шага, их число, текст шага). Глобальный лимит `bootWait + displayDelay + 20 с`. Повторный запуск во время работы отклоняется. Все задержки идут через `TimeProvider`.
-  - **ТЗ:** §5, §6.
-  - **Зависит:** T-11, T-13.
-  - **Готово, когда:** для каждой строки §6, относящейся к pipeline, есть тест на `FakeTimeProvider`. Отдельный тест проверяет порядок шагов «закрыть BP → дисплеи» для ПК. Ни один тест не ждёт реального времени.
+- [x] **T-14 Switch pipeline**
+  - **Why:** this is the heart of the product. The order of steps, criticality, rollback and timeouts must be proven by tests before the hardware appears.
+  - **What:** `SwitchPipeline` and the `ISwitchStep` steps (each step is a separate class). For the TV: TV reachability + WoL, HDMI input, snapshot and applying the displays, pause, audio, volume, Steam. For the PC: closing BP **before** the displays change, displays, audio, volume, turning the TV off. Displays are the critical step: on an error the snapshot is restored and the pipeline is aborted. The other steps give `Warning`. Result: `Success` / `CompletedWithWarnings` / `Failed`. Progress events (step number, their count, step text). A global limit `bootWait + displayDelay + 20 s`. A repeated start during a run is rejected. All delays go through `TimeProvider`.
+  - **Spec:** §5, §6.
+  - **Depends on:** T-11, T-13.
+  - **Done when:** every row of §6 that concerns the pipeline has a test on `FakeTimeProvider`. A separate test checks the order "close BP → displays" for the PC. No test waits for real time.
 
-- [x] **T-15 Определение текущего режима** ∥
-  - **Зачем:** бейдж «АКТИВЕН», трей и переключение по комбинации не должны врать после перезапуска программы или ручного Win+P.
-  - **Что:** `ModeDetector`: сопоставление текущей конфигурации дисплеев с профилями, затем `lastMode`, иначе неизвестный режим. Debounce 1 с на события изменения дисплеев.
-  - **ТЗ:** §3.1.
-  - **Зависит:** T-13.
-  - **Готово, когда:** тесты на сценарии «только ТВ», «только монитор», «расширить, ТВ основной», «дублировать в обоих профилях, используется lastMode», «ничего нет, режим неизвестен», debounce.
+- [x] **T-15 Detecting the current mode** ∥
+  - **Why:** the "ACTIVE" badge, the tray and switching by the combination must not lie after a restart of the app or a manual Win+P.
+  - **What:** `ModeDetector`: matching the current display configuration to the profiles, then `lastMode`, otherwise the unknown mode. A 1 s debounce on display change events.
+  - **Spec:** §3.1.
+  - **Depends on:** T-13.
+  - **Done when:** tests for the scenarios "TV only", "monitor only", "extend, TV primary", "duplicate in both profiles, lastMode is used", "nothing, the mode is unknown", debounce.
 
-- [x] **T-16 Детектор комбинации и запись** ∥
-  - **Зачем:** комбинация — основной способ управления. Ложные срабатывания в игре недопустимы.
-  - **Что:** `ComboDetector` поверх потока состояний кнопок: аккорд (порядок не важен), удержание `holdTime`, повторное срабатывание только после отпускания всех кнопок, курки считаются нажатыми при отклонении больше 50%, фильтр источника («любой» или по GUID), отсев дублей Steam Input (VID `0x28DE`). `ComboRecorder`: от 2 до 4 кнопок, повторы игнорируются, автоотмена через 15 с, на время записи глобальная комбинация подавлена.
-  - **ТЗ:** §3.2, §4.2 (блок «Комбинация кнопок»), §6.
-  - **Зависит:** T-13.
-  - **Готово, когда:** тесты: короткое нажатие не срабатывает, удержание срабатывает один раз, без отпускания повторного срабатывания нет, дубль Steam не удваивает нажатие, во время записи срабатываний нет, таймаут записи.
+- [x] **T-16 Combination detector and recording** ∥
+  - **Why:** the combination is the main way of control. False triggers in a game are unacceptable.
+  - **What:** `ComboDetector` on top of the stream of button states: a chord (order does not matter), the `holdTime` hold, a repeated trigger only after all buttons are released, triggers count as pressed when deflected by more than 50%, a source filter ("any" or by GUID), filtering out Steam Input duplicates (VID `0x28DE`). `ComboRecorder`: from 2 to 4 buttons, repeats are ignored, auto-cancel after 15 s, the global combination is suppressed while recording.
+  - **Spec:** §3.2, §4.2 ("Button combination" block), §6.
+  - **Depends on:** T-13.
+  - **Done when:** tests: a short press does not fire, a hold fires once, without a release there is no repeated trigger, a Steam duplicate does not double the press, no triggers while recording, the recording timeout.
 
-- [x] **T-17 Координатор режима**
-  - **Зачем:** одно место связывает комбинацию, кнопки UI и трей с pipeline и состоянием. UI и трей только отображают это состояние.
-  - **Что:** `ModeCoordinator`: наблюдаемое состояние (`ActiveMode`, `IsSwitching`, `IsConfigured`, `Status` ok/busy/warn/error, прогресс). Комбинация переключает туда-обратно (из `tv` в `pc`, из остального в `tv`). Если программа не настроена, отправляется предупреждение не чаще раза в 5 с. После успеха сохраняется `lastMode`. Правила уведомлений: системные при скрытом окне и включённой опции, ошибки всегда.
-  - **ТЗ:** §3.1–3.4, §4.2 (статус-бар), §4.3 (уведомления).
-  - **Зависит:** T-12, T-14, T-15, T-16.
-  - **Готово, когда:** тесты на переключение туда-обратно, блокировку без настройки, троттлинг предупреждения, сохранение `lastMode`, правила уведомлений.
+- [x] **T-17 Mode coordinator**
+  - **Why:** one place connects the combination, the UI buttons and the tray with the pipeline and the state. The UI and the tray only display this state.
+  - **What:** `ModeCoordinator`: an observable state (`ActiveMode`, `IsSwitching`, `IsConfigured`, `Status` ok/busy/warn/error, progress). The combination switches back and forth (from `tv` to `pc`, from anything else to `tv`). If the app is not configured, a warning is sent no more than once per 5 s. After a success `lastMode` is saved. Notification rules: system ones when the window is hidden and the option is on, errors always.
+  - **Spec:** §3.1–3.4, §4.2 (status bar), §4.3 (notifications).
+  - **Depends on:** T-12, T-14, T-15, T-16.
+  - **Done when:** tests for switching back and forth, blocking without configuration, warning throttling, saving `lastMode`, the notification rules.
 
 ---
 
-## Этап 2 — Адаптеры Windows
+## Stage 2 — Windows adapters
 
-Каждый адаптер проверяется вручную через Sandbox на реальном железе. Сценарий ручной проверки дописывается в задачу при её закрытии.
+Every adapter is verified manually through the Sandbox on real hardware. The manual check scenario is appended to the task when it is closed.
 
 - [x] **T-20 Sandbox CLI**
-  - **Зачем:** проверять адаптеры на железе быстро и повторяемо, без UI.
-  - **Что:** консольная утилита `tools/TvGameMode.Sandbox` с подкомандами (`display list|apply|restore`, `audio list|set|volume`, `gamepad watch`, `steam status|bp-open|bp-close`, `tv ...`). Сервисы берутся из того же DI, что и в `App`.
-  - **ТЗ:** —
-  - **Зависит:** T-13.
-  - **Готово, когда:** `sandbox --help` выводит команды, каждая подкоманда вызывает соответствующий порт.
-  - **Проверка:** `dotnet run --project tools/TvGameMode.Sandbox -- --help` (код 0). Группа, чей адаптер ещё не зарегистрирован в DI, печатает `Adapter is not available` и завершается с кодом 3. Подкоманды `tv hdmi|off|pair` добавляются вместе с адаптерами этапа 4. Платформенные адаптеры подключаются в `tools/TvGameMode.Sandbox/Program.cs`.
+  - **Why:** to check adapters on hardware quickly and repeatably, without the UI.
+  - **What:** the console utility `tools/TvGameMode.Sandbox` with subcommands (`display list|apply|restore`, `audio list|set|volume`, `gamepad watch`, `steam status|bp-open|bp-close`, `tv ...`). Services come from the same DI as in `App`.
+  - **Spec:** —
+  - **Depends on:** T-13.
+  - **Done when:** `sandbox --help` prints the commands, every subcommand calls the corresponding port.
+  - **Check:** `dotnet run --project tools/TvGameMode.Sandbox -- --help` (code 0). A group whose adapter is not yet registered in DI prints `Adapter is not available` and exits with code 3. The subcommands `tv hdmi|off|pair` are added together with the stage 4 adapters. Platform adapters are wired in `tools/TvGameMode.Sandbox/Program.cs`.
 
-- [x] **T-21 ∥ Дисплеи (CCD API)** — `Platform.Display`
-  - **Зачем:** надёжное переключение экранов на настольном ПК, где `DisplaySwitch /internal` непредсказуем, плюс разрешение, частота и HDR для игры на ТВ.
-  - **Что:** CsWin32 для `QueryDisplayConfig`, `SetDisplayConfig`, `DisplayConfigGetDeviceInfo` и `DisplayConfigSetDeviceInfo`. Перечисление мониторов с именем из EDID, `monitorDevicePath`, разъёмом, родным режимом, поддержкой HDR и списком режимов. Снимок и восстановление. Применение топологии к **выбранным** мониторам, разрешения, частоты, основного дисплея и HDR (на Windows 11 24H2+ учесть `SET_HDR_STATE`). Запасной вариант `DisplaySwitch.exe` с `WARN`. Событие изменения дисплеев через скрытое окно сообщений (`WM_DISPLAYCHANGE`).
-  - **ТЗ:** §1, §4.3 (вкладка 1), §5 (шаг дисплеев), §6.
-  - **Зависит:** T-13, T-20.
-  - **Готово, когда:** на стенде «монитор DP + ТВ HDMI» Sandbox переключает «только ТВ 4K120 HDR» и обратно, `restore` возвращает исходную конфигурацию, отключённый монитор даёт типизированную ошибку, а не исключение.
-  - **Проверка:** `sandbox display list --modes` показывает оба монитора с именем, разъёмом, родным режимом и HDR. `sandbox display apply --topology external --pc 1 --tv 2 --target tv --mode 3840x2160@120 --hdr on` переключает на ТВ, `display state` показывает активный ТВ, `display restore` возвращает исходную конфигурацию. Затем `--topology extend --primary tv`, `--topology clone`, `--topology internal`. Отключить ТВ и повторить `apply`: ожидается `Failed: DisplayNotFound`. Проверено только на сборке и в безопасном режиме (`apply --topology internal` на текущей конфигурации, `restore`, `list`, `state`); переключение на ТВ, режимы и HDR на железе не проверялись.
-  - **Известное ограничение:** список режимов отключённого монитора содержит только родной режим: Windows не перечисляет режимы неактивного дисплея (см. Q-05).
+- [x] **T-21 ∥ Displays (CCD API)** — `Platform.Display`
+  - **Why:** reliable screen switching on a desktop PC, where `DisplaySwitch /internal` is unpredictable, plus resolution, refresh rate and HDR for playing on the TV.
+  - **What:** CsWin32 for `QueryDisplayConfig`, `SetDisplayConfig`, `DisplayConfigGetDeviceInfo` and `DisplayConfigSetDeviceInfo`. Enumerating monitors with the EDID name, `monitorDevicePath`, connector, native mode, HDR support and the mode list. Snapshot and restore. Applying the topology to the **selected** monitors, the resolution, the refresh rate, the primary display and HDR (on Windows 11 24H2+ take `SET_HDR_STATE` into account). The `DisplaySwitch.exe` fallback with `WARN`. The display change event through a hidden message window (`WM_DISPLAYCHANGE`).
+  - **Spec:** §1, §4.3 (tab 1), §5 (displays step), §6.
+  - **Depends on:** T-13, T-20.
+  - **Done when:** on a "DP monitor + HDMI TV" bench the Sandbox switches to "TV only 4K120 HDR" and back, `restore` returns the original configuration, a disconnected monitor gives a typed error, not an exception.
+  - **Check:** `sandbox display list --modes` shows both monitors with name, connector, native mode and HDR. `sandbox display apply --topology external --pc 1 --tv 2 --target tv --mode 3840x2160@120 --hdr on` switches to the TV, `display state` shows the active TV, `display restore` returns the original configuration. Then `--topology extend --primary tv`, `--topology clone`, `--topology internal`. Disconnect the TV and repeat `apply`: `Failed: DisplayNotFound` is expected. Verified only on the build and in a safe mode (`apply --topology internal` on the current configuration, `restore`, `list`, `state`); switching to the TV, modes and HDR were not verified on hardware.
+  - **Known limitation:** the mode list of a disconnected monitor contains only the native mode: Windows does not enumerate the modes of an inactive display (see Q-09).
 
-- [x] **T-22 ∥ Звук** — `Platform.Audio`
-  - **Зачем:** звук должен идти туда же, куда картинка, причём устройство ТВ появляется в Windows с задержкой.
-  - **Что:** NAudio `MMDeviceEnumerator` и `IMMNotificationClient` (события добавления устройства и смены состояния). COM-обёртка `IPolicyConfig` для смены устройства по умолчанию по ролям (`eConsole`, `eMultimedia`, опционально `eCommunications`). Громкость и снятие mute. Устройства идентифицируются по endpoint ID.
-  - **ТЗ:** §1, §4.3, §5 (шаги звука), §6.
-  - **Зависит:** T-13, T-20.
-  - **Готово, когда:** Sandbox меняет устройство по умолчанию (видно в панели звука Windows) и громкость, `audio watch` показывает появление HDMI-устройства после включения ТВ.
-  - **Проверка:** `sandbox audio list` показывает активные и отключённые устройства воспроизведения. `sandbox audio set <n|имя>` меняет устройство по умолчанию (роли `eConsole` и `eMultimedia`; с `--communications` и `eCommunications`), результат виден в панели звука Windows. `sandbox audio volume <n|имя> 30` ставит громкость 30% и снимает mute. `sandbox audio watch`, затем включить ТВ по HDMI: в списке должно появиться или стать активным устройство ТВ. Проверено: `list`, а `IPolicyConfig` вызван с текущим устройством по умолчанию (без смены) и вернул успех. Смена устройства, громкость и `watch` на железе не проверялись.
+- [x] **T-22 ∥ Audio** — `Platform.Audio`
+  - **Why:** the sound must go where the picture goes, and the TV device appears in Windows with a delay.
+  - **What:** NAudio `MMDeviceEnumerator` and `IMMNotificationClient` (device added and state change events). A COM wrapper `IPolicyConfig` for changing the default device by role (`eConsole`, `eMultimedia`, optionally `eCommunications`). Volume and clearing mute. Devices are identified by endpoint ID.
+  - **Spec:** §1, §4.3, §5 (audio steps), §6.
+  - **Depends on:** T-13, T-20.
+  - **Done when:** the Sandbox changes the default device (visible in the Windows sound panel) and the volume, `audio watch` shows the HDMI device appearing after the TV is turned on.
+  - **Check:** `sandbox audio list` shows active and disconnected playback devices. `sandbox audio set <n|name>` changes the default device (roles `eConsole` and `eMultimedia`; with `--communications` also `eCommunications`), the result is visible in the Windows sound panel. `sandbox audio volume <n|name> 30` sets the volume to 30% and clears mute. `sandbox audio watch`, then turn the TV on over HDMI: the TV device must appear or become active in the list. Verified: `list`, and `IPolicyConfig` was called with the current default device (without changing it) and returned success. Changing the device, the volume and `watch` were not verified on hardware.
 
-- [x] **T-23 ∥ Геймпад (SDL3)** — `Platform.Gamepad`
-  - **Зачем:** читать кнопки в фоне, пока фокус у полноэкранной игры, включая Guide и DualSense.
-  - **Что:** выделенный поток с циклом событий SDL3, `SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1`. Список устройств с GUID, именем и VID/PID. События подключения и отключения. Поток состояний кнопок в доменных именах (`A`…`D→`, кнопки DualSense приведены к именам Xbox). Корректное завершение при выходе.
-  - **ТЗ:** §1, §3.2, §6 (геймпад отключился).
-  - **Зависит:** T-13, T-20.
-  - **Готово, когда:** `gamepad watch` показывает нажатия Xbox и DualSense, пока в фокусе другое приложение. Отключение и подключение отрабатывают без перезапуска. ЦП в простое меньше 0,5%.
-  - **Проверка:** `sandbox gamepad watch`, затем свернуть консоль и открыть другое приложение, нажимать кнопки Xbox и DualSense (включая Guide, курки и крестовину): строки `state` должны появляться в консоли, имена кнопок у DualSense те же, что у Xbox. Выдернуть и вернуть геймпад: строки `removed` и `added` без перезапуска. Замерить ЦП процесса в простое (диспетчер задач): меньше 0,5%. `sandbox gamepad list` сразу после запуска может быть пуст, устройства появляются после первого цикла SDL. Проверено только запуском `watch` без геймпада (SDL инициализируется, ошибок нет); нажатия, подключение и ЦП на железе не проверялись.
+- [x] **T-23 ∥ Gamepad (SDL3)** — `Platform.Gamepad`
+  - **Why:** to read buttons in the background while a fullscreen game has the focus, including Guide and DualSense.
+  - **What:** a dedicated thread with the SDL3 event loop, `SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1`. A device list with GUID, name and VID/PID. Connect and disconnect events. A stream of button states in domain names (`A`…`D→`, DualSense buttons mapped to Xbox names). A clean shutdown on exit.
+  - **Spec:** §1, §3.2, §6 (gamepad disconnected).
+  - **Depends on:** T-13, T-20.
+  - **Done when:** `gamepad watch` shows Xbox and DualSense presses while another app has the focus. Disconnecting and connecting work without a restart. CPU at idle is below 0.5%.
+  - **Check:** `sandbox gamepad watch`, then minimize the console and open another app, press Xbox and DualSense buttons (including Guide, triggers and the D-pad): `state` lines must appear in the console, DualSense button names are the same as Xbox. Unplug and replug the gamepad: `removed` and `added` lines without a restart. Measure the process CPU at idle (Task Manager): below 0.5%. `sandbox gamepad list` right after startup may be empty, devices appear after the first SDL cycle. Verified only by running `watch` without a gamepad (SDL initializes, no errors); presses, connection and CPU were not verified on hardware.
 
 - [x] **T-24 ∥ Steam** — `Platform.Steam`
-  - **Зачем:** запускать Big Picture на ТВ и убирать его при возврате.
-  - **Что:** путь из настроек или реестра `HKCU\Software\Valve\Steam\SteamExe`. Состояние `не запущен / запущен / Big Picture` (процесс плюс окно Big Picture; на актуальном клиенте проверить, как надёжно его распознать). Запуск с `-bigpicture` или без флага, `steam://open/bigpicture`, `steam://close/bigpicture`. Опрос каждые 3 с.
-  - **ТЗ:** §4.2 (статус-бар), §4.3 (блок Steam), §5, §6.
-  - **Зависит:** T-13, T-20.
-  - **Готово, когда:** Sandbox показывает правильный статус во всех трёх состояниях, открывает и закрывает BP. Неверный путь даёт типизированную ошибку.
-  - **Проверка:** при закрытом Steam `sandbox steam status` печатает `NotRunning`. `sandbox steam launch` (без `--path` берёт путь из реестра) запускает Steam, затем `status` даёт `Running`. `sandbox steam bp-open`, через 2-3 с `status` даёт `BigPicture`. `sandbox steam bp-close`, затем `status` даёт `Running`. `sandbox steam launch --bigpicture` при закрытом Steam сразу открывает BP. `sandbox steam launch --path C:/nope/steam.exe` даёт `Failed: SteamNotFound`. Проверено: `NotRunning` и `SteamNotFound`. Запуск Steam, `Running`, `BigPicture` и открытие/закрытие BP не проверялись. Окно Big Picture распознаётся как видимое окно процессов `steam`/`steamwebhelper` с «Big Picture» в заголовке: подтвердить на актуальном клиенте (см. Q-06). Опрос каждые 3 с реализуется в UI (T-32), адаптер отвечает на каждый вызов `GetStateAsync`.
+  - **Why:** to launch Big Picture on the TV and remove it on return.
+  - **What:** the path from the settings or the registry `HKCU\Software\Valve\Steam\SteamExe`. The state `not running / running / Big Picture` (the process plus the Big Picture window; check how to recognize it reliably on the current client). Launch with `-bigpicture` or without the flag, `steam://open/bigpicture`, `steam://close/bigpicture`. Polling every 3 s.
+  - **Spec:** §4.2 (status bar), §4.3 (Steam block), §5, §6.
+  - **Depends on:** T-13, T-20.
+  - **Done when:** the Sandbox shows the right status in all three states, opens and closes BP. A wrong path gives a typed error.
+  - **Check:** with Steam closed, `sandbox steam status` prints `NotRunning`. `sandbox steam launch` (without `--path` it takes the path from the registry) starts Steam, then `status` gives `Running`. `sandbox steam bp-open`, after 2–3 s `status` gives `BigPicture`. `sandbox steam bp-close`, then `status` gives `Running`. `sandbox steam launch --bigpicture` with Steam closed opens BP at once. `sandbox steam launch --path C:/nope/steam.exe` gives `Failed: SteamNotFound`. Verified: `NotRunning` and `SteamNotFound`. Starting Steam, `Running`, `BigPicture` and opening/closing BP were not verified. The Big Picture window is recognized as a visible window of the `steam`/`steamwebhelper` processes with "Big Picture" in the title: confirm on the current client (see Q-06). The 3 s polling is implemented in the UI (T-32), the adapter answers each `GetStateAsync` call.
 
-- [x] **T-25 ∥ Оболочка Windows** — `Platform.Shell`
-  - **Зачем:** программа ведёт себя как нормальное фоновое приложение: одна копия, автозапуск, уведомления, защищённые секреты.
-  - **Что:** именованный `Mutex` `Local\TVGameMode` и named pipe с командой `activate`. Автозапуск через `HKCU\...\Run` с `--minimized`. `ISecretProtector` на DPAPI `CurrentUser`. Системные уведомления (`ToastContentBuilder`, AUMID через ярлык в меню «Пуск»).
-  - **ТЗ:** §3.5, §3.6, §3.7, §4.3 (уведомления).
-  - **Зависит:** T-13.
-  - **Готово, когда:** второй запуск активирует первый и завершается, запись в Run появляется и исчезает вместе с опцией, уведомление показывается из unpackaged-сборки.
-  - **Проверка:** в одной консоли `sandbox instance run` (печатает `Primary instance.`), во второй то же самое: вторая печатает `Primary instance activated, exiting.` и завершается, в первой появляется `activate received`. `sandbox shell autostart on --minimized`, затем `status` (`True`) и значение `TVGameMode` в `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; `autostart off` удаляет его. `sandbox secret protect abc` и `secret unprotect <результат>` возвращают `abc`, мусорная строка даёт `Failed`. `sandbox shell notify setuprequired` показывает системный тост. Проверено все перечисленное, кроме визуального появления тоста (команда вернула `Success`) и запуска из установленной сборки (в Run попадает путь процесса, в Sandbox это `dotnet.exe`). AUMID: используется регистрация библиотеки `Microsoft.Toolkit.Uwp.Notifications`, ярлык в меню «Пуск» не создаётся (см. Q-07).
+- [x] **T-25 ∥ Windows shell** — `Platform.Shell`
+  - **Why:** the app behaves like a proper background application: one copy, autostart, notifications, protected secrets.
+  - **What:** a named `Mutex` `Local\TVGameMode` and a named pipe with the `activate` command. Autostart through `HKCU\...\Run` with `--minimized`. `ISecretProtector` on DPAPI `CurrentUser`. System notifications (`ToastContentBuilder`, AUMID through a Start menu shortcut).
+  - **Spec:** §3.5, §3.6, §3.7, §4.3 (notifications).
+  - **Depends on:** T-13.
+  - **Done when:** the second launch activates the first one and exits, the Run entry appears and disappears together with the option, a notification is shown from an unpackaged build.
+  - **Check:** in one console `sandbox instance run` (prints `Primary instance.`), in a second one the same: the second prints `Primary instance activated, exiting.` and exits, the first shows `activate received`. `sandbox shell autostart on --minimized`, then `status` (`True`) and the value `TVGameMode` in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; `autostart off` removes it. `sandbox secret protect abc` and `secret unprotect <result>` return `abc`, a garbage string gives `Failed`. `sandbox shell notify setuprequired` shows a system toast. Everything listed was verified, except the visual appearance of the toast (the command returned `Success`) and a launch from an installed build (the Run entry gets the process path, in the Sandbox it is `dotnet.exe`). AUMID: the registration of the `Microsoft.Toolkit.Uwp.Notifications` library is used, the Start menu shortcut is not created (see Q-07).
 
-- [x] **T-26 ∥ Режимы неактивного дисплея из EDID** — `Platform.Display`
-  - **Зачем:** в настройках можно выбрать разрешение и частоту ТВ, даже когда ТВ сейчас не активен (решение Q-09).
-  - **Что:** чтение EDID по `monitorDevicePath` из `HKLM\SYSTEM\CurrentControlSet\Enum\DISPLAY\<id>\<instance>\Device Parameters\EDID`. Парсер EDID: Detailed Timing Descriptors базового блока и Short Video Descriptors расширения CTA-861 (таблица VIC → разрешение и частота). Для неактивного дисплея `SupportedModes` = режимы из EDID + родной режим; для активного остаётся `EnumDisplaySettingsEx`. Если EDID не прочитан, поведение как сейчас (только родной режим). Парсер живёт в `Platform.Display`, наружу видны только `VideoMode`.
-  - **ТЗ:** §4.3 (вкладка 1, «Разрешение и частота»), §5.1 шаг 3.
-  - **Зависит:** T-21.
-  - **Готово, когда:** юнит-тесты парсера на записанных EDID (монитор без CTA, ТВ 4K с VIC 117/118, повреждённая контрольная сумма), `sandbox display list --modes` при неактивном ТВ показывает режимы из EDID, выбранный так режим применяется `display apply`.
-  - **Сделано:** `Platform.Display/Edid` (`EdidParser`, `EdidBlocks`, `DetailedTiming`, `CtaExtension`, `VideoCodes`): DTD базового блока и CTA-расширения, Video Data Block и YCbCr 4:2:0 Video Data Block, прогрессивные VIC (таблица в `VideoCodes`, интерлейс пропускается), проверка заголовка и контрольных сумм (битое расширение отбрасывается, битый базовый блок даёт пустой список). `EdidRegistry` читает значение из реестра, `InactiveModes` объединяет режимы EDID с родным режимом. Новый проект `TvGameMode.Platform.Display.Tests` (net10.0-windows, `InternalsVisibleTo`), 14 тестов.
-  - **Ограничение тестов:** EDID в тестах собраны сборщиком `EdidBuilder` по формату, а не записаны с реальных мониторов. Таблица `VideoCodes` покрывает VIC 1–4, 16–19, 31–34, 41, 47, 60–64, 93–102, 114, 115, 117, 118. Остальные (включая 21:9) пропускаются.
-  - **Сценарий ручной проверки (частично):** `sandbox display list --modes` на этой машине показывает для `Mi TV` режимы до 4096x2160@60 и 720x576@50 (похоже на EDID). Не проверено: `display apply` с режимом, выбранным из EDID неактивного ТВ, и список для ТВ в состоянии «отключён от Windows» (LG, Samsung).
+- [x] **T-26 ∥ Modes of an inactive display from EDID** — `Platform.Display`
+  - **Why:** in the settings the resolution and refresh rate of the TV can be chosen even when the TV is not active right now (decision Q-09).
+  - **What:** reading EDID by `monitorDevicePath` from `HKLM\SYSTEM\CurrentControlSet\Enum\DISPLAY\<id>\<instance>\Device Parameters\EDID`. An EDID parser: the Detailed Timing Descriptors of the base block and the Short Video Descriptors of the CTA-861 extension (a VIC → resolution and refresh rate table). For an inactive display `SupportedModes` = the EDID modes + the native mode; for an active one `EnumDisplaySettingsEx` stays. If EDID could not be read, the behaviour is as now (only the native mode). The parser lives in `Platform.Display`, only `VideoMode` is visible outside.
+  - **Spec:** §4.3 (tab 1, "Resolution and refresh rate"), §5.1 step 3.
+  - **Depends on:** T-21.
+  - **Done when:** parser unit tests on recorded EDIDs (a monitor without CTA, a 4K TV with VIC 117/118, a broken checksum), `sandbox display list --modes` with an inactive TV shows the EDID modes, a mode chosen this way is applied by `display apply`.
+  - **Done:** `Platform.Display/Edid` (`EdidParser`, `EdidBlocks`, `DetailedTiming`, `CtaExtension`, `VideoCodes`): the DTDs of the base block and the CTA extension, the Video Data Block and the YCbCr 4:2:0 Video Data Block, progressive VICs (the table is in `VideoCodes`, interlaced ones are skipped), header and checksum validation (a broken extension is dropped, a broken base block gives an empty list). `EdidRegistry` reads the value from the registry, `InactiveModes` merges the EDID modes with the native mode. A new project `TvGameMode.Platform.Display.Tests` (net10.0-windows, `InternalsVisibleTo`), 14 tests.
+  - **Test limitation:** the EDIDs in the tests are assembled by the `EdidBuilder` according to the format, not recorded from real monitors. The `VideoCodes` table covers VIC 1–4, 16–19, 31–34, 41, 47, 60–64, 93–102, 114, 115, 117, 118. The others (including 21:9) are skipped.
+  - **Manual check scenario (partial):** `sandbox display list --modes` on this machine shows modes up to 4096x2160@60 and 720x576@50 for `Mi TV` (looks like EDID). Not verified: `display apply` with a mode chosen from the EDID of an inactive TV, and the list for a TV in the "disconnected from Windows" state (LG, Samsung).
 
-- [x] **T-27 ∥ Распознавание окна Big Picture** — `Platform.Steam`
-  - **Зачем:** статус `Steam: Big Picture` и закрытие BP при возврате на ПК работают на любом языке клиента и не путаются с основным окном Steam и SDL-играми (решение Q-10).
-  - **Что:** окно Big Picture = видимое окно процесса `steamwebhelper` с классом `SDL_app` и заголовком, равным локализованному названию. Название читается из `steamui/localization/steamui_<язык>-json.js` (ключ `SP_WindowTitle_BigPicture`), язык из `HKCU\Software\Valve\Steam\Language`; если файл не прочитан, используется `Steam Big Picture Mode`. Процесс `steam` из проверки окна убирается.
-  - **ТЗ:** §4.2 (статус-бар), §5.2 шаг 1.
-  - **Зависит:** T-24.
-  - **Готово, когда:** `sandbox steam status` показывает `BigPicture` при открытом BP и `Running` при открытом обычном окне Steam, на клиенте с русским и английским языком; запущенная SDL-игра в окне без рамки не даёт `BigPicture`.
-  - **Сделано:** окно Big Picture = видимое окно процесса `steamwebhelper` (процесс `steam` убран) с классом `SDL_app` (`GetClassName`) и заголовком. Заголовок: `BigPictureTitleParser` читает ключ `SP_WindowTitle_BigPicture` из `steamui/localization/steamui_<язык>-json.js` (язык из `HKCU\Software\Valve\Steam\Language`, путь от `SteamExe`), 14 тестов в новом проекте `TvGameMode.Platform.Steam.Tests`.
-  - **Отклонение от спецификации:** на клиенте Steam этой машины (язык `russian`) каталога `steamui/localization` нет, перевод лежит в `public/steamui_russian.txt` без этого ключа. Поэтому если локализованный заголовок прочитать не удалось, окно `steamwebhelper` класса `SDL_app` опознаётся по подстроке «Big Picture» без учёта регистра (`BigPictureTitleMatcher`). Вариант «заголовок = `Steam Big Picture Mode`» из первоначального решения Q-10 убран: он не опознал бы русский клиент.
-  - **Проверено:** `sandbox steam status` при открытом обычном окне Steam даёт `Running`. **Не проверено:** `BigPicture` при открытом Big Picture (команда `steam://open/bigpicture` переключила бы экран на рабочей машине) и что SDL-игра в окне без рамки не даёт `BigPicture` (отсекается процессом: игра не `steamwebhelper`).
-
----
-
-## Этап 3 — Интерфейс (WPF)
-
-Эталон внешнего вида и поведения — макет `docs/tv_game_mode.html`. ViewModel тестируются в `App.Tests`.
-
-- [x] **T-30 ∥ Тема и контролы**
-  - **Зачем:** один набор контролов по дизайн-коду. Экраны собираются из них, а не верстаются заново.
-  - **Что:** `Themes/Tokens.xaml` (цвета, радиусы, отступы, шрифты из §2). Контролы: `SegmentedControl`, `DeviceDropdown` (иконка, подпись, необязательная точка статуса, плейсхолдер `Не выбрано` янтарным, неактивный пункт с причиной), `Stepper` (неактивен на границах диапазона), `ToggleSwitch` (неактивное состояние с подсказкой), `ToastHost` (4 типа, 3,2 / 6 с), поле с ошибкой валидации. Фокус и управление с клавиатуры по §2.
-  - **ТЗ:** §2.
-  - **Зависит:** T-03.
-  - **Готово, когда:** демо-страница со всеми контролами во всех состояниях визуально совпадает с макетом, всё управляется с клавиатуры.
-
-- [x] **T-31 Окно и каркас**
-  - **Зачем:** заголовок, статус-бар и правила закрытия одинаковы для всех экранов.
-  - **Что:** `WindowChrome`, шапка (логотип, версия, индикатор геймпада, шестерёнка, свернуть, закрыть), минимальный размер 760×540, Per-Monitor V2 DPI. Статус-бар: статус координатора слева, Steam справа. Правила свернуть и закрыть по §3.4.
-  - **ТЗ:** §3.4, §4.1, §4.2 (статус-бар).
-  - **Зависит:** T-17, T-30.
-  - **Готово, когда:** закрытие ведёт себя по §3.4 при всех сочетаниях опций, окно не уменьшается меньше минимума.
-
-- [x] **T-32 Главный экран**
-  - **Зачем:** пользователь видит оба профиля, активный режим и может переключиться или записать комбинацию.
-  - **Что:** карточки ПК и ТВ (строки по §4.2, `Без изменений`, незаданные поля янтарные), баннер «Не настроено» со списком недостающего и переходом на нужную вкладку, кнопки (неактивны во время переключения и без настройки, повторное применение активного профиля). **Единый** индикатор прогресса в строке заголовка секции. Блок комбинации с записью.
-  - **ТЗ:** §4.2.
-  - **Зависит:** T-31.
-  - **Готово, когда:** тесты ViewModel на состояния «не настроено», «настроено», «переключение», «предупреждения», «запись». Внешний вид совпадает с макетом.
-
-- [x] **T-33 Настройки: каркас, черновик и вкладка «Экраны и звук»**
-  - **Зачем:** «Отмена» действительно откатывает изменения, а ошибки видны до сохранения.
-  - **Что:** `SettingsViewModel` с черновиком (неизменяемая копия `AppSettings`). Сохранить: валидация через T-11, переход на вкладку первой ошибки, запись. Отмена, «Назад» и шестерёнка: черновик отбрасывается, при изменениях показывается тост `info`. Футер скрыт на «Логах». Вкладка 1: дисплеи (запрет одного дисплея в двух ролях), профили (топология, разрешение по выбранному дисплею, HDR неактивен без поддержки, «ТВ — основной» только при extend/clone, звук, громкость, пауза), опция «устройство связи», кнопка «Обновить».
-  - **ТЗ:** §4.3 (общие правила, вкладка 1).
-  - **Зависит:** T-11, T-31.
-  - **Готово, когда:** тест «изменил всё, нажал Отмену, состояние не изменилось». Тест «невалидно: не сохранилось, открыта нужная вкладка».
-
-- [x] **T-34 ∥ Настройки: вкладка «Общие»**
-  - **Зачем:** управление Steam и поведением программы.
-  - **Что:** блок Steam (путь, «Обзор…», тумблеры), блок программы (автозапуск и зависящий от него «свёрнутым», иконка в трее и зависящее от неё «в трей при закрытии» с подсказкой, уведомления, удержание, выбор геймпада).
-  - **ТЗ:** §4.3 (вкладка 3), §3.4, §3.5.
-  - **Зависит:** T-33.
-  - **Готово, когда:** зависимые тумблеры блокируются и сбрасываются по ТЗ, это проверено тестами.
-
-- [x] **T-35 ∥ Вкладка «Логи»**
-  - **Зачем:** пользователь и поддержка видят, что произошло, и могут передать журнал.
-  - **Что:** вывод кольцевого буфера с цветом уровней, выделение текста, автопрокрутка (пауза, если пользователь прокрутил вверх), «Копировать», «Открыть папку», «Очистить» (экран и текущий файл).
-  - **ТЗ:** §4.3 (вкладка 4).
-  - **Зависит:** T-03, T-33.
-  - **Готово, когда:** 500+ строк не тормозят интерфейс, копирование даёт формат `[HH:MM:SS] [LEVEL] …`.
-
-- [x] **T-36 ∥ Трей**
-  - **Зачем:** управлять программой, когда окно скрыто.
-  - **Что:** H.NotifyIcon. Иконка «монитор» или «ТВ», анимация при переключении, подсказка. ЛКМ разворачивает окно, ПКМ открывает меню: заголовок режима, пункты с галочкой у активного, блокировка без настройки и во время переключения, «Настройки…», «Выход».
-  - **ТЗ:** §3.4, §4.4.
-  - **Зависит:** T-17, T-30.
-  - **Готово, когда:** все состояния меню совпадают с макетом, «Выход» корректно останавливает геймпад и хост.
+- [x] **T-27 ∥ Recognizing the Big Picture window** — `Platform.Steam`
+  - **Why:** the status `Steam: Big Picture` and closing BP on return to the PC work in any client language and are not confused with the main Steam window and SDL games (decision Q-10).
+  - **What:** the Big Picture window = a visible window of the `steamwebhelper` process with the class `SDL_app` and a title equal to the localized name. The name is read from `steamui/localization/steamui_<language>-json.js` (the key `SP_WindowTitle_BigPicture`), the language from `HKCU\Software\Valve\Steam\Language`; if the file could not be read, `Steam Big Picture Mode` is used. The `steam` process is removed from the window check.
+  - **Spec:** §4.2 (status bar), §5.2 step 1.
+  - **Depends on:** T-24.
+  - **Done when:** `sandbox steam status` shows `BigPicture` with BP open and `Running` with the ordinary Steam window open, on a client with Russian and English; a running SDL game in a borderless window does not give `BigPicture`.
+  - **Done:** the Big Picture window = a visible window of the `steamwebhelper` process (the `steam` process is removed) with the class `SDL_app` (`GetClassName`) and a title. Title: `BigPictureTitleParser` reads the key `SP_WindowTitle_BigPicture` from `steamui/localization/steamui_<language>-json.js` (the language from `HKCU\Software\Valve\Steam\Language`, the path from `SteamExe`), 14 tests in the new project `TvGameMode.Platform.Steam.Tests`.
+  - **Deviation from the specification:** on the Steam client of this machine (language `russian`) there is no `steamui/localization` directory, the translation lies in `public/steamui_russian.txt` without this key. So if the localized title could not be read, a `steamwebhelper` window of class `SDL_app` is recognized by the substring "Big Picture", case-insensitive (`BigPictureTitleMatcher`). The variant "title = `Steam Big Picture Mode`" from the original decision Q-10 is removed: it would not have recognized the Russian client.
+  - **Verified:** `sandbox steam status` with the ordinary Steam window open gives `Running`. **Not verified:** `BigPicture` with Big Picture open (the `steam://open/bigpicture` command would switch the screen on the working machine) and that an SDL game in a borderless window does not give `BigPicture` (it is filtered out by the process: the game is not `steamwebhelper`).
 
 ---
 
-## Этап 4 — Smart TV
+## Stage 3 — Interface (WPF)
 
-- [x] **T-40 ∥ Сеть: WoL, доступность, ARP** — `Tv.Network`
-  - **Зачем:** включить ТВ и понять, готов ли он принимать команды, не дожидаясь фиксированного таймаута.
-  - **Что:** Magic Packet ×3 с интервалом 100 мс на `255.255.255.255:9` и на широковещательный адрес подсети. Проверка доступности по TCP (порт платформы, таймаут 1 с), опрос каждые 500 мс до `bootWait`. Поиск MAC по IP через `GetIpNetTable2`.
-  - **ТЗ:** §4.3 (вкладка 2), §5.1 (шаг 1).
-  - **Зависит:** T-13.
-  - **Готово, когда:** тесты формата пакета, ожидание доступности на `FakeTimeProvider`, на реальном ТВ Sandbox будит его.
-  - **Сценарий ручной проверки (Sandbox, не выполнен: нет железа):** подкоманды `tv wake <mac> <ip>`, `tv reachable <ip> <port>`, `tv mac <ip>` (когда появятся в Sandbox) собирают `WakeOnLanSender`, `TvReachability` и `ArpMacResolver` с `UdpSender`, `TcpConnector`, `NetworkInterfaceBroadcastAddressSource`, `WindowsArpTable`, `IcmpHostPinger`. Выключить ТВ в режиме ожидания, выполнить `tv wake`, затем `tv reachable` до появления ответа (должен ответить не позже `bootWait`). `tv mac` для IP включённого ТВ должен вернуть его MAC. Проверить на кабеле и на Wi‑Fi.
+The reference for look and behaviour is the mockup `docs/tv_game_mode.html`. ViewModels are tested in `App.Tests`.
 
-- [x] **T-41 ∥ Поиск ТВ и смена IP** — `Tv.Network`
-  - **Зачем:** пользователю не нужно искать IP вручную, а смена IP по DHCP не ломает переключение.
-  - **Что:** SSDP `M-SEARCH` (3 с) и mDNS (`_androidtvremote2._tcp`, `_googlecast._tcp`) одновременно, общий таймаут 4 с. Определение платформы, имени и UUID. Повторный поиск по UUID или MAC, если ТВ не отвечает по сохранённому IP, обновление конфига с `WARN`.
-  - **ТЗ:** §4.3 (вкладка 2), §6 (смена IP).
-  - **Зависит:** T-13, T-40.
-  - **Готово, когда:** парсер тестируется на записанных ответах LG, Samsung и Android, на реальной сети ТВ находится.
-  - **Сделано:** `TvDiscoveryService` (`ITvDiscovery`) параллельно запускает `SsdpScanner` (окно 3 с плюс описание устройства до 1 с) и `MdnsScanner` (окно 4 с), поддержка mDNS написана без сторонних пакетов (Makaretu.Dns.Multicast не обновлялся с 2019 года). `TvAddressRelocator.TryRelocateAsync` ищет ТВ по UUID, затем по MAC, обновляет IP в конфиге через `ISettingsStore`, переносит ключ сопряжения на новую пару «платформа + IP» и пишет `WARN`. Вызвать его должен App, когда ТВ не отвечает по сохранённому IP (T-50).
-  - **Исправление после проверки на железе (Xiaomi Mi TV):** поиск ничего не находил, потому что запрос уходил с одного «по умолчанию» сетевого адаптера, а на машине есть ZeroTier, OpenVPN и виртуальные Wi-Fi. Теперь `UdpDatagramExchange` шлёт запрос с каждого активного IPv4-адаптера с поддержкой multicast и объединяет ответы. SSDP-ответ Android TV (`SERVER: ... Chromecast/...`) классифицируется как Android. Ответ с реального ТВ записан в `RecordedSsdp.ChromecastAndroidTvResponse`. `sandbox tv discover` находит ТВ: `192.168.31.190 Android online=True` и MAC из ARP.
-  - **Ограничение тестов:** сообщения SSDP и mDNS в тестах собраны вручную по формату протоколов (LG, Samsung, Android TV, Chromecast), а не записаны с реальных устройств. Перед закрытием T-50 заменить их записями с живых ТВ.
-  - **Сценарий ручной проверки (Sandbox, не выполнен: нет железа):** подкоманды `tv discover` (список карточек: имя, IP, платформа, UUID) и `tv find <uuid|mac>` (поиск по сохранённым признакам). Включённый LG, Samsung и Android TV должны появиться в списке за 4 с. Затем сменить IP ТВ в DHCP-резерве роутера и убедиться, что `tv find` возвращает новый адрес.
+- [x] **T-30 ∥ Theme and controls**
+  - **Why:** one set of controls following the design code. Screens are assembled from them, not laid out again.
+  - **What:** `Themes/Tokens.xaml` (colors, radii, spacing, fonts from §2). Controls: `SegmentedControl`, `DeviceDropdown` (icon, caption, an optional status dot, an amber `Not selected` placeholder, a disabled item with a reason), `Stepper` (disabled at the range edges), `ToggleSwitch` (a disabled state with a hint), `ToastHost` (4 types, 3.2 / 6 s), a field with a validation error. Focus and keyboard control per §2.
+  - **Spec:** §2.
+  - **Depends on:** T-03.
+  - **Done when:** a demo page with all controls in all states visually matches the mockup, everything is controlled from the keyboard.
+
+- [x] **T-31 Window and shell**
+  - **Why:** the title bar, the status bar and the closing rules are the same for all screens.
+  - **What:** `WindowChrome`, the header (logo, version, gamepad indicator, gear, minimize, close), minimum size 760×540, Per-Monitor V2 DPI. Status bar: the coordinator status on the left, Steam on the right. Minimize and close rules per §3.4.
+  - **Spec:** §3.4, §4.1, §4.2 (status bar).
+  - **Depends on:** T-17, T-30.
+  - **Done when:** closing behaves per §3.4 with all combinations of options, the window does not shrink below the minimum.
+
+- [x] **T-32 Main screen**
+  - **Why:** the user sees both profiles and the active mode and can switch or record a combination.
+  - **What:** PC and TV cards (rows per §4.2, `Unchanged`, unset fields amber), the "Not configured" banner with a list of what is missing and a jump to the right tab, buttons (disabled during a switch and without configuration, reapplying the active profile). A **single** progress indicator in the section heading row. The combination block with recording.
+  - **Spec:** §4.2.
+  - **Depends on:** T-31.
+  - **Done when:** ViewModel tests for the states "not configured", "configured", "switching", "warnings", "recording". The look matches the mockup.
+
+- [x] **T-33 Settings: shell, draft and the "Screens and audio" tab**
+  - **Why:** "Cancel" really rolls changes back, and errors are visible before saving.
+  - **What:** `SettingsViewModel` with a draft (an immutable copy of `AppSettings`). Save: validation through T-11, a jump to the tab of the first error, writing. Cancel, "Back" and the gear: the draft is discarded, an `info` toast is shown if there were changes. The footer is hidden on "Logs". Tab 1: displays (a ban on one display in two roles), profiles (topology, resolution for the selected display, HDR disabled without support, "TV is primary" only for extend/clone, audio, volume, pause), the "communications device" option, the "Refresh" button.
+  - **Spec:** §4.3 (general rules, tab 1).
+  - **Depends on:** T-11, T-31.
+  - **Done when:** a test "changed everything, pressed Cancel, the state did not change". A test "invalid: not saved, the right tab is open".
+
+- [x] **T-34 ∥ Settings: the "General" tab**
+  - **Why:** control of Steam and of the app behaviour.
+  - **What:** the Steam block (path, "Browse…", toggles), the application block (autostart and the "minimized" toggle that depends on it, the tray icon and the "to tray on close" toggle that depends on it with a hint, notifications, hold, gamepad choice).
+  - **Spec:** §4.3 (tab 3), §3.4, §3.5.
+  - **Depends on:** T-33.
+  - **Done when:** dependent toggles are blocked and reset per the spec, verified by tests.
+
+- [x] **T-35 ∥ The "Logs" tab**
+  - **Why:** the user and the support see what happened and can hand over the log.
+  - **What:** output of the ring buffer with level colors, text selection, auto-scroll (paused if the user scrolled up), "Copy", "Open folder", "Clear" (the screen and the current file).
+  - **Spec:** §4.3 (tab 4).
+  - **Depends on:** T-03, T-33.
+  - **Done when:** 500+ lines do not slow the interface down, copying gives the format `[HH:MM:SS] [LEVEL] …`.
+
+- [x] **T-36 ∥ Tray**
+  - **Why:** to control the app when the window is hidden.
+  - **What:** H.NotifyIcon. A "monitor" or "TV" icon, animation during a switch, a tooltip. A left click restores the window, a right click opens the menu: the mode header, items with a check mark on the active one, blocking without configuration and during a switch, "Settings…", "Exit".
+  - **Spec:** §3.4, §4.4.
+  - **Depends on:** T-17, T-30.
+  - **Done when:** all menu states match the mockup, "Exit" correctly stops the gamepad and the host.
+
+---
+
+## Stage 4 — Smart TV
+
+- [x] **T-40 ∥ Network: WoL, reachability, ARP** — `Tv.Network`
+  - **Why:** to turn the TV on and understand whether it is ready to accept commands, without waiting for a fixed timeout.
+  - **What:** a Magic Packet ×3 with a 100 ms interval to `255.255.255.255:9` and to the subnet broadcast address. A TCP reachability check (the platform port, timeout 1 s), polling every 500 ms up to `bootWait`. MAC lookup by IP through `GetIpNetTable2`.
+  - **Spec:** §4.3 (tab 2), §5.1 (step 1).
+  - **Depends on:** T-13.
+  - **Done when:** packet format tests, reachability waiting on `FakeTimeProvider`, on a real TV the Sandbox wakes it.
+  - **Manual check scenario (Sandbox, not performed: no hardware):** the subcommands `tv wake <mac> <ip>`, `tv reachable <ip> <port>`, `tv mac <ip>` (when they appear in the Sandbox) assemble `WakeOnLanSender`, `TvReachability` and `ArpMacResolver` with `UdpSender`, `TcpConnector`, `NetworkInterfaceBroadcastAddressSource`, `WindowsArpTable`, `IcmpHostPinger`. Turn the TV off into standby, run `tv wake`, then `tv reachable` until an answer appears (it must answer no later than `bootWait`). `tv mac` for the IP of a running TV must return its MAC. Check over a cable and over Wi‑Fi.
+
+- [x] **T-41 ∥ TV discovery and IP change** — `Tv.Network`
+  - **Why:** the user does not have to look for the IP manually, and an IP change by DHCP does not break switching.
+  - **What:** SSDP `M-SEARCH` (3 s) and mDNS (`_androidtvremote2._tcp`, `_googlecast._tcp`) at the same time, a common timeout of 4 s. Determining the platform, name and UUID. A repeated search by UUID or MAC if the TV does not answer at the saved IP, updating the config with `WARN`.
+  - **Spec:** §4.3 (tab 2), §6 (IP change).
+  - **Depends on:** T-13, T-40.
+  - **Done when:** the parser is tested on recorded LG, Samsung and Android answers, on a real network the TV is found.
+  - **Done:** `TvDiscoveryService` (`ITvDiscovery`) runs `SsdpScanner` (a 3 s window plus a device description of up to 1 s) and `MdnsScanner` (a 4 s window) in parallel, the mDNS support is written without third-party packages (Makaretu.Dns.Multicast has not been updated since 2019). `TvAddressRelocator.TryRelocateAsync` looks for the TV by UUID, then by MAC, updates the IP in the config through `ISettingsStore`, moves the pairing key to the new pair "platform + IP" and writes `WARN`. It must be called by App when the TV does not answer at the saved IP (T-50).
+  - **Fix after checking on hardware (Xiaomi Mi TV):** the search found nothing because the request went out from one "default" network adapter, while the machine has ZeroTier, OpenVPN and virtual Wi-Fi. Now `UdpDatagramExchange` sends the request from every active IPv4 adapter with multicast support and merges the answers. The SSDP answer of an Android TV (`SERVER: ... Chromecast/...`) is classified as Android. The answer from the real TV is recorded in `RecordedSsdp.ChromecastAndroidTvResponse`. `sandbox tv discover` finds the TV: `192.168.31.190 Android online=True` and the MAC from ARP.
+  - **Test limitation:** the SSDP and mDNS messages in the tests are assembled by hand according to the protocol formats (LG, Samsung, Android TV, Chromecast), not recorded from real devices. Before closing T-50 replace them with recordings from live TVs.
+  - **Manual check scenario (Sandbox, not performed: no hardware):** the subcommands `tv discover` (a list of cards: name, IP, platform, UUID) and `tv find <uuid|mac>` (a search by saved attributes). A running LG, Samsung and Android TV must appear in the list within 4 s. Then change the TV IP in the router's DHCP reservation and make sure `tv find` returns the new address.
 
 - [x] **T-42 ∥ LG webOS** — `Tv.WebOs`
-  - **Зачем:** самая частая платформа для игр на ТВ.
-  - **Что:** `wss://<ip>:3001` (доверие к самоподписанному сертификату только для этого IP), регистрация с ожиданием подтверждения до 30 с, сохранение `client-key` через `Secret`, `ssap://tv/switchInput`, `ssap://system/turnOff`. Отклонённый ключ сбрасывает сопряжение.
-  - **ТЗ:** §7.1, §6.
-  - **Зависит:** T-13.
-  - **Готово, когда:** тесты на записанных SSAP-сообщениях (успех, отказ, таймаут, недействительный ключ), на реальном LG вход переключается.
-  - **Сделано:** общая абстракция `ITvWebSocket` и `ITvWebSocketConnector` лежит в `Tv.Network` (её используют webOS и Tizen), поэтому `Tv.WebOs` и `Tv.Tizen` ссылаются на `Tv.Network`. Доверие к самоподписанному сертификату действует только для соединения, открытого на IP ТВ (`SelfSignedCertificateTrust`). Регистрация платформы: `WebOsControllerFactory : IPlatformControllerFactory`, выбор по `TvPlatform` делает `TvControllerFactory` из `Core`.
-  - **Сценарий ручной проверки (Sandbox, не выполнен: нет железа):** подкоманды `tv pair webos <ip>` (подтвердить запрос на ТВ в течение 30 с, получить ключ), `tv input webos <ip> <hdmi> --key <key>`, `tv off webos <ip> --key <key>`. Проверить: переключение входа, выключение, отказ в запросе, неверный ключ (ожидается `PairingKeyInvalid`). Манифест регистрации не подписан, набор разрешений нужно подтвердить на реальном LG (Q-05).
+  - **Why:** the most common platform for gaming on a TV.
+  - **What:** `wss://<ip>:3001` (trust in the self-signed certificate for this IP only), registration with waiting for confirmation up to 30 s, saving the `client-key` through `Secret`, `ssap://tv/switchInput`, `ssap://system/turnOff`. A rejected key resets the pairing.
+  - **Spec:** §7.1, §6.
+  - **Depends on:** T-13.
+  - **Done when:** tests on recorded SSAP messages (success, refusal, timeout, an invalid key), on a real LG the input switches.
+  - **Done:** the common abstraction `ITvWebSocket` and `ITvWebSocketConnector` lies in `Tv.Network` (webOS and Tizen use it), so `Tv.WebOs` and `Tv.Tizen` reference `Tv.Network`. Trust in the self-signed certificate applies only to a connection opened to the TV IP (`SelfSignedCertificateTrust`). Platform registration: `WebOsControllerFactory : IPlatformControllerFactory`, the choice by `TvPlatform` is made by `TvControllerFactory` from `Core`.
+  - **Manual check scenario (Sandbox, not performed: no hardware):** the subcommands `tv pair webos <ip>` (confirm the request on the TV within 30 s, get a key), `tv input webos <ip> <hdmi> --key <key>`, `tv off webos <ip> --key <key>`. Check: input switching, power off, a refused request, a wrong key (`PairingKeyInvalid` is expected). The registration manifest is not signed, the set of permissions must be confirmed on a real LG (Q-05).
 
 - [x] **T-43 ∥ Samsung Tizen** — `Tv.Tizen`
-  - **Зачем:** вторая по популярности платформа.
-  - **Что:** `wss://<ip>:8002/api/v2/channels/samsung.remote.control`, получение токена, `KEY_HDMI1..4`, определение моделей только с `KEY_HDMI` (тогда прямой выбор недоступен и в тесте показывается сообщение), `KEY_POWER`.
-  - **ТЗ:** §7.2, §6.
-  - **Зависит:** T-13.
-  - **Готово, когда:** тесты на записанных сообщениях, ограничение модели отражается в типизированном результате.
-  - **Сделано:** модель определяется по `device.modelName` из `http://<ip>:8001/api/v2/` (`DeviceInfoInputCapability`). Для моделей из `TizenModelRules` смена входа возвращает `StepResult.Warning(TvDirectInputUnsupported)` и ничего не отправляет. Список таких моделей пока пуст, см. Q-06. Без сохранённого токена команды сразу возвращают `PairingKeyInvalid`.
-  - **Сценарий ручной проверки (Sandbox, не выполнен: нет железа):** `tv pair tizen <ip>` (разрешить запрос на ТВ, получить токен), `tv input tizen <ip> <hdmi> --key <token>`, `tv off tizen <ip> --key <token>`. Проверить: переключение на HDMI 1..4, выключение, отказ в запросе, неверный токен. Если прямой вход не работает, записать `modelName` ТВ из `http://<ip>:8001/api/v2/` в ответ на Q-06.
+  - **Why:** the second most popular platform.
+  - **What:** `wss://<ip>:8002/api/v2/channels/samsung.remote.control`, getting a token, `KEY_HDMI1..4`, detecting models with only `KEY_HDMI` (then direct selection is unavailable and a message is shown in the test), `KEY_POWER`.
+  - **Spec:** §7.2, §6.
+  - **Depends on:** T-13.
+  - **Done when:** tests on recorded messages, the model limitation is reflected in a typed result.
+  - **Done:** the model is determined by `device.modelName` from `http://<ip>:8001/api/v2/` (`DeviceInfoInputCapability`). For the models from `TizenModelRules` the input change returns `StepResult.Warning(TvDirectInputUnsupported)` and sends nothing. The list of such models is empty for now, see Q-06. Without a saved token the commands return `PairingKeyInvalid` at once.
+  - **Manual check scenario (Sandbox, not performed: no hardware):** `tv pair tizen <ip>` (allow the request on the TV, get a token), `tv input tizen <ip> <hdmi> --key <token>`, `tv off tizen <ip> --key <token>`. Check: switching to HDMI 1..4, power off, a refused request, a wrong token. If direct input does not work, write the TV `modelName` from `http://<ip>:8001/api/v2/` into the answer to Q-06.
 
 - [x] **T-44 ∥ Android TV (ADB)** — `Tv.AndroidAdb`
-  - **Зачем:** поддержать Android TV и Google TV, где нет сетевого API для смены входа.
-  - **Что:** загрузка Platform-Tools с `dl.google.com` после показа лицензии (или указание своего `adb.exe`), `ADB_VENDOR_KEYS` в `%APPDATA%\TVGameMode\adb\`. `pair <ip>:<pairPort> <code>` (только при заданном коде), `connect <ip>:<connectPort>`, `KEYCODE_TV_INPUT_HDMI_1..4`, `KEYCODE_WAKEUP`, `KEYCODE_SLEEP`. Код маскируется в логах. Процесс `adb` запускается через абстракцию для тестов.
-  - **ТЗ:** §7.3, §6.
-  - **Зависит:** T-13.
-  - **Готово, когда:** тесты на фейковом раннере процессов (успех, неверный код, нет adb), код не попадает в лог, на реальном ТВ сопряжение проходит.
-  - **Сделано:** `IProcessRunner` (реализация `SystemProcessRunner`), `AdbCommandFactory` добавляет `ADB_VENDOR_KEYS`, `AdbCommandRunner` пишет в лог команду с маскированным кодом и маскирует код в выводе. `PlatformToolsInstaller` скачивает архив с `dl.google.com` и распаковывает в `<данные>\adb\platform-tools\`; лицензию показывает UI до вызова установки (`PlatformToolsSource.LicenseUrl`). `AdbPower.WakeUpAsync` отправляет `KEYCODE_WAKEUP`, но порта для включения кроме `IWakeOnLan` нет (Q-07). Успешное сопряжение возвращает `PairingGrant(null)`, статус «Авторизован» вычисляет T-45.
-  - **Сценарий ручной проверки (Sandbox, не выполнен: нет железа):** `tv adb install` (после показа лицензии), `tv adb pair <ip> <pairPort> <code> [connectPort]`, `tv adb connect <ip> [connectPort]`, `tv input android <ip> <hdmi>`, `tv off android <ip>`. Включить на Android TV «Отладку по Wi‑Fi», выполнить `pair`, затем `input`: вход должен смениться; `off` переводит ТВ в сон. Проверить неверный код (ошибка, код нигде в логе не виден) и старый ТВ без кода (только `connect`, подтверждение на экране ТВ).
+  - **Why:** to support Android TV and Google TV, which have no network API for changing the input.
+  - **What:** downloading Platform-Tools from `dl.google.com` after showing the license (or specifying your own `adb.exe`), `ADB_VENDOR_KEYS` in `%APPDATA%\TVGameMode\adb\`. `pair <ip>:<pairPort> <code>` (only when a code is set), `connect <ip>:<connectPort>`, `KEYCODE_TV_INPUT_HDMI_1..4`, `KEYCODE_WAKEUP`, `KEYCODE_SLEEP`. The code is masked in the logs. The `adb` process is started through an abstraction for tests.
+  - **Spec:** §7.3, §6.
+  - **Depends on:** T-13.
+  - **Done when:** tests on a fake process runner (success, a wrong code, no adb), the code does not reach the log, on a real TV pairing succeeds.
+  - **Done:** `IProcessRunner` (the implementation `SystemProcessRunner`), `AdbCommandFactory` adds `ADB_VENDOR_KEYS`, `AdbCommandRunner` writes the command with a masked code to the log and masks the code in the output. `PlatformToolsInstaller` downloads the archive from `dl.google.com` and unpacks it into `<data>\adb\platform-tools\`; the UI shows the license before the install call (`PlatformToolsSource.LicenseUrl`). `AdbPower.WakeUpAsync` sends `KEYCODE_WAKEUP`, but there is no port for turning on other than `IWakeOnLan` (Q-07). A successful pairing returns `PairingGrant(null)`, the "Authorized" status is computed by T-45.
+  - **Manual check scenario (Sandbox, not performed: no hardware):** `tv adb install` (after showing the license), `tv adb pair <ip> <pairPort> <code> [connectPort]`, `tv adb connect <ip> [connectPort]`, `tv input android <ip> <hdmi>`, `tv off android <ip>`. Enable "Wireless debugging" on the Android TV, run `pair`, then `input`: the input must change; `off` puts the TV to sleep. Check a wrong code (an error, the code is not visible anywhere in the log) and an old TV without a code (only `connect`, a confirmation on the TV screen).
 
-- [x] **T-45 Вкладка «Умный ТВ»**
-  - **Зачем:** пользователь настраивает и проверяет ТВ из интерфейса.
-  - **Что:** главный тумблер, «Найти ТВ» (подсказка до первого поиска), карточки, IP и MAC с валидацией и подсказкой о MAC, «Ждать загрузки ТВ», HDMI без точек статуса, «Выключать ТВ на ПК», платформа и блок сопряжения для каждой платформы (ADB: два порта и код, ввод только цифр). Тесты используют черновик. Результат сопряжения сохраняется сразу. Смена IP сбрасывает выбор и статус сопряжения.
-  - **ТЗ:** §4.3 (вкладка 2).
-  - **Зависит:** T-33, T-40–T-44.
-  - **Готово, когда:** поведение совпадает с макетом, тесты ViewModel покрывают валидацию ADB и сброс сопряжения при смене IP.
-  - **Сделано:** `SmartTvViewModel` (поля) с частями `TvDiscoveryViewModel`, `TvPairingViewModel`, `TvTestsViewModel`; правки черновика и проверка полей через `TvDraft` поверх `SettingsDraftSession` (новые `Update` с вводом, `UpdateInput`, `ReplaceIssues`), валидация переиспользует правила `Core`. Результат сопряжения пишется в `Pairings` сразу; для ADB без секрета сохраняется маркер `AdbAuthorization.Granted`, после успеха порт сопряжения и код очищаются. Статус сопряжения вычисляется по паре «платформа + IP», поэтому смена IP или платформы сбрасывает его без отдельного кода. Тексты «ТВ <IP>» берутся из `TvDisplayName`. До T-50 поиск ТВ в App отдаёт демо-данные (`PlaceholderTvDiscovery`).
-  - **Сценарий ручной проверки (не выполнен: вид не сверен с макетом глазами):** открыть настройки → «Умный ТВ», включить тумблер, нажать «Найти ТВ», выбрать карточку, переключить платформы и сверить блок сопряжения с макетом; в ADB-полях не вводятся нецифровые символы.
+- [x] **T-45 The "Smart TV" tab**
+  - **Why:** the user sets up and checks the TV from the interface.
+  - **What:** the main toggle, "Find TV" (a hint before the first search), cards, IP and MAC with validation and a MAC hint, "Wait for the TV to boot", HDMI without status dots, "Turn the TV off on PC", the platform and a pairing block for each platform (ADB: two ports and a code, digits-only input). The tests use the draft. The pairing result is saved at once. An IP change resets the selection and the pairing status.
+  - **Spec:** §4.3 (tab 2).
+  - **Depends on:** T-33, T-40–T-44.
+  - **Done when:** the behaviour matches the mockup, ViewModel tests cover ADB validation and the pairing reset on an IP change.
+  - **Done:** `SmartTvViewModel` (fields) with the parts `TvDiscoveryViewModel`, `TvPairingViewModel`, `TvTestsViewModel`; draft edits and field checks through `TvDraft` on top of `SettingsDraftSession` (new `Update` with input, `UpdateInput`, `ReplaceIssues`), validation reuses the `Core` rules. The pairing result is written to `Pairings` at once; for ADB without a secret the marker `AdbAuthorization.Granted` is saved, after a success the pairing port and the code are cleared. The pairing status is computed by the pair "platform + IP", so a change of IP or platform resets it without separate code. The "TV <IP>" texts come from `TvDisplayName`. Until T-50 the TV search in App returned demo data (`PlaceholderTvDiscovery`).
+  - **Manual check scenario (not performed: the look was not compared with the mockup by eye):** open the settings → "Smart TV", turn the toggle on, press "Find TV", choose a card, switch platforms and compare the pairing block with the mockup; non-digit characters cannot be typed into the ADB fields.
 
-- [x] **T-46 Пробуждение Android TV и свой `adb.exe`**
-  - **Зачем:** Android TV в сетевом ожидании включается при переключении на ТВ, а пользователь с установленным Platform-Tools не скачивает их повторно (решение Q-07).
-  - **Что:** `Core`: необязательный путь `adb.exe` в `AdbSettings` (`smartTv.adb.path`, `null` — скачанная копия), значение по умолчанию в `Defaults`, валидация «файл существует». Узкий порт `ITvWakeUp` в `ITvController`: Android — `KEYCODE_WAKEUP` (`AdbPower.WakeUpAsync` переносится в реализацию порта), webOS и Tizen — реализация без действия. Шаг pipeline ТВ «пробуждение» после успешной проверки доступности и до смены HDMI, ошибка даёт `WARN`. `Tv.AndroidAdb` берёт путь к `adb.exe` из настроек. UI: кнопка «Указать adb.exe…» в диалоге загрузки Platform-Tools (делается вместе с T-45 или после неё).
-  - **ТЗ:** §3.7, §5.1 шаг 1, §6 (`adb.exe` не установлен), §7.3.
-  - **Зависит:** T-44, T-14.
-  - **Готово, когда:** тесты pipeline: доступный Android TV получает пробуждение до смены HDMI, ошибка пробуждения даёт `CompletedWithWarnings`; тест валидации пути; тест на фейковом раннере, что команды идут через указанный `adb.exe`. Круговая запись конфига сохраняет путь.
-  - **Сделано:** `AdbSettings.Path` (`Defaults.AdbPath = null`), поле в конфиге `smartTv.adb.path`, `AdbPathRule` и `SettingsField.AdbPath` (вкладка «Умный ТВ»). Порт `ITvWakeUp` в `ITvController`: `AdbWakeUp` (Android), `NoWakeUp` (webOS, Tizen). Шаг `WakeTvStep` между `EnsureTvAwake` и `SwitchTvInput`, он пропускается, если ТВ не ответил. Путь к `adb.exe` берётся из `TvConnection.Settings` и передаётся через `AdbDevice.Executable`, поэтому сопряжение использует путь из несохранённого черновика. В UI вместо диалога загрузки Platform-Tools (его ещё нет) поле пути и кнопка «Указать adb.exe…» в блоке сопряжения Android. Тесты, считающие порядковые номера таймеров и шагов (`AdvanceWhenTimerCreatedAsync`, счётчик «шаг N из M»), сдвинуты на один шаг.
+- [x] **T-46 Waking an Android TV and a custom `adb.exe`**
+  - **Why:** an Android TV in network standby turns on when switching to the TV, and a user who has Platform-Tools installed does not download them again (decision Q-07).
+  - **What:** `Core`: an optional `adb.exe` path in `AdbSettings` (`smartTv.adb.path`, `null` means the downloaded copy), a default in `Defaults`, validation "the file exists". A narrow `ITvWakeUp` port in `ITvController`: Android — `KEYCODE_WAKEUP` (`AdbPower.WakeUpAsync` moves into the port implementation), webOS and Tizen — an implementation that does nothing. A TV pipeline "wake up" step after a successful reachability check and before the HDMI change, an error gives `WARN`. `Tv.AndroidAdb` takes the path to `adb.exe` from the settings. UI: an "Specify adb.exe…" button in the Platform-Tools download dialog (done together with T-45 or after it).
+  - **Spec:** §3.7, §5.1 step 1, §6 (`adb.exe` is not installed), §7.3.
+  - **Depends on:** T-44, T-14.
+  - **Done when:** pipeline tests: a reachable Android TV gets the wake up before the HDMI change, a wake up error gives `CompletedWithWarnings`; a path validation test; a test on a fake runner that commands go through the specified `adb.exe`. A config round trip keeps the path.
+  - **Done:** `AdbSettings.Path` (`Defaults.AdbPath = null`), the config field `smartTv.adb.path`, `AdbPathRule` and `SettingsField.AdbPath` ("Smart TV" tab). The `ITvWakeUp` port in `ITvController`: `AdbWakeUp` (Android), `NoWakeUp` (webOS, Tizen). The `WakeTvStep` step between `EnsureTvAwake` and `SwitchTvInput`, it is skipped if the TV did not answer. The path to `adb.exe` is taken from `TvConnection.Settings` and passed through `AdbDevice.Executable`, so pairing uses the path from an unsaved draft. In the UI, instead of the Platform-Tools download dialog (which did not exist yet), a path field and an "Specify adb.exe…" button in the Android pairing block. The tests that count timer and step ordinals (`AdvanceWhenTimerCreatedAsync`, the "step N of M" counter) are shifted by one step.
 
-- [x] **T-47 ∥ Транспортные порты ТВ в `Core`**
-  - **Зачем:** `Tv.WebOs` и `Tv.Tizen` не зависят от другого адаптера (`Tv.Network`), как требует `CLAUDE.md` (решение Q-12).
-  - **Что:** `ITvWebSocket`, `ITvWebSocketConnector` и `ITextHttpClient` переносятся в `TvGameMode.Core.Ports`. Реализации остаются в `Tv.Network` и регистрируются в DI `App` и Sandbox. Ссылки на проект `Tv.Network` из `Tv.WebOs` и `Tv.Tizen` удаляются.
-  - **ТЗ:** §1 (модули и направление зависимостей).
-  - **Зависит:** T-42, T-43.
-  - **Готово, когда:** в `.csproj` `Tv.WebOs` и `Tv.Tizen` есть только ссылка на `Core`, сборка и тесты зелёные, Sandbox-команды `tv pair|input|off` для webOS и Tizen собираются из DI.
-  - **Сделано:** три интерфейса лежат в `Core.Ports`, `Tv.WebOs` и `Tv.Tizen` ссылаются только на `Core`. Реализации (`ClientWebSocketConnector`, `HttpTextClient`) остались в `Tv.Network`. Контрактный тест портов потребовал фейки в `Core.Tests` (`FakeTvWebSocket`, `FakeTvWebSocketConnector`, `FakeTextHttpClient`).
+- [x] **T-47 ∥ TV transport ports in `Core`**
+  - **Why:** `Tv.WebOs` and `Tv.Tizen` do not depend on another adapter (`Tv.Network`), as `CLAUDE.md` requires (decision Q-12).
+  - **What:** `ITvWebSocket`, `ITvWebSocketConnector` and `ITextHttpClient` move into `TvGameMode.Core.Ports`. The implementations stay in `Tv.Network` and are registered in the DI of `App` and the Sandbox. The references to the `Tv.Network` project from `Tv.WebOs` and `Tv.Tizen` are removed.
+  - **Spec:** §1 (modules and dependency direction).
+  - **Depends on:** T-42, T-43.
+  - **Done when:** the `.csproj` of `Tv.WebOs` and `Tv.Tizen` contain only a reference to `Core`, the build and tests are green, the Sandbox commands `tv pair|input|off` for webOS and Tizen are assembled from DI.
+  - **Done:** the three interfaces lie in `Core.Ports`, `Tv.WebOs` and `Tv.Tizen` reference only `Core`. The implementations (`ClientWebSocketConnector`, `HttpTextClient`) stayed in `Tv.Network`. The port contract test required fakes in `Core.Tests` (`FakeTvWebSocket`, `FakeTvWebSocketConnector`, `FakeTextHttpClient`).
 
-- [x] **T-48 ∥ Имя найденного ТВ без подстановки IP**
-  - **Зачем:** текст «ТВ <IP>» формируется в UI из `.resx`, а карточка не показывает IP дважды (решение Q-08).
-  - **Что:** `DiscoveredTv.Name` становится `string?`: `null`, если у ТВ нет `friendlyName`. Парсеры SSDP и mDNS больше не подставляют IP. ViewModel вкладки «Умный ТВ» показывает «ТВ <IP>» из `Strings.resx` для карточки без имени и при ручной смене IP.
-  - **ТЗ:** §4.3 (вкладка 2).
-  - **Зависит:** T-41.
-  - **Готово, когда:** тесты парсеров на ответе без `friendlyName` дают `null`; тест ViewModel (в T-45 или после неё) проверяет подстановку «ТВ <IP>».
-  - **Сделано:** `DiscoveredTv.Name` — `string?`; SSDP больше не подставляет IP (mDNS по-прежнему берёт имя из `fn` или метки экземпляра, это настоящее имя из DNS). «ТВ <IP>» формирует `TvDisplayName` из `Strings.resx` для карточки, подзаголовка профиля на главном экране и заголовка меню трея.
-
----
-
-## Этап 5 — Интеграция
-
-- [ ] **T-50 Сквозная сборка и проверка на железе**
-  - **Зачем:** убедиться, что части работают вместе на реальном стенде, а не только на фейках.
-  - **Что:** регистрация всех адаптеров в DI. Старт: загрузка конфига, определение режима, запуск геймпада, трея и опроса Steam. Режим `--minimized`. Повторное определение режима при `WM_DISPLAYCHANGE`. Прогон основного сценария ПК → ТВ → ПК.
-  - **ТЗ:** §3, §5.
-  - **Зависит:** этапы 2, 3. Этап 4 для сценариев с ТВ.
-  - **Готово, когда:** критерии приёмки 2–4 из §9 выполняются на стенде.
-  - **Сделано (не закрыта):** все заглушки `Placeholder*` и демо-данные удалены, приложение собирается на реальных адаптерах: `PlatformRegistration` (Display, Audio, Gamepad, Steam, Shell) и новые `Add*Tv` в `Tv.Network`, `Tv.WebOs`, `Tv.Tizen`, `Tv.AndroidAdb`; `TvControllerFactory` собирает контроллеры всех платформ. Единственный экземпляр (`ISingleInstance`): второй запуск передаёт `activate` и завершается, первый показывает окно. `--minimized`: с иконкой в трее окно не создаётся на экране, без неё окно сворачивается в панель задач (`StartupModes`, 5 тестов). Релокация ТВ при смене IP: шаг `RelocateTvStep` после `EnsureTvAwake`, если ТВ не ответил (в том числе после Wake-on-LAN), ищет его по UUID или MAC (`TvAddressRelocator` как порт `ITvAddressRelocator`), обновляет конфиг с `WARN`, переносит ключ сопряжения и дальше работает по новому адресу (6 тестов). Проверено вручную на этой машине: приложение стартует на реальных адаптерах без ошибок в журнале, `--minimized` без окна, второй запуск открывает окно первого.
-  - **Не проверено (нужен стенд):** прогон ПК → ТВ → ПК на реальных дисплеях (не запускался намеренно: переключит экраны на рабочей машине), геймпад и комбинация, пробуждение и смена HDMI на Xiaomi по ADB, `WM_DISPLAYCHANGE`, реальные ответы SSDP и mDNS. Сценарий: подключить Android TV, включить «Отладку по Wi-Fi», выполнить сопряжение во вкладке «Умный ТВ», задать профиль ТВ, нажать «Режим ТВ» и обратно «Режим ПК».
-
-- [x] **T-51 Аудит краевых случаев**
-  - **Зачем:** каждая строка §6 проверена, а не предположена.
-  - **Что:** таблица «строка §6 → автотест или ручной сценарий → результат» в `docs/edge-cases.md`. Недостающие тесты дописываются, найденные дефекты оформляются задачами в этом файле.
-  - **ТЗ:** §6.
-  - **Зависит:** T-50.
-  - **Готово, когда:** все строки §6 имеют статус «проверено».
-  - **Сделано:** `docs/edge-cases.md`: все 19 строк §6 с тестами или ручным сценарием и статусом. Найдено и исправлено четыре дефекта (сопряжение не сбрасывалось при отказе ключа, нет `INFO` при смене раскладки экранов, нет кнопки в тосте про `steam.exe`, нет загрузки Platform-Tools). Последние два закрыты задачами T-55 и T-56. Строки, помеченные «проверено на фейках», на железе не проверялись (стенд: только Android TV). 
-
-- [ ] **T-52 Управление окном с геймпада (P2)**
-  - **Зачем:** с дивана можно настроить программу без мыши.
-  - **Что:** когда окно в фокусе, D-pad и стик двигают фокус, `A` активирует, `B` — «назад» или закрыть дропдаун, `LB`/`RB` переключают вкладки. Глобальная комбинация при этом работает как обычно.
-  - **ТЗ:** §2.
-  - **Зависит:** T-23, T-33.
-  - **Готово, когда:** все экраны проходятся только с геймпада.
-
-- [ ] **T-53 Нефункциональные требования**
-  - **Зачем:** программа живёт в фоне постоянно и не должна быть заметна по ресурсам.
-  - **Что:** замеры по §8 (время переключения, задержка комбинации, ЦП и ОЗУ в простое, холодный старт, DPI 100–200%), оптимизация узких мест, результаты в `docs/performance.md`.
-  - **ТЗ:** §8.
-  - **Зависит:** T-50.
-  - **Готово, когда:** все метрики §8 в пределах.
-  - **Первые замеры (portable `.exe` со сжатием, `--minimized`, только трей, 12 с после старта, эта машина):** холодный старт до окна 1,3–1,8 с (норма ≤ 2 с, в пределах). ОЗУ: Working Set 218 МБ, Private 139 МБ (норма < 120 МБ, **превышена**). ЦП: 3,4% за 10 с простоя (норма < 0,5%, **превышена**). Подозреваемые: опрос Steam раз в 3 с (перебор процессов и окон), цикл SDL, WPF в состоянии «окно скрыто». Причины не профилировались. Время переключения, задержка комбинации и DPI 100–200% не замерялись.
-
-- [x] **T-54 ∥ Иконка приложения** (решение Q-04)
-  - **Зачем:** у программы есть узнаваемая иконка в проводнике, панели задач и заголовке окна; иконки трея согласованы с ней.
-  - **Что:** `.ico` 16, 24, 32, 48, 64, 128, 256 px по логотипу макета, подключение как `ApplicationIcon` и иконка окна. Иконки трея «монитор» и «ТВ» остаются одноцветными, но рисуются тем же стилем.
-  - **ТЗ:** §2, §3.4.
-  - **Зависит:** T-30, T-36.
-  - **Готово, когда:** иконка видна в `.exe`, окне и панели задач, сборка воспроизводит `.ico` из исходного SVG одной командой.
-  - **Сделано:** иконка: синий градиент логотипа (`#1A9FFF` → `#0B66B2`) и белый контур ТВ из `IconTv`. `tools/TvGameMode.IconGen` рисует её WPF-ом и пишет `src/TvGameMode.App/Resources/App.ico` (16, 24, 32, 48, 64, 128, 256 px, PNG-кадры): `dotnet run --project tools/TvGameMode.IconGen -- src/TvGameMode.App/Resources/App.ico`. Исходник один (геометрия в коде, отдельного SVG нет). Подключена как `ApplicationIcon` и `Window.Icon`. Иконки трея не менялись: они уже рисуются тем же градиентом и глифами «монитор» и «ТВ».
-  - **Не проверено глазами:** как иконка выглядит в проводнике и на панели задач. Кадры 256 и 32 px я просмотрел.
-
-- [x] **T-55 ∥ Кнопка действия в тосте «Не найден steam.exe»** (дефект из T-51)
-  - **Зачем:** §6 требует тост `error` с кнопкой «Открыть настройки» (вкладка «Общие»), сейчас у тоста есть только текст.
-  - **Что:** действие в `ToastMessage` (подпись и команда), отображение кнопки в `ToastHost`, для `NotificationTopic.SteamNotFound` команда открывает настройки на вкладке «Общие» и разворачивает окно.
-  - **ТЗ:** §6.
-  - **Зависит:** T-31, T-33.
-  - **Готово, когда:** тест ViewModel на выполнение действия, кнопка видна в тосте и работает при скрытом в трей окне.
-  - **Сделано:** `ToastAction` в `ToastMessage`, `ToastItem.ActionCommand`, кнопка в шаблоне `ToastHost.xaml`, `NotificationToastActions` (для `SteamNotFound` показывает окно и открывает вкладку «Общие»; главный ViewModel берётся лениво, чтобы хостинг не создавал UI на старте), 7 тестов. Кнопку глазами не смотрел.
-
-- [x] **T-56 ∥ Диалог загрузки Platform-Tools** (дефект из T-51)
-  - **Зачем:** §6 и §7.3: при первом выборе Android TV без `adb.exe` пользователь видит лицензию Platform-Tools и кнопку «Скачать», без него сопряжение недоступно.
-  - **Что:** диалог с текстом лицензии (`PlatformToolsSource.LicenseUrl`), кнопками «Скачать» (`PlatformToolsInstaller`) и «Указать adb.exe…», индикатором загрузки и результатом. Регистрация `HttpPackageDownloader` и `PlatformToolsInstaller` в DI (сейчас их нет).
-  - **ТЗ:** §6, §7.3.
-  - **Зависит:** T-45, T-46.
-  - **Готово, когда:** тесты ViewModel (успех, отказ от лицензии, ошибка загрузки), на стенде `adb.exe` скачивается в `%APPDATA%\TVGameMode\adb\platform-tools\`.
-
-- [ ] **T-57 Асинхронность интерфейса: ничто не должно замораживать UI** (требование пользователя)
-  - **Зачем:** сейчас часть действий выполняется в потоке интерфейса, и клики или обновление списков могут подвешивать окно. Для программы, которой управляют и с дивана, это недопустимо.
-  - **Что:** (1) аудит: найти синхронные вызовы нативных адаптеров и ввода-вывода в потоке UI. Подозреваемые: `DeviceCatalog.Refresh` (`IDisplayService.ListMonitors` через CCD и `IAudioService.ListEndpoints` через WASAPI), `IDisplayService.GetState` в `ModeSynchronizationService` и `ModeWatcher`, `IGamepadService.ListDevices`, `SteamStatusPoller` (перебор процессов и окон), `SettingsSaveService` и запись конфига, проверка `IFileProbe` при валидации, запуск `SmartTvViewModel` и создание контроллеров, обработчики `SettingsChanged`. (2) Тяжёлые операции выносятся в фон (`Task.Run` или нативно асинхронные порты) с возвратом результата в UI через `IUiContext`; список устройств обновляется без блокировки, пока идёт опрос, показывается индикатор. (3) Все команды ViewModel с долгой работой асинхронные и блокируют только свою кнопку (`IsBusy`), окно остаётся живым. (4) Защита от регрессий: тест, который через `FakeTimeProvider` и «медленные» фейки портов проверяет, что вызов команды возвращает управление до завершения тяжёлой операции; стенд измерения задержки UI (самый долгий кадр при переключении режима, обновлении устройств и сохранении настроек) в `docs/performance.md`.
-  - **ТЗ:** §8 (отзывчивость), §4.3 (кнопка «Обновить»).
-  - **Зависит:** T-50.
-  - **Готово, когда:** во время переключения режима, `Обновить`, поиска ТВ, сопряжения и сохранения настроек окно остаётся отзывчивым (ни один блок UI-потока не длиннее 100 мс по замеру), а тесты на неблокирующие команды зелёные.
-  - **Сделано (не закрыта):** (1) `ModeCoordinator` запускает весь конвейер через `Task.Run`: раньше он выполнялся в потоке UI до первого настоящего ожидания (первые шаги: CCD, Steam, процессы). (2) `DeviceCatalog` опрашивает дисплеи и аудио в фоне (`RefreshAsync`, очередь через семафор), событие смены экранов обновляет список в фоне, стартовая загрузка в `DeviceCatalogLoadingService` без блокировки окна, кнопка «Обновить» стала `AsyncRelayCommand`. (3) `SteamClientService.GetStateAsync` читает процессы и окна через `Task.Run` (первый опрос раньше шёл в потоке UI при старте). (4) Тесты: вызов `SwitchAsync` и `RefreshAsync` возвращает управление, пока нативный вызов заблокирован (`ResponsivenessTests`, `DeviceCatalogResponsivenessTests`), 5 тестов.
-  - **Осталось:** замер самого долгого блока UI-потока при переключении, обновлении устройств, поиске и сохранении (стенда нет); аудит остальных подозреваемых (`SettingsSaveService`, реестр автозапуска, `IFileProbe` в валидации, `LogFeed` при потоке строк, обновление списка геймпадов); индикатор загрузки в списках устройств, пока идёт опрос.
-
-- [ ] **T-58 Понятно, что и почему не заполнено** (требование пользователя)
-  - **Зачем:** сейчас, если чего-то не хватает или контрол неактивен, неочевидно, что именно и почему. Пользователь не должен гадать.
-  - **Что:** (1) красная точка и счётчик на вкладке настроек, где есть проблемы, считаются по тем же правилам, что и валидация сохранения, и обновляются при каждой правке черновика; (2) вверху вкладки строка «Не хватает: …» с перечнем полей и переходом к полю по клику; (3) тост при «Сохранить» перечисляет конкретные поля вместо общего «Проверьте поля»; (4) у каждого неактивного контрола и кнопки (режимы на главном экране и в трее, разрешение и HDR без выбранного дисплея, «Тест: сменить HDMI» без сопряжения, кнопки сопряжения без IP) есть подсказка «потому что …» и она же доступна пока контрол неактивен; (5) список недостающего в баннере и в подсказках строится из одного источника (`SettingsCompleteness`), без дублирования текстов.
-  - **ТЗ:** §3.3, §4.2, §4.3.
-  - **Зависит:** T-33, T-45.
-  - **Готово, когда:** тесты ViewModel: для каждой незаполненной обязательной настройки вкладка помечена, строка «Не хватает» называет поле, у заблокированной кнопки есть причина; пользователь без подсказки со стороны понимает, что заполнить.
-
-- [ ] **T-59 Переключение входа на Android TV и подсветка текущего входа** (требование пользователя)
-  - **Зачем:** на Xiaomi Mi TV `KEYCODE_TV_INPUT_HDMI_n` игнорируется, `adb` возвращает 0, и приложение сообщало об успехе без переключения. Пользователь не видел, на каком входе ТВ сейчас.
-  - **Что:** (1) `AdbInputSwitcher` находит идентификатор входа по метке `HDMI n` в `dumpsys tv_input` и открывает `content://android.media.tv/passthrough/<id>`, без такого входа падает на кейкод. (2) Новый порт `ITvInputReader` (`AdbInputReader` читает вход открытой сессии, webOS и Tizen возвращают `NoInputReader`). (3) Дропдаун «Вход HDMI» строится из входов, которые перечисляет ТВ (для webOS, Tizen и до ответа ТВ это HDMI 1–4), и помечает текущий вход точкой; состояние читается при открытии вкладки и после теста HDMI. (4) Иконка HDMI у пунктов, текст по вертикали по центру строки.
-  - **ТЗ:** §4.3, §7.3 (Android).
-  - **Зависит:** T-45.
-  - **Сделано:** пункты (1)–(4), тесты `AdbInputTests` и `SmartTvViewModelTests`. Проверено на Mi TV вручную по `adb`: intent переключает вход, текущий вход читается. Тест `Device_change_events_update_the_lists_without_user_action` переписан на ожидание обновления.
-  - **Осталось:** проверить кнопкой «Тест: сменить HDMI» в приложении на Mi TV и убедиться, что точка текущего входа появляется.
-
-- [ ] **T-63 Интернационализация: много языков и переключатель в приложении** (требование пользователя)
-  - **Зачем:** сейчас интерфейс только русский. Программа выложена публично, и пользователям нужны другие языки, причём добавление нового языка не должно требовать правок кода.
-  - **Что:** (1) Тексты UI лежат в `Strings.resx` (нейтральный язык) и `Strings.<культура>.resx`. Добавление языка сводится к новому `.resx`, код не меняется: список доступных языков строится по найденным сателлитным сборкам, а имя языка показывается на нём самом («Русский», «English»). Первыми идут русский и английский. (2) По умолчанию язык системы (`CultureInfo.CurrentUICulture`); если перевода нет, берётся запасной язык (см. Q-13). (3) Переключатель языка на видном месте: в шапке окна рядом с индикатором геймпада и кнопкой настроек, дропдаун в стиле остальных контролов, пункт «Как в системе» первым. Выбор хранится в конфиге (`app.language`, по умолчанию `system`), применяется без перезапуска. (4) Все тексты, которые видит пользователь, идут через ресурсы: тосты, статусы шагов, меню трея, уведомления Windows, подписи в логе для пользователя, ошибки валидации, подсказки неактивных контролов; форматы чисел, дат и единиц зависят от культуры. Остальной код остаётся на английском, в журнал для разработчика пишутся английские сообщения. (5) Установщик получает те же языки (секция `[Languages]` в `.iss`). (6) Скриншоты в README делаются на каждом языке: `docs/images/<язык>/…`, английский README ссылается на английские кадры, русский на русские; съёмка автоматизирована скриптом в `build/`, который запускает приложение на демо-конфиге с вымышленными адресами и нужной культурой. (7) Защита от регрессий: тест, что в каждом `.resx` есть все ключи нейтрального файла и совпадают плейсхолдеры `{0}`; тесты ViewModel на смену языка; в CI проверка, что в коде нет русских строк вне ресурсов.
-  - **ТЗ:** §0 (локализация), §1 (стек), §2 (контролы: переключатель языка), §3.7 (конфиг: `app.language`), §4.1 (шапка), §4.3 (вкладка «Общие»). Эти разделы нужно обновить в рамках задачи.
-  - **Зависит:** T-50.
-  - **Готово, когда:** при смене языка в шапке весь интерфейс, меню трея, тосты и уведомления переключаются без перезапуска; на системе с английским Windows программа сразу стартует на английском; новый язык добавляется одним `.resx` без правок кода; тест на полноту переводов зелёный; README показывает кадры на языке страницы.
+- [x] **T-48 ∥ A discovered TV name without IP substitution**
+  - **Why:** the text "TV <IP>" is built in the UI from `.resx`, and the card does not show the IP twice (decision Q-08).
+  - **What:** `DiscoveredTv.Name` becomes `string?`: `null` if the TV has no `friendlyName`. The SSDP and mDNS parsers no longer substitute the IP. The "Smart TV" tab ViewModel shows "TV <IP>" from `Strings.resx` for a card without a name and on a manual IP change.
+  - **Spec:** §4.3 (tab 2).
+  - **Depends on:** T-41.
+  - **Done when:** parser tests on an answer without `friendlyName` give `null`; a ViewModel test (in T-45 or after it) checks the "TV <IP>" substitution.
+  - **Done:** `DiscoveredTv.Name` is `string?`; SSDP no longer substitutes the IP (mDNS still takes the name from `fn` or the instance label, this is a real name from DNS). "TV <IP>" is built by `TvDisplayName` from `Strings.resx` for the card, the profile subtitle on the main screen and the tray menu header.
 
 ---
 
-## Этап 6 — Выпуск
+## Stage 5 — Integration
 
-- [ ] **T-60 ∥ Установщик**
-  - **Зачем:** обычный пользователь ставит программу в один клик.
-  - **Что:** Inno Setup: framework-dependent сборка, проверка и установка .NET 10 Desktop Runtime, ярлык в меню «Пуск» с AUMID (нужен для уведомлений), опциональный автозапуск. При удалении убирается запись Run, данные в `%APPDATA%` по желанию.
-  - **ТЗ:** §1 (поставка).
-  - **Зависит:** T-50.
-  - **Готово, когда:** установка, запуск, уведомление и удаление проходят на чистой Windows 10 22H2 и Windows 11.
-  - **Сделано (не закрыта):** `installer/TvGameMode.iss` и `build/build-installer.ps1`. Скрипт публикует framework-dependent сборку (32 МБ, без `.pdb`) и вызывает `ISCC`. В установщике: проверка .NET 10 Desktop Runtime по реестру и скачивание с `aka.ms` при отсутствии (тихая установка), ярлык в меню «Пуск» (без AUMID: библиотека уведомлений регистрирует его сама, см. T-61), задача «Запускать с Windows» (значение `Run` с `--minimized`, снимается при удалении), при удалении вопрос про данные в `%APPDATA%` и `%LOCALAPPDATA%`, установка на пользователя без прав администратора (с диалогом выбора), русский и английский.
-  - **Не проверено:** Inno Setup на этой машине не установлен, `.iss` ни разу не компилировался, установщик не собирался и не запускался. Установить Inno Setup 6 и выполнить `build/build-installer.ps1 -Version 0.1.0`, затем прогнать установку, запуск, уведомление и удаление на чистой Windows 10 и 11.
+- [ ] **T-50 End-to-end build and a check on hardware**
+  - **Why:** to make sure the parts work together on a real bench, not only on fakes.
+  - **What:** registering all adapters in DI. Startup: loading the config, determining the mode, starting the gamepad, the tray and the Steam polling. The `--minimized` mode. Determining the mode again on `WM_DISPLAYCHANGE`. A run of the main scenario PC → TV → PC.
+  - **Spec:** §3, §5.
+  - **Depends on:** stages 2, 3. Stage 4 for scenarios with a TV.
+  - **Done when:** acceptance criteria 2–4 of §9 are met on the bench.
+  - **Done (not closed):** all `Placeholder*` stubs and demo data are removed, the app builds on real adapters: `PlatformRegistration` (Display, Audio, Gamepad, Steam, Shell) and the new `Add*Tv` in `Tv.Network`, `Tv.WebOs`, `Tv.Tizen`, `Tv.AndroidAdb`; `TvControllerFactory` assembles the controllers of all platforms. Single instance (`ISingleInstance`): the second launch passes `activate` and exits, the first one shows the window. `--minimized`: with a tray icon the window is not created on screen, without it the window is minimized to the taskbar (`StartupModes`, 5 tests). TV relocation on an IP change: the `RelocateTvStep` step after `EnsureTvAwake`, if the TV did not answer (including after Wake-on-LAN), looks for it by UUID or MAC (`TvAddressRelocator` as the `ITvAddressRelocator` port), updates the config with `WARN`, moves the pairing key and continues at the new address (6 tests). Verified manually on this machine: the app starts on real adapters without errors in the log, `--minimized` without a window, the second launch opens the window of the first.
+  - **Not verified (a bench is needed):** a PC → TV → PC run on real displays (intentionally not started: it would switch the screens of the working machine), the gamepad and the combination, waking and HDMI change on the Xiaomi over ADB, `WM_DISPLAYCHANGE`, real SSDP and mDNS answers. Scenario: connect an Android TV, enable "Wireless debugging", pair in the "Smart TV" tab, set the TV profile, press "TV mode" and back "PC mode".
 
-- [x] **T-61 ∥ Portable-версия**
-  - **Зачем:** запуск без установки.
-  - **Что:** self-contained single-file `win-x64` в ZIP. Ярлык для уведомлений создаётся при первом запуске.
-  - **ТЗ:** §1.
-  - **Зависит:** T-50.
-  - **Готово, когда:** ZIP запускается на чистой системе без .NET.
-  - **Сделано:** `build/publish-portable.ps1`: self-contained single-file `win-x64` со сжатием (`EnableCompressionInSingleFile`), без `.pdb`, ZIP в `artifacts/`. Размер `.exe` 71 МБ (165 МБ без сжатия, WPF не поддерживает trimming), холодный старт до появления окна 1,3–1,5 с. ZIP распакован в пустую папку и запущен: окно «TV Game Mode» появляется. Ярлык для уведомлений не создаётся: `Microsoft.Toolkit.Uwp.Notifications` сам регистрирует AUMID в реестре (решение T-25).
-  - **Не проверено:** запуск на чистой Windows без установленного .NET (на этой машине .NET есть; self-contained его не требует) и видимость системного уведомления.
+- [x] **T-51 Edge case audit**
+  - **Why:** every row of §6 is verified, not assumed.
+  - **What:** a table "row of §6 → automated test or manual scenario → result" in `docs/edge-cases.md`. Missing tests are written, defects found are recorded as tasks in this file.
+  - **Spec:** §6.
+  - **Depends on:** T-50.
+  - **Done when:** all rows of §6 have the status "verified".
+  - **Done:** `docs/edge-cases.md`: all 19 rows of §6 with tests or a manual scenario and a status. Four defects were found and fixed (the pairing was not reset when the key was refused, no `INFO` on a screen layout change, no button in the toast about `steam.exe`, no Platform-Tools download). The last two were closed by tasks T-55 and T-56. Rows marked "verified on fakes" were not verified on hardware (the bench: Android TV only).
 
-- [ ] **T-62 Приёмка**
-  - **Зачем:** формально подтвердить готовность.
-  - **Что:** прогон всех 11 критериев §9 на сборке установщика, отчёт в `docs/acceptance.md`.
-  - **ТЗ:** §9.
-  - **Зависит:** T-51, T-53, T-60, T-61.
-  - **Готово, когда:** все критерии «пройдено».
+- [ ] **T-52 Window control from the gamepad (P2)**
+  - **Why:** from the couch the app can be set up without a mouse.
+  - **What:** when the window has the focus, the D-pad and the stick move the focus, `A` activates, `B` is "back" or closes a dropdown, `LB`/`RB` switch tabs. The global combination works as usual meanwhile.
+  - **Spec:** §2.
+  - **Depends on:** T-23, T-33.
+  - **Done when:** all screens can be walked through with the gamepad only.
+
+- [ ] **T-53 Non-functional requirements**
+  - **Why:** the app lives in the background all the time and must not be noticeable by its resource use.
+  - **What:** measurements per §8 (switch time, combination delay, CPU and RAM at idle, cold start, DPI 100–200%), optimizing bottlenecks, the results in `docs/performance.md`.
+  - **Spec:** §8.
+  - **Depends on:** T-50.
+  - **Done when:** all metrics of §8 are within limits.
+  - **First measurements (portable `.exe` with compression, `--minimized`, tray only, 12 s after start, this machine):** cold start to the window 1.3–1.8 s (the limit is ≤ 2 s, within). RAM: Working Set 218 MB, Private 139 MB (the limit is < 120 MB, **exceeded**). CPU: 3.4% over 10 s of idle (the limit is < 0.5%, **exceeded**). Suspects: Steam polling every 3 s (enumerating processes and windows), the SDL loop, WPF in the "window hidden" state. The causes were not profiled. Switch time, combination delay and DPI 100–200% were not measured.
+
+- [x] **T-54 ∥ App icon** (decision Q-04)
+  - **Why:** the app has a recognizable icon in Explorer, the taskbar and the window title; the tray icons are consistent with it.
+  - **What:** an `.ico` of 16, 24, 32, 48, 64, 128, 256 px from the mockup logo, wired as `ApplicationIcon` and the window icon. The "monitor" and "TV" tray icons stay monochrome but are drawn in the same style.
+  - **Spec:** §2, §3.4.
+  - **Depends on:** T-30, T-36.
+  - **Done when:** the icon is visible in the `.exe`, the window and the taskbar, the build reproduces the `.ico` from the source SVG with one command.
+  - **Done:** the icon: the blue gradient of the logo (`#1A9FFF` → `#0B66B2`) and the white TV outline from `IconTv`. `tools/TvGameMode.IconGen` draws it with WPF and writes `src/TvGameMode.App/Resources/App.ico` (16, 24, 32, 48, 64, 128, 256 px, PNG frames): `dotnet run --project tools/TvGameMode.IconGen -- src/TvGameMode.App/Resources/App.ico`. There is one source (the geometry is in code, there is no separate SVG). Wired as `ApplicationIcon` and `Window.Icon`. The tray icons were not changed: they are already drawn with the same gradient and the "monitor" and "TV" glyphs.
+  - **Not checked by eye:** how the icon looks in Explorer and on the taskbar. The 256 and 32 px frames were reviewed.
+
+- [x] **T-55 ∥ An action button in the "steam.exe not found" toast** (a defect from T-51)
+  - **Why:** §6 requires an `error` toast with an "Open settings" button (the "General" tab), while the toast currently has only text.
+  - **What:** an action in `ToastMessage` (a caption and a command), showing the button in `ToastHost`, for `NotificationTopic.SteamNotFound` the command opens the settings on the "General" tab and restores the window.
+  - **Spec:** §6.
+  - **Depends on:** T-31, T-33.
+  - **Done when:** a ViewModel test for executing the action, the button is visible in the toast and works with the window hidden in the tray.
+  - **Done:** `ToastAction` in `ToastMessage`, `ToastItem.ActionCommand`, the button in the `ToastHost.xaml` template, `NotificationToastActions` (for `SteamNotFound` it shows the window and opens the "General" tab; the main ViewModel is taken lazily so that the hosting does not create the UI at startup), 7 tests. The button was not viewed by eye.
+
+- [x] **T-56 ∥ Platform-Tools download dialog** (a defect from T-51)
+  - **Why:** §6 and §7.3: on the first choice of Android TV without `adb.exe` the user sees the Platform-Tools license and a "Download" button, without it pairing is unavailable.
+  - **What:** a dialog with the license text (`PlatformToolsSource.LicenseUrl`), the buttons "Download" (`PlatformToolsInstaller`) and "Specify adb.exe…", a download indicator and a result. Registering `HttpPackageDownloader` and `PlatformToolsInstaller` in DI (they are missing now).
+  - **Spec:** §6, §7.3.
+  - **Depends on:** T-45, T-46.
+  - **Done when:** ViewModel tests (success, a refused license, a download error), on the bench `adb.exe` is downloaded into `%APPDATA%\TVGameMode\adb\platform-tools\`.
+
+- [ ] **T-57 UI asynchrony: nothing may freeze the UI** (a user requirement)
+  - **Why:** now part of the actions runs on the UI thread, and clicks or list refreshes can hang the window. For an app that is also controlled from the couch this is unacceptable.
+  - **What:** (1) an audit: find synchronous calls of native adapters and I/O on the UI thread. Suspects: `DeviceCatalog.Refresh` (`IDisplayService.ListMonitors` through CCD and `IAudioService.ListEndpoints` through WASAPI), `IDisplayService.GetState` in `ModeSynchronizationService` and `ModeWatcher`, `IGamepadService.ListDevices`, `SteamStatusPoller` (enumerating processes and windows), `SettingsSaveService` and writing the config, the `IFileProbe` check during validation, the start of `SmartTvViewModel` and the creation of controllers, the `SettingsChanged` handlers. (2) Heavy operations move to the background (`Task.Run` or natively asynchronous ports) with the result returned to the UI through `IUiContext`; the device list refreshes without blocking, an indicator is shown while polling. (3) All ViewModel commands with long work are asynchronous and block only their own button (`IsBusy`), the window stays alive. (4) Regression protection: a test that, through `FakeTimeProvider` and "slow" port fakes, checks that a command call returns control before the heavy operation finishes; a UI latency measurement bench (the longest frame during a mode switch, a device refresh and saving the settings) in `docs/performance.md`.
+  - **Spec:** §8 (responsiveness), §4.3 ("Refresh" button).
+  - **Depends on:** T-50.
+  - **Done when:** during a mode switch, `Refresh`, a TV search, pairing and saving the settings the window stays responsive (no UI thread block is longer than 100 ms by measurement), and the tests for non-blocking commands are green.
+  - **Done (not closed):** (1) `ModeCoordinator` runs the whole pipeline through `Task.Run`: before, it ran on the UI thread up to the first real await (the first steps: CCD, Steam, processes). (2) `DeviceCatalog` polls displays and audio in the background (`RefreshAsync`, a queue through a semaphore), the screen change event refreshes the list in the background, the startup load is in `DeviceCatalogLoadingService` without blocking the window, the "Refresh" button became an `AsyncRelayCommand`. (3) `SteamClientService.GetStateAsync` reads processes and windows through `Task.Run` (the first poll used to run on the UI thread at startup). (4) Tests: the `SwitchAsync` and `RefreshAsync` calls return control while the native call is blocked (`ResponsivenessTests`, `DeviceCatalogResponsivenessTests`), 5 tests. Saving the config also runs off the UI thread (`ConfigStore.SaveAsync`), and the toast exception storm that froze the UI is fixed.
+  - **Remaining:** measuring the longest UI thread block during a switch, a device refresh, a search and saving (there is no bench); an audit of the other suspects (`SettingsSaveService`, the autostart registry, `IFileProbe` in validation, `LogFeed` under a stream of lines, refreshing the gamepad list); a loading indicator in the device lists while polling.
+
+- [ ] **T-58 Make it clear what is not filled in and why** (a user requirement)
+  - **Why:** now, when something is missing or a control is disabled, it is unclear what exactly and why. The user must not have to guess.
+  - **What:** (1) a red dot and a counter on the settings tab that has problems, computed by the same rules as the save validation and updated on every draft edit; (2) at the top of the tab a line "Missing: …" with a list of fields and a jump to the field on click; (3) the toast on "Save" lists the specific fields instead of the generic "Check the fields"; (4) every disabled control and button (modes on the main screen and in the tray, resolution and HDR without a selected display, "Test: switch HDMI" without pairing, pairing buttons without an IP) has a "because …" hint that is also available while the control is disabled; (5) the list of what is missing in the banner and in the hints is built from one source (`SettingsCompleteness`), without duplicating texts.
+  - **Spec:** §3.3, §4.2, §4.3.
+  - **Depends on:** T-33, T-45.
+  - **Done when:** ViewModel tests: for every unfilled required setting the tab is marked, the "Missing" line names the field, a blocked button has a reason; a user without outside help understands what to fill in.
+
+- [ ] **T-59 Android TV input switching and highlighting the current input** (a user requirement)
+  - **Why:** on a Xiaomi Mi TV `KEYCODE_TV_INPUT_HDMI_n` is ignored, `adb` returns 0, and the app reported success without switching. The user could not see which input the TV is on.
+  - **What:** (1) `AdbInputSwitcher` finds the input identifier by the label `HDMI n` in `dumpsys tv_input` and opens `content://android.media.tv/passthrough/<id>`, without such an input it falls back to the keycode. (2) A new port `ITvInputReader` (`AdbInputReader` reads the input of the open session, webOS and Tizen return `NoInputReader`). (3) The "HDMI input" dropdown is built from the inputs the TV lists (for webOS, Tizen and before the TV answers it is HDMI 1–4) and marks the current input with a dot; the state is read when the tab is opened and after the HDMI test. (4) An HDMI icon on the items, the text vertically centered in the row.
+  - **Spec:** §4.3, §7.3 (Android).
+  - **Depends on:** T-45.
+  - **Done:** items (1)–(4), tests `AdbInputTests` and `SmartTvViewModelTests`. Verified on the Mi TV manually through `adb`: the intent switches the input, the current input is read. The test `Device_change_events_update_the_lists_without_user_action` was rewritten to wait for the refresh.
+  - **Remaining:** check with the "Test: switch HDMI" button in the app on the Mi TV and make sure the current input dot appears.
+
+- [ ] **T-63 Internationalization: many languages and a switcher in the app** (a user requirement)
+  - **Why:** the interface used to be Russian only. The app is published publicly, and users need other languages, and adding a new language must not require code changes.
+  - **What:** (1) UI texts live in `Strings.resx` (the neutral language, English) and `Strings.<culture>.resx`. Adding a language comes down to a new `.resx`, the code does not change: the list of available languages is built from the satellite assemblies found, and the language name is shown in the language itself ("Русский", "English"). Russian and English come first. (2) On the first run the language is taken from the system (`CultureInfo.CurrentUICulture`); if there is no translation, the fallback language is used (English, see Q-13). (3) A language switcher in a visible place: in the window header next to the gamepad indicator and the settings button, a dropdown in the style of the other controls, with no "system default" entry: it always shows the language in use. The choice is stored in the config (`app.language`) and applied without a restart. (4) All texts the user sees go through resources: toasts, step statuses, the tray menu, Windows notifications, user-facing captions in the log, validation errors, hints of disabled controls; number, date and unit formats depend on the culture. The rest of the code stays in English, English messages are written to the developer log. (5) The installer gets the same languages (the `[Languages]` section in the `.iss`). (6) The README screenshots are made in each language: `docs/images/<language>/…`, the English README links to the English frames, the Russian one to the Russian ones; capturing is automated by a script in `build/` that starts the app on a demo config with fictional addresses and the needed culture. (7) Regression protection: a test that every `.resx` contains all keys of the neutral file and the `{0}` placeholders match; ViewModel tests for a language change; a CI check that there are no Russian strings in the code outside resources.
+  - **Spec:** §0 (localization), §1 (stack), §2 (controls: the language switcher), §3.7 (config: `app.language`), §4.1 (header).
+  - **Depends on:** T-50.
+  - **Done when:** on a language change in the header the whole interface, the tray menu, toasts and notifications switch without a restart; on a system with English Windows the app starts in English at once; a new language is added with one `.resx` without code changes; the translation completeness test is green; the README shows frames in the language of the page.
+  - **Done:** the neutral English `Strings.resx` with the Russian satellite `Strings.ru.resx` in `App` and `Platform.Shell`; the language list built from the available cultures; the header dropdown (`LanguageViewModel`, `LanguageSwitcher`) with live switching (`UiLanguage`, `WpfLocalizedResources`, `WpfBindingRefresher`, `ILanguageAware`); the first-run language persisted by `LanguageBootstrapper`; the `DeviceDropdown` keeps its selection when the item list is replaced; the installer languages; guard tests for translations and installer texts; `build/capture-screenshots.ps1` and the screenshots in `docs/images/en` and `docs/images/ru`; the English documentation.
+  - **Remaining:** a CI check for Russian strings in the code outside resources; compile and run the installer (see T-60); more translations on request.
 
 ---
 
-## Открытые вопросы
+## Stage 6 — Release
 
-Сюда агент записывает неоднозначности ТЗ и решения, требующие пользователя. Формат: `- [ ] Q-NN (задача T-xx): вопрос — варианты — рекомендация`.
+- [ ] **T-60 ∥ Installer**
+  - **Why:** an ordinary user installs the app in one click.
+  - **What:** Inno Setup: a framework-dependent build, checking and installing the .NET 10 Desktop Runtime, a Start menu shortcut with an AUMID (needed for notifications), optional autostart. On uninstall the Run entry is removed, the data in `%APPDATA%` optionally.
+  - **Spec:** §1 (delivery).
+  - **Depends on:** T-50.
+  - **Done when:** installation, launch, a notification and uninstall pass on a clean Windows 10 22H2 and Windows 11.
+  - **Done (not closed):** `installer/TvGameMode.iss` and `build/build-installer.ps1`. The script publishes a framework-dependent build (32 MB, without `.pdb`) and calls `ISCC`. The installer has: a check for the .NET 10 Desktop Runtime in the registry and a download from `aka.ms` when it is missing (a silent install), a Start menu shortcut (without an AUMID: the notification library registers it itself, see T-61), the task "Start with Windows" (the `Run` value with `--minimized`, removed on uninstall), on uninstall a question about the data in `%APPDATA%` and `%LOCALAPPDATA%`, a per-user install without administrator rights (with a choice dialog), Russian and English.
+  - **Not verified:** Inno Setup is not installed on this machine, the `.iss` has never been compiled, the installer was never built or run. Install Inno Setup 6 and run `build/build-installer.ps1 -Version 0.1.0`, then run installation, launch, a notification and uninstall on a clean Windows 10 and 11.
 
-Номера Q-05, Q-06 и Q-07 были выданы дважды. Вторая тройка перенумерована в Q-09, Q-10 и Q-11: ссылки «Q-05» в T-21, «Q-06» в T-24 и «Q-07» в T-25 относятся к ним, а ссылки в T-42, T-43 и T-44 — к первой тройке.
+- [x] **T-61 ∥ Portable version**
+  - **Why:** running without installation.
+  - **What:** a self-contained single-file `win-x64` in a ZIP. A shortcut for notifications is created on the first run.
+  - **Spec:** §1.
+  - **Depends on:** T-50.
+  - **Done when:** the ZIP runs on a clean system without .NET.
+  - **Done:** `build/publish-portable.ps1`: a self-contained single-file `win-x64` with compression (`EnableCompressionInSingleFile`), without `.pdb`, the ZIP in `artifacts/`. The `.exe` is 71 MB (165 MB without compression, WPF does not support trimming), cold start until the window appears 1.3–1.5 s. The ZIP was unpacked into an empty folder and started: the "TV Game Mode" window appears. The shortcut for notifications is not created: `Microsoft.Toolkit.Uwp.Notifications` registers the AUMID in the registry itself (decision T-25). A GitHub release workflow (`.github/workflows/release.yml`) builds the ZIP from a `v*` tag and publishes it as a release (a pre-release if the tag contains `-`).
+  - **Not verified:** running on a clean Windows without .NET installed (this machine has .NET; self-contained does not need it) and the visibility of a system notification.
 
-- [x] Q-01 (T-21, T-42–T-44, T-50): какое железо доступно для проверки (модели ТВ и платформы, видеокарта, геймпады)? Без него задачи этапов 2 и 4 закрываются только на фейках. — Рекомендация: минимум один LG webOS и Xbox-геймпад.
-  - **Требует пользователя.** Варианты: (а) LG webOS + Xbox-геймпад + один монитор DP (минимум для критериев §9.2–§9.5); (б) то же плюс DualSense и Samsung или Android TV; (в) только ПК без Smart TV, тогда этап 4 закрывается на фейках, а критерий §9.5 переносится. Рекомендация: (а), потому что критерий §9.5 прямо про webOS по кабелю, а Xbox-геймпад покрывает Guide. Ответ нужен до T-50; от него зависят проверки в Q-05, Q-06 и Q-10.
-  - **Ответ пользователя:** из железа есть только Android TV (Xiaomi Mi TV). LG webOS и Samsung Tizen проверить нечем: их реализации считаются непроверенными («со звёздочкой»), доработку допускает сообщество. T-50 и T-62 закрываются на Android TV через ADB, а пункты про webOS и Tizen (в том числе §9.5) помечаются «не проверено на железе». Тип геймпада не назван.
-- [x] Q-02 (T-02): где хостится репозиторий и CI (GitHub, GitLab, локально)?
-  - **Требует пользователя.** Варианты: (а) GitHub + GitHub Actions на `windows-latest` (раннер уже указан в T-02, для публичного репозитория минуты бесплатны); (б) GitLab с собственным Windows-раннером (shared-раннеры GitLab под Windows ограничены); (в) только локально: скрипт `build/test/format`, без T-02. Рекомендация: (а), меньше всего настройки.
-  - **Ответ пользователя:** GitHub, вариант (а).
-- [x] Q-03 (T-60): нужна ли подпись кода? Без сертификата SmartScreen будет предупреждать при установке.
-  - **Требует пользователя** (стоимость и юрлицо). Варианты: (а) без подписи: SmartScreen показывает «Неизвестный издатель», пока у файла не накопится репутация; (б) облачная подпись Microsoft (Trusted/Artifact Signing, помесячная подписка, есть ограничения по стране и проверке личности); (в) бесплатная подпись для open-source через SignPath Foundation, если репозиторий публичный. Рекомендация: (а) для первых версий, (в) при публичном репозитории. OV-сертификат на токене сейчас не убирает предупреждение сразу и дороже.
-  - **Ответ пользователя:** подписывать, только если это бесплатно и ничего не требуется. Решение: вариант (а), без подписи. Бесплатной подписи без условий нет: SignPath Foundation требует публичный open-source репозиторий и заявку, самоподписанный сертификат SmartScreen не снимает. Вернуться к (в), если репозиторий станет публичным.
-- [x] Q-04 (T-30): есть ли финальная иконка приложения и варианты иконки трея (монитор / ТВ) или рисуем по SVG из макета?
-  - **Требует пользователя.** Варианты: (а) рисуем по SVG из макета: трей — одноцветные Path «монитор» и «ТВ» (§2, §3.4), иконка приложения — `.ico` 16–256 px из логотипа макета; (б) пользователь даёт свои финальные иконки; (в) (а) сейчас и замена на (б) до T-60. Рекомендация: (в), чтобы T-30 и T-36 не ждали.
-  - **Ответ пользователя:** иконку придумать самому. Решение: рисуем сами: иконка приложения `.ico` 16–256 px и два варианта иконки трея (монитор, ТВ). Задача T-54.
-- [x] Q-05 (T-42): манифест регистрации webOS отправляется без подписи с разрешениями `LAUNCH`, `CONTROL_POWER`, `CONTROL_INPUT_TV`, `READ_INSTALLED_APPS`. Принимает ли его реальный LG и хватает ли прав для `switchInput` и `turnOff`, не проверено. — Рекомендация: проверить на LG, при отказе добавить подписанный манифест.
-  - **Решение:** оставить неподписанный манифест, подписанный не добавлять. Обоснование: подписанный манифест из приложения LG Remote, который копируют открытые клиенты, на прошивках webOS 43.x+ (2025–2026) занесён в чёрный список (`403 blacklisted certificate`). Открытые клиенты (aiowebostv, webos-control-center, lgtv-companion) перешли на неподписанный манифест с явным списком разрешений, который ТВ подтверждает запросом на экране. `CONTROL_INPUT_TV` и `CONTROL_POWER` не относятся к «подписанному» уровню (он нужен для `WRITE_SETTINGS`, `getCurrentSWInformation`). Права оцениваются для каждого соединения по манифесту в `register`, поэтому манифест должен отправляться при каждом подключении вместе с `client-key`; `WebOsMessages.Register` так и делает. Остаточная проверка на LG — в T-50 (Q-01). Если старая прошивка ответит `401 insufficient permissions` на `switchInput`, завести новый вопрос.
-- [ ] Q-06 (T-43): ТЗ не говорит, как распознать модели Samsung, у которых есть только `KEY_HDMI`. Реализован список префиксов `modelName` из `http://<ip>:8001/api/v2/` (`TizenModelRules`), сейчас он пуст, поэтому прямой выбор считается доступным для всех. — Рекомендация: на реальных ТВ выяснить такие модели и заполнить список, либо уточнить правило в ТЗ.
-  - **Требует пользователя** (железо и уточнение ТЗ). Технический факт: канал `samsung.remote.control` не подтверждает нажатие клавиши и не сообщает список поддерживаемых клавиш, а `/api/v2/` не содержит признака поддержки `KEY_HDMI1..4`. Значит, автоматически определить ограничение можно только по модели. Варианты: (а) оставить пустой список префиксов и пополнять его по отчётам с реальных ТВ; (б) правило по году модели из `modelName` (буква года в коде Samsung: K=2016, M=2017, …), если на железе подтвердится, что ограничение привязано к году; (в) уточнить ТЗ: «Тест: сменить HDMI» спрашивает пользователя, сменился ли вход, и запоминает ответ для этого ТВ. Рекомендация: (а) сейчас, (в) как уточнение ТЗ, потому что без обратной связи от ТВ список моделей всегда будет неполным.
-- [x] Q-07 (T-44, T-45, T-50): `ITvPower` умеет только выключать, а ТЗ §7.3 требует `KEYCODE_WAKEUP` для Android TV в сетевом ожидании. Метод `AdbPower.WakeUpAsync` есть, но его нечем вызвать через порты. Путь к своему `adb.exe` тоже негде хранить: `AdbSettings` содержит только порт подключения. — Варианты: расширить порт включения и схему конфига. Рекомендация: решить вместе с T-45.
-  - **Решение:** требования однозначны (§7.3: «можно указать путь к уже установленному `adb.exe`»; в сетевом ожидании используется `KEYCODE_WAKEUP`), схема в §3.7 помечена как сокращённая, так что новое поле её не нарушает. (1) В `AdbSettings` добавляется необязательный путь `adb.exe` (`smartTv.adb.path`, `null` означает скачанную копию в `%LOCALAPPDATA%\TVGameMode\platform-tools\`), значение по умолчанию в `Defaults`, валидация «файл существует» как у пути Steam. В UI путь задаётся второй кнопкой «Указать adb.exe…» в диалоге загрузки Platform-Tools (§6, строка «`adb.exe` не установлен»). (2) Для пробуждения вводится отдельный узкий порт `ITvWakeUp` (ISP, не расширение `ITvPower`) в `ITvController`. Android: `KEYCODE_WAKEUP`, он идемпотентен (в отличие от `KEYCODE_POWER`) и не выключит уже работающий ТВ. webOS и Tizen: реализация без действия, потому что ответ на управляющем порту у них означает включённый ТВ, а включение идёт через WoL. (3) В pipeline ТВ после успешной проверки доступности (§5.1, шаг 1) и до смены HDMI вызывается `ITvWakeUp`; ошибка даёт `WARN`, как у остальных некритичных шагов. Задача T-46.
-- [x] Q-08 (T-41, T-45): имя ТВ без `friendlyName` в `DiscoveredTv.Name` равно IP-адресу, а текст «ТВ <IP>» из §4.3 относится к UI. — Рекомендация: формировать его в ViewModel (T-45) через `.resx`.
-  - **Решение:** принять рекомендацию. «ТВ <IP>» — текст для пользователя, а по правилам `CLAUDE.md` такие тексты живут только в `Strings.resx`, а не в адаптере. `DiscoveredTv.Name` становится `string?` (`null` без `friendlyName`), ViewModel вкладки «Умный ТВ» подставляет «ТВ <IP>» из ресурсов и для карточки без имени, и при ручной смене IP (§4.3). Так в карточке не будет IP дважды (имя и IP). Задача T-48.
-- [x] Q-09 (бывший второй Q-05; T-21, T-31): ТЗ §4.3 требует показывать в выпадающем списке «Разрешение и частота» режимы целевого дисплея, но Windows не перечисляет режимы неактивного монитора (`EnumDisplaySettingsEx` работает только для активного источника). — Варианты: (а) показывать для неактивного ТВ только родной режим и режимы, сохранённые в профиле; (б) кратковременно включать ТВ при открытии настроек; (в) проверять стандартный набор режимов через `SDC_VALIDATE`. — Рекомендация: (а) на этапе UI, (в) как улучшение позже.
-  - **Решение:** (г) режимы неактивного дисплея читаются из его EDID. ТЗ требует «режимы, которые поддерживает целевой дисплей», и EDID — это ровно декларация дисплея. Windows хранит EDID каждого когда-либо подключённого монитора в `HKLM\SYSTEM\CurrentControlSet\Enum\DISPLAY\<id>\<instance>\Device Parameters\EDID`, ключ читается без прав администратора, а `<id>\<instance>` берётся из `monitorDevicePath`, который адаптер уже получает (`DISPLAYCONFIG_TARGET_DEVICE_NAME`). Список режимов = Detailed Timing Descriptors базового блока + Short Video Descriptors (VIC) расширения CTA-861, там у ТВ есть и 4K100/4K120 (VIC 117/118); плюс родной режим (`GET_TARGET_PREFERRED_MODE`) и режим, уже сохранённый в профиле. Для активного дисплея остаётся `EnumDisplaySettingsEx`. (б) отклонён: открытие настроек меняло бы конфигурацию экранов и переносило окна. (в) отклонён как самостоятельный вариант: для `SDC_VALIDATE` всё равно нужен список кандидатов, а режим, который видеокарта или кабель не потянут, уже обработан запасным путём §5.1 шаг 3 (`DisplaySwitch.exe` с `WARN`). UI не меняется: он берёт `MonitorInfo.SupportedModes` из `IDisplayService`, поэтому до T-26 работает вариант (а). Задача T-26.
-- [x] Q-10 (бывший второй Q-06; T-24): как надёжно отличить окно Big Picture на актуальном клиенте Steam (заголовок окна, класс `SDL_app`, дочерний процесс `steamwebhelper`)? Сейчас используется заголовок с подстрокой «Big Picture» у окон процессов `steam` и `steamwebhelper`; проверить на железе с запущенным Steam и при необходимости заменить признак.
-  - **Решение:** окно Big Picture = окно процесса `steamwebhelper.exe` с классом `SDL_app` и заголовком, равным локализованному названию режима. Обоснование по открытым проектам, которые это распознают (SoundSwitch, BigPictureAudio, consolemode, правила komorebi): (1) у основного окна Steam тоже класс `SDL_app` (заголовок «Steam»), поэтому одного класса мало; (2) полноэкранные SDL-игры тоже имеют `SDL_app`, поэтому обязательна проверка процесса; (3) заголовок локализуется (англ. «Steam Big Picture Mode», нем. «Big-Picture-Modus»), поэтому текущая проверка подстроки «Big Picture» ломается на части языков. Эталон заголовка берётся из файла локализации клиента `steamui/localization/steamui_<язык>-json.js` (ключ `SP_WindowTitle_BigPicture`, язык из `HKCU\Software\Valve\Steam\Language`), при недоступности файла — английский заголовок. Окно процесса `steam.exe` и старые классы (`CUIEngineWin32`) не учитываются: старый Big Picture удалён из клиента в 2023 году. Остаточная проверка на железе — в T-50. Задача T-27.
-- [ ] Q-11 (бывший второй Q-07; T-25, T-60): ТЗ §1 требует регистрировать AUMID через ярлык в меню «Пуск», но `Microsoft.Toolkit.Uwp.Notifications` 7.1.3 регистрирует AUMID сам (в `HKCU\Software\Classes\AppUserModelId`) и не требует ярлыка для показа тоста. Пакет устарел (последний релиз 7.1.3, преемник `CommunityToolkit.WinUI.Notifications`) и тянет уязвимый `System.Drawing.Common` 4.7.0, поэтому в `Platform.Shell` версия поднята прямой ссылкой до 10.0.16. — Варианты: (а) оставить библиотечную регистрацию; (б) создавать ярлык с AUMID в установщике (T-60); (в) перейти на `CommunityToolkit.WinUI.Notifications`. — Рекомендация: (а) сейчас, (б) в установщике, проверить имя приложения в тосте на чистой машине.
-  - **Требует пользователя**, потому что библиотека названа в ТЗ §1, а менять ТЗ без запроса нельзя. Факты: `Microsoft.Toolkit.Uwp.Notifications` не развивается с ноября 2022, его уведомительная часть перенесена в Windows App SDK. Вариант (в) отпадает: `CommunityToolkit.WinUI.Notifications` тоже помечен устаревшим и сам рекомендует Windows App SDK. Современная замена — `AppNotificationManager` из `Microsoft.WindowsAppSDK` (лицензия MIT); в unpackaged-приложении ему нужны Windows App Runtime и инициализация через Bootstrapper, это лишний компонент установки и десятки мегабайт для одной функции. Варианты: (а) оставить пакет, как сейчас; (б) убрать пакет и показывать тост встроенным WinRT API `Windows.UI.Notifications.ToastNotificationManager` (он уже доступен через TFM `net10.0-windows10.0.19041.0`, без NuGet и без `System.Drawing.Common`), AUMID — ярлык в меню «Пуск», как прямо требует ТЗ §1 (ярлык уже создают T-60 и T-61), плюс `SetCurrentProcessExplicitAppUserModelID` при старте; (в) Windows App SDK. Рекомендация: (б). Это ровно поведение ТЗ («AUMID через ярлык»), один пакет без поддержки уходит, новых пакетов не добавляется; правка ТЗ §1 сводится к замене имени библиотеки. После одобрения добавить задачу в этап 2 «Тосты на WinRT без Toolkit» и убрать из T-25 упоминание библиотечной регистрации.
-- [x] Q-12 (T-42, T-43): `Tv.WebOs` и `Tv.Tizen` ссылаются на проект `Tv.Network` (ради `ITvWebSocket`, `ITvWebSocketConnector` и `ITextHttpClient`), а `CLAUDE.md` требует, чтобы адаптеры знали только `Core` и не знали друг о друге.
-  - **Решение:** перенести три абстракции транспорта в `Core` как порты (`TvGameMode.Core.Ports`), реализации (`ClientWebSocketConnector`, `ClientWebSocketAdapter`, `SelfSignedCertificateTrust`, `HttpTextClient`) оставить в `Tv.Network`, связать их в DI `App` и Sandbox, ссылку `Tv.WebOs`/`Tv.Tizen` → `Tv.Network` удалить. Обоснование: это ровно схема DIP из `CLAUDE.md` (адаптер реализует порт из `Core`, композиция только в `App`). Интерфейсы не содержат типов Windows и не нарушают `net10.0` для `Core`. Отдельный общий проект отклонён: его нет в структуре решения из `CLAUDE.md`. Дублирование в двух адаптерах отклонено по DRY. Задача T-47.
-- [ ] Q-13 (T-63): какой язык считать запасным, если для языка системы нет перевода, и какие языки входят в первый выпуск? — Варианты: (а) запасной английский, в первом выпуске русский и английский; (б) запасной русский; (в) сразу больше языков (например немецкий, испанский, украинский), но переводы без носителей рискуют быть неточными. — Рекомендация: (а), потому что английский понимает больше всего пользователей, а остальные языки добавляются отдельными `.resx` по запросу сообщества.
+- [ ] **T-62 Acceptance**
+  - **Why:** to formally confirm readiness.
+  - **What:** a run of all 12 criteria of §9 on the installer build, a report in `docs/acceptance.md`.
+  - **Spec:** §9.
+  - **Depends on:** T-51, T-53, T-60, T-61.
+  - **Done when:** all criteria are "passed".
+
+---
+
+## Open questions
+
+This is where the agent writes the ambiguities of the spec and the decisions that need the user. Format: `- [ ] Q-NN (task T-xx): question — options — recommendation`.
+
+The numbers Q-05, Q-06 and Q-07 were issued twice. The second triple was renumbered to Q-09, Q-10 and Q-11: the references "Q-05" in T-21, "Q-06" in T-24 and "Q-07" in T-25 refer to them, and the references in T-42, T-43 and T-44 refer to the first triple.
+
+- [x] Q-01 (T-21, T-42–T-44, T-50): what hardware is available for verification (TV models and platforms, video card, gamepads)? Without it the tasks of stages 2 and 4 are closed only on fakes. — Recommendation: at least one LG webOS and an Xbox gamepad.
+  - **Needs the user.** Options: (a) LG webOS + an Xbox gamepad + one DP monitor (the minimum for the criteria §9.2–§9.5); (b) the same plus a DualSense and a Samsung or an Android TV; (c) a PC only without Smart TV, then stage 4 is closed on fakes and the criterion §9.5 is postponed. Recommendation: (a), because the criterion §9.5 is directly about webOS over a cable, and an Xbox gamepad covers Guide. The answer is needed before T-50; the checks in Q-05, Q-06 and Q-10 depend on it.
+  - **The user's answer:** the only hardware is an Android TV (Xiaomi Mi TV). LG webOS and Samsung Tizen cannot be checked: their implementations are considered unverified ("with an asterisk"), the community may improve them. T-50 and T-62 are closed on the Android TV through ADB, and the items about webOS and Tizen (including §9.5) are marked "not verified on hardware". The gamepad type was not named.
+- [x] Q-02 (T-02): where are the repository and CI hosted (GitHub, GitLab, local)?
+  - **Needs the user.** Options: (a) GitHub + GitHub Actions on `windows-latest` (the runner is already named in T-02, minutes are free for a public repository); (b) GitLab with its own Windows runner (GitLab shared runners for Windows are limited); (c) local only: a `build/test/format` script, without T-02. Recommendation: (a), the least setup.
+  - **The user's answer:** GitHub, option (a).
+- [x] Q-03 (T-60): is code signing needed? Without a certificate SmartScreen will warn on install.
+  - **Needs the user** (cost and legal entity). Options: (a) no signing: SmartScreen shows "Unknown publisher" until the file accumulates a reputation; (b) Microsoft cloud signing (Trusted/Artifact Signing, a monthly subscription, with country and identity check restrictions); (c) free signing for open source through SignPath Foundation if the repository is public. Recommendation: (a) for the first versions, (c) with a public repository. An OV certificate on a token does not remove the warning at once today and is more expensive.
+  - **The user's answer:** sign only if it is free and requires nothing. Decision: option (a), no signing. There is no free signing without conditions: SignPath Foundation requires a public open source repository and an application, a self-signed certificate does not remove SmartScreen. Return to (c) now that the repository is public.
+- [x] Q-04 (T-30): is there a final app icon and tray icon variants (monitor / TV), or do we draw them from the SVG of the mockup?
+  - **Needs the user.** Options: (a) draw from the SVG of the mockup: the tray — monochrome "monitor" and "TV" Paths (§2, §3.4), the app icon — an `.ico` of 16–256 px from the mockup logo; (b) the user provides their own final icons; (c) (a) now and a replacement with (b) before T-60. Recommendation: (c), so that T-30 and T-36 do not wait.
+  - **The user's answer:** come up with the icon yourself. Decision: we draw them ourselves: an app icon `.ico` of 16–256 px and two tray icon variants (monitor, TV). Task T-54.
+- [x] Q-05 (T-42): the webOS registration manifest is sent unsigned with the permissions `LAUNCH`, `CONTROL_POWER`, `CONTROL_INPUT_TV`, `READ_INSTALLED_APPS`. Whether a real LG accepts it and whether the rights are enough for `switchInput` and `turnOff` is not verified. — Recommendation: check on an LG, on refusal add a signed manifest.
+  - **Decision:** keep the unsigned manifest, do not add a signed one. Rationale: the signed manifest from the LG Remote app, which open clients copy, is blacklisted on webOS 43.x+ firmwares (2025–2026) (`403 blacklisted certificate`). Open clients (aiowebostv, webos-control-center, lgtv-companion) moved to an unsigned manifest with an explicit list of permissions that the TV confirms with a request on the screen. `CONTROL_INPUT_TV` and `CONTROL_POWER` do not belong to the "signed" level (that is needed for `WRITE_SETTINGS`, `getCurrentSWInformation`). The rights are evaluated for each connection by the manifest in `register`, so the manifest must be sent on every connection together with the `client-key`; `WebOsMessages.Register` does so. The remaining check on an LG is in T-50 (Q-01). If an old firmware answers `401 insufficient permissions` to `switchInput`, open a new question.
+- [ ] Q-06 (T-43): the spec does not say how to recognize Samsung models that have only `KEY_HDMI`. A list of `modelName` prefixes from `http://<ip>:8001/api/v2/` is implemented (`TizenModelRules`), it is empty now, so direct selection is considered available for all. — Recommendation: find such models on real TVs and fill in the list, or clarify the rule in the spec.
+  - **Needs the user** (hardware and a spec clarification). Technical fact: the `samsung.remote.control` channel does not confirm a key press and does not report the list of supported keys, and `/api/v2/` contains no sign of `KEY_HDMI1..4` support. So the limitation can be determined automatically only by the model. Options: (a) leave the prefix list empty and extend it from reports from real TVs; (b) a rule by the model year from `modelName` (the year letter in a Samsung code: K=2016, M=2017, …), if it is confirmed on hardware that the limitation is tied to the year; (c) clarify the spec: "Test: switch HDMI" asks the user whether the input changed and remembers the answer for this TV. Recommendation: (a) now, (c) as a spec clarification, because without feedback from the TV the model list will always be incomplete.
+- [x] Q-07 (T-44, T-45, T-50): `ITvPower` can only turn off, while the spec §7.3 requires `KEYCODE_WAKEUP` for an Android TV in network standby. The method `AdbPower.WakeUpAsync` exists but nothing can call it through the ports. There is also nowhere to store the path to a custom `adb.exe`: `AdbSettings` contains only the connection port. — Options: extend the power-on port and the config schema. Recommendation: decide together with T-45.
+  - **Decision:** the requirements are unambiguous (§7.3: "a path to an already installed `adb.exe` can be set"; in network standby `KEYCODE_WAKEUP` is used), the schema in §3.7 is marked abridged, so a new field does not violate it. (1) An optional `adb.exe` path is added to `AdbSettings` (`smartTv.adb.path`, `null` means the downloaded copy in `%LOCALAPPDATA%\TVGameMode\platform-tools\`), a default in `Defaults`, validation "the file exists" like the Steam path. In the UI the path is set with a second button "Specify adb.exe…" in the Platform-Tools download dialog (§6, the row "`adb.exe` is not installed"). (2) For waking, a separate narrow port `ITvWakeUp` (ISP, not an extension of `ITvPower`) is introduced in `ITvController`. Android: `KEYCODE_WAKEUP`, it is idempotent (unlike `KEYCODE_POWER`) and will not turn off an already running TV. webOS and Tizen: an implementation that does nothing, because an answer on the control port means a running TV for them, and powering on goes through WoL. (3) In the TV pipeline, after a successful reachability check (§5.1, step 1) and before the HDMI change, `ITvWakeUp` is called; an error gives `WARN`, like the other non-critical steps. Task T-46.
+- [x] Q-08 (T-41, T-45): the name of a TV without `friendlyName` in `DiscoveredTv.Name` equals the IP address, while the text "TV <IP>" from §4.3 belongs to the UI. — Recommendation: build it in the ViewModel (T-45) through `.resx`.
+  - **Decision:** accept the recommendation. "TV <IP>" is a user-facing text, and by the rules of `CLAUDE.md` such texts live only in `Strings.resx`, not in the adapter. `DiscoveredTv.Name` becomes `string?` (`null` without `friendlyName`), the "Smart TV" tab ViewModel substitutes "TV <IP>" from the resources both for a card without a name and on a manual IP change (§4.3). This way the card does not show the IP twice (name and IP). Task T-48.
+- [x] Q-09 (formerly the second Q-05; T-21, T-31): spec §4.3 requires showing in the "Resolution and refresh rate" dropdown the modes of the target display, but Windows does not enumerate the modes of an inactive monitor (`EnumDisplaySettingsEx` works only for an active source). — Options: (a) show for an inactive TV only the native mode and the modes saved in the profile; (b) briefly turn the TV on when the settings open; (c) check a standard set of modes through `SDC_VALIDATE`. — Recommendation: (a) at the UI stage, (c) as an improvement later.
+  - **Decision:** (d) the modes of an inactive display are read from its EDID. The spec requires "the modes that the target display supports", and EDID is exactly the display's declaration. Windows keeps the EDID of every monitor ever connected in `HKLM\SYSTEM\CurrentControlSet\Enum\DISPLAY\<id>\<instance>\Device Parameters\EDID`, the key is read without administrator rights, and `<id>\<instance>` comes from `monitorDevicePath`, which the adapter already gets (`DISPLAYCONFIG_TARGET_DEVICE_NAME`). The mode list = the Detailed Timing Descriptors of the base block + the Short Video Descriptors (VIC) of the CTA-861 extension, where a TV has 4K100/4K120 (VIC 117/118); plus the native mode (`GET_TARGET_PREFERRED_MODE`) and the mode already saved in the profile. For an active display `EnumDisplaySettingsEx` stays. (b) was rejected: opening the settings would change the screen configuration and move windows. (c) was rejected as a standalone option: `SDC_VALIDATE` still needs a candidate list, and a mode that the video card or the cable cannot handle is already handled by the fallback of §5.1 step 3 (`DisplaySwitch.exe` with `WARN`). The UI does not change: it takes `MonitorInfo.SupportedModes` from `IDisplayService`, so until T-26 variant (a) works. Task T-26.
+- [x] Q-10 (formerly the second Q-06; T-24): how to reliably tell the Big Picture window on the current Steam client (the window title, the `SDL_app` class, the `steamwebhelper` child process)? Now a title with the substring "Big Picture" of the `steam` and `steamwebhelper` process windows is used; check on hardware with Steam running and replace the criterion if needed.
+  - **Decision:** the Big Picture window = a window of the `steamwebhelper.exe` process with the class `SDL_app` and a title equal to the localized mode name. Rationale from the open projects that recognize it (SoundSwitch, BigPictureAudio, consolemode, komorebi rules): (1) the main Steam window also has the class `SDL_app` (the title "Steam"), so the class alone is not enough; (2) fullscreen SDL games also have `SDL_app`, so a process check is mandatory; (3) the title is localized (English "Steam Big Picture Mode", German "Big-Picture-Modus"), so the current substring check "Big Picture" breaks in some languages. The title reference is taken from the client localization file `steamui/localization/steamui_<language>-json.js` (the key `SP_WindowTitle_BigPicture`, the language from `HKCU\Software\Valve\Steam\Language`), when the file is unavailable — the English title. A window of the `steam.exe` process and the old classes (`CUIEngineWin32`) are not considered: the old Big Picture was removed from the client in 2023. The remaining check on hardware is in T-50. Task T-27.
+- [ ] Q-11 (formerly the second Q-07; T-25, T-60): spec §1 requires registering an AUMID through a Start menu shortcut, but `Microsoft.Toolkit.Uwp.Notifications` 7.1.3 registers the AUMID itself (in `HKCU\Software\Classes\AppUserModelId`) and does not need a shortcut to show a toast. The package is outdated (the last release is 7.1.3, the successor is `CommunityToolkit.WinUI.Notifications`) and pulls in the vulnerable `System.Drawing.Common` 4.7.0, so the version in `Platform.Shell` was raised with a direct reference to 10.0.16. — Options: (a) keep the library registration; (b) create a shortcut with an AUMID in the installer (T-60); (c) move to `CommunityToolkit.WinUI.Notifications`. — Recommendation: (a) now, (b) in the installer, check the app name in the toast on a clean machine.
+  - **Needs the user**, because the library is named in spec §1 and the spec cannot be changed without a request. Facts: `Microsoft.Toolkit.Uwp.Notifications` has not been developed since November 2022, its notification part was moved into the Windows App SDK. Option (c) falls away: `CommunityToolkit.WinUI.Notifications` is also marked obsolete and itself recommends the Windows App SDK. The modern replacement is `AppNotificationManager` from `Microsoft.WindowsAppSDK` (the MIT license); in an unpackaged app it needs the Windows App Runtime and initialization through the Bootstrapper, an extra install component and tens of megabytes for one feature. Options: (a) keep the package as it is; (b) remove the package and show the toast with the built-in WinRT API `Windows.UI.Notifications.ToastNotificationManager` (it is already available through the TFM `net10.0-windows10.0.19041.0`, without NuGet and without `System.Drawing.Common`), the AUMID is a Start menu shortcut, exactly as spec §1 requires (the shortcut is already created by T-60 and T-61), plus `SetCurrentProcessExplicitAppUserModelID` at startup; (c) Windows App SDK. Recommendation: (b). This is exactly the behaviour of the spec ("AUMID through a shortcut"), one unsupported package goes away, no new packages are added; the change of spec §1 comes down to replacing the library name. After approval add a task to stage 2 "Toasts on WinRT without the Toolkit" and remove the mention of the library registration from T-25.
+- [x] Q-12 (T-42, T-43): `Tv.WebOs` and `Tv.Tizen` reference the `Tv.Network` project (for `ITvWebSocket`, `ITvWebSocketConnector` and `ITextHttpClient`), while `CLAUDE.md` requires adapters to know only `Core` and not know each other.
+  - **Decision:** move the three transport abstractions into `Core` as ports (`TvGameMode.Core.Ports`), leave the implementations (`ClientWebSocketConnector`, `ClientWebSocketAdapter`, `SelfSignedCertificateTrust`, `HttpTextClient`) in `Tv.Network`, wire them in the DI of `App` and the Sandbox, remove the reference `Tv.WebOs`/`Tv.Tizen` → `Tv.Network`. Rationale: this is exactly the DIP scheme of `CLAUDE.md` (an adapter implements a port from `Core`, composition only in `App`). The interfaces contain no Windows types and do not break `net10.0` for `Core`. A separate shared project was rejected: it is not in the solution structure of `CLAUDE.md`. Duplication in two adapters was rejected by DRY. Task T-47.
+- [x] Q-13 (T-63): which language is the fallback if there is no translation for the system language, and which languages go into the first release? — Options: (a) the fallback is English, the first release has Russian and English; (b) the fallback is Russian; (c) more languages at once (for example German, Spanish, Ukrainian), but translations without native speakers risk being inaccurate. — Recommendation: (a), because English is understood by most users, and the other languages are added as separate `.resx` files on community request.
+  - **Decision:** (a). English is the neutral language and the fallback, the first release has English and Russian.
